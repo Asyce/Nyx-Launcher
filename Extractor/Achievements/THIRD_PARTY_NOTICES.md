@@ -33,7 +33,7 @@ was copied or embedded.
 ## Locked Rust dependency inventory
 
 This table covers every non-root package entry in LF-normalized `Cargo.lock`
-SHA-256 `f3ee0651e3624ca1e10a1ad7e812cf732d96066338a5bb0c920f82ef343776d3`.
+SHA-256 `1a0652f1d7af8606a0395b6ce6a843a201016f917ffe5593de819e819ce6c7a9`.
 For multi-license packages, Nyx selects the
 listed permissive option. The source column names the exact license file or
 pinned upstream source whose complete text appears below.
@@ -63,7 +63,7 @@ pinned upstream source whose complete text appears below.
 | `either` | `1.16.0` | MIT | LICENSE-MIT | `7576269ea71f767b99297934c0b2367532690f8c4badc695edf8e04ab6a1e545` |
 | `equivalent` | `1.0.2` | MIT | LICENSE-MIT | `7365cc8878a1d7ce155a58c4ca09c3d7a6be413efa5334a80ea842912b669349` |
 | `errno` | `0.3.14` | MIT | LICENSE-MIT | `8764a597675778ddfd4e25f81b08a05dbcf089ac05662df7613fe67f150e3aa2` |
-| `etherparse` | `0.16.0` | MIT | upstream LICENSE-MIT at 93c7f0bb136f42692d69365e4799d6a4e71fd8b8 | `f3915fdd70288b61b7373a4692e0acd25392f4342128034200fed4e95990bfa2` |
+| `etherparse` | `0.16.1` | MIT | upstream LICENSE-MIT at d627778713c838bf1aa26330cdef07805d6d4b7e | `f3915fdd70288b61b7373a4692e0acd25392f4342128034200fed4e95990bfa2` |
 | `fastrand` | `2.4.1` | MIT | LICENSE-MIT | `23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3` |
 | `generic-array` | `0.14.7` | MIT | LICENSE | `eb69613e00e596e13d2f58e820aee10e9d51754b91d7111bc997f1fc90791f66` |
 | `getrandom` | `0.2.17` | MIT | LICENSE-MIT | `42fa16951ce7f24b5a467a40e5b449a1d41e662f97ca779864f053f39e097737` |
@@ -108,7 +108,7 @@ pinned upstream source whose complete text appears below.
 | `regex-syntax` | `0.8.11` | MIT | LICENSE-MIT | `6485b8ed310d3f0340bf1ad1f47645069ce4069dcc6bb46c7d5c6faf41de1fdb` |
 | `rsa` | `0.9.10` | MIT | LICENSE-MIT | `23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3` |
 | `rustix` | `0.38.44` | MIT | LICENSE-MIT | `23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3` |
-| `rustix` | `1.1.4` | MIT | LICENSE-MIT | `23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3` |
+| `rustix` | `1.1.6` | MIT | LICENSE-MIT | `23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3` |
 | `serde` | `1.0.228` | MIT | LICENSE-MIT | `23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3` |
 | `serde_core` | `1.0.228` | MIT | LICENSE-MIT | `23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3` |
 | `serde_derive` | `1.0.228` | MIT | LICENSE-MIT | `23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3` |
@@ -148,9 +148,7 @@ pinned upstream source whose complete text appears below.
 | `windows_x86_64_gnullvm` | `0.52.6` | MIT | license-mit | `c2cfccb812fe482101a8f04597dfc5a9991a6b2748266c47ac91b6a5aae15383` |
 | `windows_x86_64_msvc` | `0.48.5` | MIT | license-mit | `c2cfccb812fe482101a8f04597dfc5a9991a6b2748266c47ac91b6a5aae15383` |
 | `windows_x86_64_msvc` | `0.52.6` | MIT | license-mit | `c2cfccb812fe482101a8f04597dfc5a9991a6b2748266c47ac91b6a5aae15383` |
-| `windows-link` | `0.2.1` | MIT | license-mit | `c2cfccb812fe482101a8f04597dfc5a9991a6b2748266c47ac91b6a5aae15383` |
 | `windows-sys` | `0.59.0` | MIT | license-mit | `c2cfccb812fe482101a8f04597dfc5a9991a6b2748266c47ac91b6a5aae15383` |
-| `windows-sys` | `0.61.2` | MIT | license-mit | `c2cfccb812fe482101a8f04597dfc5a9991a6b2748266c47ac91b6a5aae15383` |
 | `windows-targets` | `0.48.5` | MIT | license-mit | `c2cfccb812fe482101a8f04597dfc5a9991a6b2748266c47ac91b6a5aae15383` |
 | `windows-targets` | `0.52.6` | MIT | license-mit | `c2cfccb812fe482101a8f04597dfc5a9991a6b2748266c47ac91b6a5aae15383` |
 | `wit-bindgen` | `0.46.0` | MIT | LICENSE-MIT | `23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3` |
@@ -174,7 +172,7 @@ to the selected license text. Its complete normalized text is retained below.
 | `rand_core` | `0.6.4` | COPYRIGHT | `90eb64f0279b0d9432accfa6023ff803bc4965212383697eee27a0f426d5f8d5` |
 | `regex-syntax` | `0.8.11` | src/unicode_tables/LICENSE-UNICODE | `74db5baf44a41b1000312c673544b3374e4198af5605c7f9080a402cec42cfa3` |
 | `rustix` | `0.38.44` | COPYRIGHT | `377c2e7c53250cc5905c0b0532d35973392af16ffb9596a41d99d202cf3617c9` |
-| `rustix` | `1.1.4` | COPYRIGHT | `377c2e7c53250cc5905c0b0532d35973392af16ffb9596a41d99d202cf3617c9` |
+| `rustix` | `1.1.6` | COPYRIGHT | `377c2e7c53250cc5905c0b0532d35973392af16ffb9596a41d99d202cf3617c9` |
 | `tracing-core` | `0.1.36` | src/spin/LICENSE | `58545fed1565e42d687aecec6897d35c6d37ccb71479a137c0deb2203e125c79` |
 
 ## Exact selected license texts
@@ -451,7 +449,7 @@ DEALINGS IN THE SOFTWARE.
 
 ### `23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3`
 
-Applies to: `anyhow 1.0.103`, `ctrlc 3.4.7`, `fastrand 2.4.1`, `home 0.5.11`, `itoa 1.0.18`, `linux-raw-sys 0.12.1`, `linux-raw-sys 0.4.15`, `once_cell 1.21.4`, `pin-project-lite 0.2.17`, `proc-macro2 1.0.106`, `quote 1.0.46`, `rsa 0.9.10`, `rustix 0.38.44`, `rustix 1.1.4`, `serde 1.0.228`, `serde_core 1.0.228`, `serde_derive 1.0.228`, `serde_json 1.0.149`, `syn 2.0.118`, `thiserror 1.0.69`, `thiserror-impl 1.0.69`, `unicode-ident 1.0.24 (LICENSE-MIT)`, `wasi 0.11.1+wasi-snapshot-preview1`, `wasip2 1.0.1+wasi-0.2.4`, `wit-bindgen 0.46.0`, `zmij 1.0.23`
+Applies to: `anyhow 1.0.103`, `ctrlc 3.4.7`, `fastrand 2.4.1`, `home 0.5.11`, `itoa 1.0.18`, `linux-raw-sys 0.12.1`, `linux-raw-sys 0.4.15`, `once_cell 1.21.4`, `pin-project-lite 0.2.17`, `proc-macro2 1.0.106`, `quote 1.0.46`, `rsa 0.9.10`, `rustix 0.38.44`, `rustix 1.1.6`, `serde 1.0.228`, `serde_core 1.0.228`, `serde_derive 1.0.228`, `serde_json 1.0.149`, `syn 2.0.118`, `thiserror 1.0.69`, `thiserror-impl 1.0.69`, `unicode-ident 1.0.24 (LICENSE-MIT)`, `wasi 0.11.1+wasi-snapshot-preview1`, `wasip2 1.0.1+wasi-0.2.4`, `wit-bindgen 0.46.0`, `zmij 1.0.23`
 
 ```text
 Permission is hereby granted, free of charge, to any
@@ -1783,7 +1781,7 @@ THE SOFTWARE.
 
 ### `c2cfccb812fe482101a8f04597dfc5a9991a6b2748266c47ac91b6a5aae15383`
 
-Applies to: `windows 0.48.0`, `windows_aarch64_gnullvm 0.48.5`, `windows_aarch64_gnullvm 0.52.6`, `windows_aarch64_msvc 0.48.5`, `windows_aarch64_msvc 0.52.6`, `windows_i686_gnu 0.48.5`, `windows_i686_gnu 0.52.6`, `windows_i686_gnullvm 0.52.6`, `windows_i686_msvc 0.48.5`, `windows_i686_msvc 0.52.6`, `windows_x86_64_gnu 0.48.5`, `windows_x86_64_gnu 0.52.6`, `windows_x86_64_gnullvm 0.48.5`, `windows_x86_64_gnullvm 0.52.6`, `windows_x86_64_msvc 0.48.5`, `windows_x86_64_msvc 0.52.6`, `windows-link 0.2.1`, `windows-sys 0.59.0`, `windows-sys 0.61.2`, `windows-targets 0.48.5`, `windows-targets 0.52.6`
+Applies to: `windows 0.48.0`, `windows_aarch64_gnullvm 0.48.5`, `windows_aarch64_gnullvm 0.52.6`, `windows_aarch64_msvc 0.48.5`, `windows_aarch64_msvc 0.52.6`, `windows_i686_gnu 0.48.5`, `windows_i686_gnu 0.52.6`, `windows_i686_gnullvm 0.52.6`, `windows_i686_msvc 0.48.5`, `windows_i686_msvc 0.52.6`, `windows_x86_64_gnu 0.48.5`, `windows_x86_64_gnu 0.52.6`, `windows_x86_64_gnullvm 0.48.5`, `windows_x86_64_gnullvm 0.52.6`, `windows_x86_64_msvc 0.48.5`, `windows_x86_64_msvc 0.52.6`, `windows-sys 0.59.0`, `windows-targets 0.48.5`, `windows-targets 0.52.6`
 
 ```text
     MIT License
@@ -2034,7 +2032,7 @@ DEALINGS IN THE SOFTWARE.
 
 ### `f3915fdd70288b61b7373a4692e0acd25392f4342128034200fed4e95990bfa2`
 
-Applies to: `etherparse 0.16.0`
+Applies to: `etherparse 0.16.1`
 
 ```text
 MIT License
@@ -2318,7 +2316,7 @@ at your option.
 
 ### `377c2e7c53250cc5905c0b0532d35973392af16ffb9596a41d99d202cf3617c9`
 
-Applies to: `rustix 0.38.44 (COPYRIGHT)`, `rustix 1.1.4 (COPYRIGHT)`
+Applies to: `rustix 0.38.44 (COPYRIGHT)`, `rustix 1.1.6 (COPYRIGHT)`
 
 ```text
 Short version for non-lawyers:

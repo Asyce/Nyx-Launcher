@@ -399,3 +399,41 @@ owning flow/account, full-message/completeness boundary, update/delete/relog
 behavior, mapping coverage or GOOD/Fribbels acceptance. Full-inventory gates
 still require separately qualified runtime and owned-session evidence.
 An empty decoded body is not a complete empty bag.
+
+## December 2, 2026 dependency security refresh
+
+The first hosted checks of the protocol refresh found two advisories issued
+after the previous accepted build. Update the locked runtime dependency
+`etherparse` from 0.16.0 to **0.16.1** for
+[RUSTSEC-2026-0596](https://rustsec.org/advisories/RUSTSEC-2026-0596), and the
+transitive `rustix` dependency from 1.1.4 to **1.1.6** for
+[RUSTSEC-2026-0486](https://rustsec.org/advisories/RUSTSEC-2026-0486).
+Both vendored parser manifests now require at least etherparse 0.16.1. The
+lockfile continues to determine the exact build and drops the no-longer-used
+windows-link 0.2.1 / windows-sys 0.61.2 pair. No audit suppression was added.
+
+The affected etherparse operation is iteration over IPv6 extension headers
+after a lax parse. Both Nyx game adapters use strict
+`SlicedPacket::from_ethernet` and never use the lax iterator. Their regression
+cases now explicitly accept a complete IPv6 hop-by-hop/UDP frame and reject
+every truncated extension prefix and an oversized extension length. These
+are synthetic frames; no live packet or account material is retained.
+
+| Package | Locked registry checksum | Published source revision |
+| --- | --- | --- |
+| etherparse 0.16.1 | `6675b9dd3d8cdc640df22790dd5a5154851cbab08bafac465a676cc71c164f77` | `d627778713c838bf1aa26330cdef07805d6d4b7e` |
+| rustix 1.1.6 | `e5e76742e5294153d4dde1207dbec5bdd81eef6fabdc0d2118babadabfd858aa` | `4a563ad698b2c20ff848515821023d2265a788d0` |
+
+Source revisions come from each registry package's `.cargo_vcs_info.json`.
+etherparse's MIT license was read from its exact upstream revision because
+the registry archive omits that file. Its normalized text still matches
+notice block `f3915fdd70288b61b7373a4692e0acd25392f4342128034200fed4e95990bfa2`.
+rustix's MIT license and COPYRIGHT are unchanged and match the existing
+`23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3`
+and `377c2e7c53250cc5905c0b0532d35973392af16ffb9596a41d99d202cf3617c9`
+blocks. The notice table and block membership follow the updated lockfile.
+
+Unlike the test-only protocol shapes above, etherparse is linked into the
+runtime helper. Full locked tests, Clippy, dependency audit and exact-source
+package verification therefore apply to this dependency change. This does
+not qualify a new live full-inventory transport or enable its feature flags.
