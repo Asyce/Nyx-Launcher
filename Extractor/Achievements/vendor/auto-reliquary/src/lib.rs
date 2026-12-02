@@ -236,6 +236,26 @@ mod tests {
     }
 
     #[test]
+    fn truncated_ipv6_extensions_never_reach_the_game_parser() {
+        let mut valid = ipv6_packet([1; 16], 40000, [2; 16], PORTS[0], &0xFFu32.to_be_bytes());
+        // Ethernet + IPv6, followed by one complete hop-by-hop header and UDP.
+        valid[20] = 0;
+        valid[18..20].copy_from_slice(&20u16.to_be_bytes());
+        valid.splice(54..54, [17, 0, 0, 0, 0, 0, 0, 0]);
+        assert!(parse_connection_packet(&PORTS, valid.clone()).is_some());
+
+        for end in 54..62 {
+            let mut truncated = valid[..end].to_vec();
+            // Advertise the actual captured payload so the extension itself
+            // must be rejected, independently of the outer IPv6 length check.
+            truncated[18..20].copy_from_slice(&((end - 54) as u16).to_be_bytes());
+            assert!(parse_connection_packet(&PORTS, truncated).is_none());
+        }
+        valid[55] = u8::MAX;
+        assert!(parse_connection_packet(&PORTS, valid).is_none());
+    }
+
+    #[test]
     fn isolates_udp_flows() {
         let client = [10, 0, 0, 1];
         let server = [10, 0, 0, 2];
