@@ -1,0 +1,14 @@
+{
+  "format": "nyx-hoyolab-sync-v1",
+  "displayCode": "NYX-HOYO-AAAA-BBBB-CCCC-DDDD-EEEE-FFFF-GGGG-HHHH",
+  "canonicalCode": "NYXHOYOAAAABBBBCCCCDDDDEEEEFFFFGGGGHHHH",
+  "syncId": "a295b9a2d46ecbdb935fa7961cea87951060e1c973d9289f",
+  "token": "520ebcb203323a013f383f2992b37119ae7b864a1abb91a638315f39d63bb79e",
+  "salt": "nyx-hoyolab-sync-key:v1:a295b9a2d46ecbdb935fa7961cea87951060e1c973d9289f",
+  "keyHex": "eac31765764996c9cf93064eeac4d78caae1becae321dff64a3f304ac33fb230",
+  "aad": "nyx-hoyolab-sync-v1|hoyolab|hsr|a295b9a2d46ecbdb935fa7961cea87951060e1c973d9289f",
+  "iv": "AAECAwQFBgcICQoL",
+  "plaintext": "{\"schemaVersion\":4,\"gameId\":\"hsr\",\"roles\":[{\"binding\":{\"roleId\":\"123456789\",\"server\":\"prod_official_eur\"},\"nickname\":\"Test Trailblazer\",\"region\":\"Europe\",\"observations\":{\"resources\":\"2026-08-30T00:00:00Z\",\"inventory\":null,\"builds\":null,\"achievements\":\"2026-08-30T00:00:00Z\",\"exploration\":null,\"endgame\":null,\"events\":null,\"currency\":null,\"arbitration\":null,\"currencyWars\":null},\"resource\":{\"name\":\"Trailblaze Power\",\"current\":120,\"maximum\":300,\"observedAt\":\"2026-08-30T00:00:00Z\",\"recoverySeconds\":3600,\"reserve\":42},\"completedAchievementIds\":[4010101,4010301]}],\"selectedRole\":{\"roleId\":\"123456789\",\"server\":\"prod_official_eur\"},\"consents\":{\"resources\":true,\"inventory\":false,\"builds\":false,\"achievements\":true,\"exploration\":false,\"endgame\":false,\"events\":false,\"currency\":false,\"arbitration\":false,\"currencyWars\":false},\"capabilityTombstones\":[],\"roleTombstones\":[]}",
+  "tagHex": "b0789e4904917ee99ac86606d9f465de",
+  "ciphertext": "FqIMPqw/OKA4OGLA3kyVV6oI7sv06FGD0EFY3SeorYTTOa7VUd20/WgaZgHD4fJB6mFeab8dVIhkJDt+5JTmlaxwYWIqpRrJiVhapEkzooqHCyecIz/Auw56B39ssxUq75SVt17OyC7hriqbcND0c0EqLeLa866VnGTVdF84aafPDtToRoTKsh7kMp7blG2Oar0IVoHDJJH5+WONy9xSw/J3e2l7ZJLTkKLjBajk/dxAKc5aklDCYQDlFqMYn4WtAOPmdaiEfxHb+OHUU/Z7sfANhx5xai12w83eJORehLJUFP5IUjwptGGMOl0GIGZvedD0jwiTUkUM+Ym2RanNtYu+PYqR2UjsShYEoJDR+eWbroZSM7rgSJwKgFmBuzLfp6X2MkJWYs/uNLKqSfpx51ApDTHiSxM3O5f3FZJRHt8BqdgHiaNAn6TgxH2RKJy+AUBQgjAd9Ftja91CwNfjrvbENx/B3BGlU2lHdfNSUDzMICZZyFBTm/hC63TMItCX0tqpqycAT0qoEeEqAnuWu7WF2NPSDPysR3gMGOh++ZTw7QFd8bdOaDZRNP9xGrJ/IpgXVKm/Ao+APEWK02dvbldeMObfDurlAslKQDY78ZYHAy1wRFwbJd9nicD0Msn4MvteOhQUUnRnauWyzgLpmoCIWUcgKTWgHDC63HqL/o3UUgRUS6IS/s5370vmpAdgbnhubyyFbGdEUDmbnzuPOctBIBu8H4LzVYMAWoRAdSfTD3783cs3SiL/BZ0YpDVzF+wY9OofigClHSVFFfGsL5tFD55dQ6W88Rw2BJMtESa4o820lY92HLqxaKogfKBYCLlCHOjXS79c6JTa9sY65VEv8IZK4Di1Qkk84xgcaLJKpAaIJF1j9kbMNHHp4vaSGJCwVMd7C2ToAoqa7lqAsQ19ASBEYR5otozx7I6Ku1oCwTggotaadUvPddZSAn6XTJL6a05KVD7M6Mr9ifrR7uXLy3II9g/8J1SBjxNi8wxnmP3O9A5hlhd2CTCtViJeJami/JQT1gj9keqJxAfi9LOmz34rTIJGYEcL2Ct8cQYg8hLpUspPRen6T8B9+7vRUyBl8zir2TlRHKWcfr00E+9XjeSOzNQyXty1NZgzyfVC9SCp6DPuGws1ImZOTCcWPLDDH7B4nkkEkX7pmshmBtn0Zd4="
+}

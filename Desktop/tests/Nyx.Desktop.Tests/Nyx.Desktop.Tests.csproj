@@ -55,6 +55,12 @@
     <None Update="AccountStatus\Fixtures\hoyo-sync-*-v3.json"
           CopyToOutputDirectory="PreserveNewest"
           TargetPath="Fixtures\%(Filename)%(Extension)" />
+    <None Update="AccountStatus\Fixtures\hoyo-sync-*-v4.json"
+          CopyToOutputDirectory="PreserveNewest"
+          TargetPath="Fixtures\%(Filename)%(Extension)" />
+    <None Include="..\..\..\contracts\hoyolab-hsr-currency-wars-v1.fixture.json"
+          Link="Contracts\hoyolab-hsr-currency-wars-v1.fixture.json"
+          CopyToOutputDirectory="PreserveNewest" />
     <None Include="..\..\..\contracts\hoyolab-genshin-abyss-v1.fixture.json"
           Link="Contracts\hoyolab-genshin-abyss-v1.fixture.json"
           CopyToOutputDirectory="PreserveNewest" />

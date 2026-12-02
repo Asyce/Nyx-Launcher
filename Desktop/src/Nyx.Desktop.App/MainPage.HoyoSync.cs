@@ -50,13 +50,14 @@ public sealed partial class MainPage
                 + " are shared. Full-bag inventory and housing are not included.";
         if (gameId == HoyoLabGameBundleRules.GameId
             && (PublisherAccountService.HsrEventsAvailable || PublisherAccountService.HsrEndgameAvailable
-                || PublisherAccountService.HsrArbitrationAvailable))
+                || PublisherAccountService.HsrArbitrationAvailable || PublisherAccountService.HsrCurrencyWarsAvailable))
             sharedData = "Remembered resources and achievements"
                 + (PublisherAccountService.HsrBuildsAvailable ? ", characters and equipped builds" : string.Empty)
                 + (PublisherAccountService.HsrEventsAvailable ? ", event-calendar summaries" : string.Empty)
                 + (PublisherAccountService.HsrEndgameAvailable ? ", Forgotten Hall, Pure Fiction and Apocalyptic Shadow records" : string.Empty)
                 + (PublisherAccountService.HsrArbitrationAvailable ? ", Anomaly Arbitration records" : string.Empty)
-                + (PublisherAccountService.HsrEndgameAvailable || PublisherAccountService.HsrArbitrationAvailable
+                + (PublisherAccountService.HsrCurrencyWarsAvailable ? ", Currency Wars records" : string.Empty)
+                + (PublisherAccountService.HsrEndgameAvailable || PublisherAccountService.HsrArbitrationAvailable || PublisherAccountService.HsrCurrencyWarsAvailable
                     ? " are shared. Full-bag inventory and other endgame modes are not included."
                     : " are shared. Full-bag inventory and full endgame battle records are not included.");
         if (gameId == HoyoLabGameBundleRules.ZzzGameId)

@@ -1150,7 +1150,10 @@ public sealed class HoyoLiveSessionUiTests
         var arbitrationAt = controls.IndexOf("if (gameId == \"hsr\" && PublisherAccountService.HsrArbitrationAvailable)", StringComparison.Ordinal);
         Assert.True(arbitrationAt > endgameAt);
         var endgameControls = controls[endgameAt..arbitrationAt];
-        var arbitrationControls = controls[arbitrationAt..];
+        var currencyWarsAt = controls.IndexOf("if (gameId == \"hsr\" && PublisherAccountService.HsrCurrencyWarsAvailable)", StringComparison.Ordinal);
+        Assert.True(currencyWarsAt > arbitrationAt);
+        var arbitrationControls = controls[arbitrationAt..currencyWarsAt];
+        var currencyWarsControls = controls[currencyWarsAt..];
         var content = Slice(manager, "var content = new StackPanel", "content.Children.Add(slots)");
         var apply = Slice(manager, "void ApplyCapabilityConsent", "void FailClosedCapabilityConsent");
         var reload = Slice(manager, "async Task ReloadCapabilityConsentAsync", "async Task RunManagerActionAsync");
@@ -1169,7 +1172,12 @@ public sealed class HoyoLiveSessionUiTests
         Assert.Single(Regex.Matches(eventControls, "new ToggleSwitch"));
         Assert.Single(Regex.Matches(endgameControls, "new ToggleSwitch"));
         Assert.Single(Regex.Matches(arbitrationControls, "new ToggleSwitch"));
-        Assert.Equal(7, Regex.Matches(controls, "new ToggleSwitch").Count);
+        Assert.Single(Regex.Matches(currencyWarsControls, "new ToggleSwitch"));
+        Assert.Equal(8, Regex.Matches(controls, "new ToggleSwitch").Count);
+        Assert.Contains("Remember Currency Wars", currencyWarsControls, StringComparison.Ordinal);
+        Assert.Contains("HsrCurrencyWarsAvailable => true", ReadAppFile("PublisherAccountService.HsrCurrencyWars.cs"), StringComparison.Ordinal);
+        Assert.Contains("SetCapabilityConsentAsync(rememberCurrencyWars, HoyoLabGameBundleRules.CurrencyWars)", manager, StringComparison.Ordinal);
+        Assert.Contains("publisherAccounts.RefreshHsrCurrencyWarsAsync(activeSlotId, binding, cancellationToken)", manager, StringComparison.Ordinal);
         Assert.Contains("Remember Anomaly Arbitration", arbitrationControls, StringComparison.Ordinal);
         Assert.Contains("HsrArbitrationAvailable => true", ReadAppFile("PublisherAccountService.HsrArbitration.cs"), StringComparison.Ordinal);
         Assert.Contains("SetCapabilityConsentAsync(rememberArbitration, HoyoLabGameBundleRules.Arbitration)", manager, StringComparison.Ordinal);
@@ -1351,7 +1359,7 @@ public sealed class HoyoLiveSessionUiTests
         Assert.Contains("catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)", setter, StringComparison.Ordinal);
         Assert.Equal(2, Regex.Matches(setter, "catch \\(Exception\\)").Count);
         Assert.Equal(2, Regex.Matches(setter, "FailClosedCapabilityConsent\\(\\)").Count);
-        Assert.Equal(7, Regex.Matches(manager, "_ = SetCapabilityConsentAsync\\(").Count);
+        Assert.Equal(8, Regex.Matches(manager, "_ = SetCapabilityConsentAsync\\(").Count);
         Assert.Contains("if (completed && (!saved || gameBundle is null))", setter, StringComparison.Ordinal);
         Assert.Contains("the switch was reverted", setter, StringComparison.Ordinal);
         Assert.Contains("AutomationProperties.SetLiveSetting(managerStatus", manager, StringComparison.Ordinal);
@@ -1363,6 +1371,7 @@ public sealed class HoyoLiveSessionUiTests
     [InlineData("Events", "Hsr", "hsr")]
     [InlineData("Endgame", "Genshin", "gi")]
     [InlineData("Arbitration", "Hsr", "hsr")]
+    [InlineData("CurrencyWars", "Hsr", "hsr")]
     public void Hoyo_refresh_keeps_slot_role_consent_and_generation_guards(
         string capability,
         string gamePrefix,
@@ -1403,6 +1412,8 @@ public sealed class HoyoLiveSessionUiTests
     [InlineData("HsrEndgame", "hsr", "hoyoGameBundle", "TryRecordHsrEndgame", "HoyoLabHsrEndgameReadStatus")]
     [InlineData("HsrBuilds", "hsr", "hoyoGameBundle", "TryRecordHsrBuilds", "HoyoLabHsrBuildReadStatus")]
     [InlineData("HsrEvents", "hsr", "hoyoGameBundle", "TryRecordHsrEvents", "HoyoLabHsrEventsReadStatus")]
+    [InlineData("HsrArbitration", "hsr", "hoyoGameBundle", "TryRecordHsrArbitration", "HoyoLabHsrArbitrationReadStatus")]
+    [InlineData("HsrCurrencyWars", "hsr", "hoyoGameBundle", "TryRecordHsrCurrencyWars", "HoyoLabHsrCurrencyWarsReadStatus")]
     public void Hoyo_capability_capture_queues_full_automatic_sync_only_after_successful_record(
         string partial,
         string gameId,

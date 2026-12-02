@@ -309,6 +309,22 @@ public sealed class HoyoLabGameBundleStore
             cancellationToken);
     }
 
+    public bool TryRecordHsrCurrencyWars(
+        PublisherRoleBinding binding,
+        HoyoLabHsrCurrencyWarsSnapshot currencyWars,
+        DateTimeOffset observedAt,
+        CancellationToken cancellationToken = default)
+    {
+        if (binding is null
+            || gameId != HoyoLabGameBundleRules.GameId
+            || !HoyoLabHsrCurrencyWarsRules.IsValid(currencyWars)
+            || !IsExactUtcSecond(observedAt))
+            return false;
+        return TryMutate(
+            bundle => RecordHsrCurrencyWars(bundle, binding, currencyWars, observedAt),
+            cancellationToken);
+    }
+
     public bool TryRecordHsrEndgame(
         PublisherRoleBinding binding,
         HoyoLabHsrEndgameSnapshot endgame,
@@ -928,6 +944,45 @@ public sealed class HoyoLabGameBundleStore
         };
     }
 
+    private static HoyoLabGameBundle? RecordHsrCurrencyWars(
+        HoyoLabGameBundle bundle,
+        PublisherRoleBinding binding,
+        HoyoLabHsrCurrencyWarsSnapshot currencyWars,
+        DateTimeOffset observedAt)
+    {
+        if (!bundle.Consents.CurrencyWars) return null;
+        var index = FindRole(bundle, binding);
+        if (index < 0) return null;
+        var role = bundle.Roles[index];
+        var existingAt = role.Observations.CurrencyWars;
+        if (existingAt > observedAt) return null;
+        if (existingAt == observedAt)
+            return HoyoLabHsrCurrencyWarsRules.ValuesEqual(role.HsrCurrencyWars, currencyWars)
+                ? bundle
+                : null;
+        if (!CanReplaceTombstone(
+                bundle.CapabilityTombstones,
+                binding,
+                HoyoLabGameBundleRules.CurrencyWars,
+                observedAt))
+            return null;
+        var roles = bundle.Roles.ToArray();
+        roles[index] = role with
+        {
+            Observations = role.Observations with { CurrencyWars = observedAt },
+            HsrCurrencyWars = HoyoLabHsrCurrencyWarsRules.Normalize(currencyWars),
+        };
+        return bundle with
+        {
+            Roles = roles,
+            CapabilityTombstones = RemoveOlderCapabilityTombstone(
+                bundle.CapabilityTombstones,
+                binding,
+                HoyoLabGameBundleRules.CurrencyWars,
+                observedAt),
+        };
+    }
+
     private static HoyoLabGameBundle? RecordHsrEndgame(
         HoyoLabGameBundle bundle,
         PublisherRoleBinding binding,
@@ -1108,7 +1163,7 @@ public sealed class HoyoLabGameBundleStore
             ? [HoyoLabGameBundleRules.Resources, HoyoLabGameBundleRules.Builds, HoyoLabGameBundleRules.Endgame]
             : gameId == HoyoLabGameBundleRules.GameId
             ? [HoyoLabGameBundleRules.Resources, HoyoLabGameBundleRules.Builds,
-                HoyoLabGameBundleRules.Achievements, HoyoLabGameBundleRules.Events, HoyoLabGameBundleRules.Endgame, HoyoLabGameBundleRules.Arbitration]
+                HoyoLabGameBundleRules.Achievements, HoyoLabGameBundleRules.Events, HoyoLabGameBundleRules.Endgame, HoyoLabGameBundleRules.Arbitration, HoyoLabGameBundleRules.CurrencyWars]
             : [HoyoLabGameBundleRules.Resources, HoyoLabGameBundleRules.Builds,
                 HoyoLabGameBundleRules.Exploration, HoyoLabGameBundleRules.Events, HoyoLabGameBundleRules.Endgame];
 
@@ -1126,6 +1181,7 @@ public sealed class HoyoLabGameBundleStore
             HoyoLabGameBundleRules.Events => consents with { Events = value },
             HoyoLabGameBundleRules.Endgame => consents with { Endgame = value },
             HoyoLabGameBundleRules.Arbitration => consents with { Arbitration = value },
+            HoyoLabGameBundleRules.CurrencyWars => consents with { CurrencyWars = value },
             HoyoLabGameBundleRules.Achievements => consents with { Achievements = value },
             _ => consents,
         };
@@ -1169,6 +1225,11 @@ public sealed class HoyoLabGameBundleStore
                 Observations = role.Observations with { Arbitration = null },
                 HsrArbitration = null,
             },
+            HoyoLabGameBundleRules.CurrencyWars => role with
+            {
+                Observations = role.Observations with { CurrencyWars = null },
+                HsrCurrencyWars = null,
+            },
             HoyoLabGameBundleRules.Achievements => role with
             {
                 Observations = role.Observations with { Achievements = null },
@@ -1187,6 +1248,7 @@ public sealed class HoyoLabGameBundleStore
             HoyoLabGameBundleRules.Events => role.Observations.Events,
             HoyoLabGameBundleRules.Endgame => role.Observations.Endgame,
             HoyoLabGameBundleRules.Arbitration => role.Observations.Arbitration,
+            HoyoLabGameBundleRules.CurrencyWars => role.Observations.CurrencyWars,
             HoyoLabGameBundleRules.Achievements => role.Observations.Achievements,
             _ => null,
         };
@@ -1597,6 +1659,11 @@ public sealed class HoyoLabGameBundleStore
                     writer.WritePropertyName("hsrArbitration");
                     hsrArbitration.Data.WriteTo(writer);
                 }
+                if (role.HsrCurrencyWars is { } hsrCurrencyWars)
+                {
+                    writer.WritePropertyName("hsrCurrencyWars");
+                    hsrCurrencyWars.Data.WriteTo(writer);
+                }
                 if (role.HsrEvents is { } hsrEvents)
                 {
                     writer.WritePropertyName("hsrEvents");
@@ -1659,7 +1726,7 @@ public sealed class HoyoLabGameBundleStore
                     "capabilityTombstones",
                     "roleTombstones")
                 || !root.GetProperty("schemaVersion").TryGetInt32(out var schemaVersion)
-                || schemaVersion is not (2 or HoyoLabGameBundleRules.SchemaVersion)
+                || schemaVersion is not (2 or 3 or HoyoLabGameBundleRules.SchemaVersion)
                 || root.GetProperty("gameId").ValueKind != JsonValueKind.String
                 || root.GetProperty("gameId").GetString() is not { } gameId
                 || !HoyoLabGameBundleRules.IsSupportedGame(gameId)
@@ -1670,8 +1737,8 @@ public sealed class HoyoLabGameBundleStore
                     root.GetProperty("capabilityTombstones"),
                     out var capabilityTombstones)
                 || !TryParseRoleTombstones(root.GetProperty("roleTombstones"), out var roleTombstones)
-                || schemaVersion == 2 && (capabilityTombstones.Count > HoyoLabGameBundleRules.MaximumRoles * 8
-                    || capabilityTombstones.Any(tombstone => tombstone.Capability == HoyoLabGameBundleRules.Arbitration)))
+                || capabilityTombstones.Count > HoyoLabGameBundleRules.MaximumRoles * SchemaCapabilities(schemaVersion).Length
+                || capabilityTombstones.Any(tombstone => !SchemaCapabilities(schemaVersion).Contains(tombstone.Capability, StringComparer.Ordinal)))
                 return false;
             var candidate = new HoyoLabGameBundle(
                 HoyoLabGameBundleRules.SchemaVersion,
@@ -1716,6 +1783,7 @@ public sealed class HoyoLabGameBundleStore
             var hasEndgame = item.TryGetProperty("genshinEndgame", out var endgameElement);
             var hasHsrEndgame = item.TryGetProperty("hsrEndgame", out var hsrEndgameElement);
             var hasHsrArbitration = item.TryGetProperty("hsrArbitration", out var hsrArbitrationElement);
+            var hasHsrCurrencyWars = item.TryGetProperty("hsrCurrencyWars", out var hsrCurrencyWarsElement);
             var hasZzzBuilds = item.TryGetProperty("zzzBuilds", out var zzzBuildsElement);
             var hasZzzEndgame = item.TryGetProperty("zzzEndgame", out var zzzEndgameElement);
             var fields = new List<string>
@@ -1730,12 +1798,14 @@ public sealed class HoyoLabGameBundleStore
             if (hasEndgame && gameId == HoyoLabGameBundleRules.GenshinGameId) fields.Add("genshinEndgame");
             if (hasHsrEndgame && gameId == HoyoLabGameBundleRules.GameId) fields.Add("hsrEndgame");
             if (hasHsrArbitration && schemaVersion >= 3 && gameId == HoyoLabGameBundleRules.GameId) fields.Add("hsrArbitration");
+            if (hasHsrCurrencyWars && schemaVersion >= 4 && gameId == HoyoLabGameBundleRules.GameId) fields.Add("hsrCurrencyWars");
             if (hasZzzBuilds && gameId == HoyoLabGameBundleRules.ZzzGameId) fields.Add("zzzBuilds");
             if (hasZzzEndgame && gameId == HoyoLabGameBundleRules.ZzzGameId) fields.Add("zzzEndgame");
             HoyoLabZzzBuildSnapshot? zzzBuilds = null;
             HoyoLabZzzEndgameSnapshot? zzzEndgame = null;
             HoyoLabHsrEndgameSnapshot? hsrEndgame = null;
             HoyoLabHsrArbitrationSnapshot? hsrArbitration = null;
+            HoyoLabHsrCurrencyWarsSnapshot? hsrCurrencyWars = null;
             HoyoLabGenshinEndgameSnapshot? endgame = null;
             HoyoLabGenshinBuildSnapshot? genshinBuilds = null;
             HoyoLabHsrBuildSnapshot? hsrBuilds = null;
@@ -1765,6 +1835,7 @@ public sealed class HoyoLabGameBundleStore
                  || hasEndgame && !TryParseGenshinEndgame(endgameElement, gameId, out endgame)
                  || hasHsrEndgame && !TryParseHsrEndgame(hsrEndgameElement, gameId, out hsrEndgame)
                  || hasHsrArbitration && !TryParseHsrArbitration(hsrArbitrationElement, gameId, out hsrArbitration)
+                 || hasHsrCurrencyWars && !TryParseHsrCurrencyWars(hsrCurrencyWarsElement, gameId, out hsrCurrencyWars)
                  || hasZzzBuilds && !TryParseZzzBuilds(zzzBuildsElement, gameId, out zzzBuilds)
                  || hasZzzEndgame && !TryParseZzzEndgame(zzzEndgameElement, gameId, out zzzEndgame))
                 return false;
@@ -1779,7 +1850,7 @@ public sealed class HoyoLabGameBundleStore
                 events,
                 hsrEvents,
                 endgame,
-                hsrEndgame, zzzBuilds, zzzEndgame, hsrArbitration));
+                hsrEndgame, zzzBuilds, zzzEndgame, hsrArbitration, hsrCurrencyWars));
         }
         roles = parsed.AsReadOnly();
         return true;
@@ -1824,7 +1895,7 @@ public sealed class HoyoLabGameBundleStore
         }
         observations = new(
             values[0], values[1], values[2], values[3],
-            values[4], values[5], values[6], values[7], values[8]);
+            values[4], values[5], values[6], values[7], values[8], values[9]);
         return true;
     }
 
@@ -1990,6 +2061,19 @@ public sealed class HoyoLabGameBundleStore
         return true;
     }
 
+    private static bool TryParseHsrCurrencyWars(
+        JsonElement element,
+        string gameId,
+        out HoyoLabHsrCurrencyWarsSnapshot? currencyWars)
+    {
+        currencyWars = null;
+        if (gameId != HoyoLabGameBundleRules.GameId) return false;
+        var candidate = new HoyoLabHsrCurrencyWarsSnapshot(element);
+        if (!HoyoLabHsrCurrencyWarsRules.IsValid(candidate)) return false;
+        currencyWars = HoyoLabHsrCurrencyWarsRules.Normalize(candidate);
+        return true;
+    }
+
     private static bool TryParseHsrEndgame(
         JsonElement element,
         string gameId,
@@ -2017,7 +2101,8 @@ public sealed class HoyoLabGameBundleStore
     }
 
     private static string[] SchemaCapabilities(int schemaVersion) => HoyoLabGameBundleRules.Capabilities
-        .Where(capability => schemaVersion >= 3 || capability != HoyoLabGameBundleRules.Arbitration).ToArray();
+        .Where(capability => (schemaVersion >= 3 || capability != HoyoLabGameBundleRules.Arbitration)
+            && (schemaVersion >= 4 || capability != HoyoLabGameBundleRules.CurrencyWars)).ToArray();
 
     private static bool TryParseConsents(JsonElement element, int schemaVersion, out HoyoLabCapabilityConsentSet? consents)
     {
@@ -2033,7 +2118,7 @@ public sealed class HoyoLabGameBundleStore
         }
         consents = new(
             values[0], values[1], values[2], values[3],
-            values[4], values[5], values[6], values[7], values[8]);
+            values[4], values[5], values[6], values[7], values[8], values[9]);
         return true;
     }
 
@@ -2106,6 +2191,7 @@ public sealed class HoyoLabGameBundleStore
         WriteNullableTimestamp(writer, HoyoLabGameBundleRules.Events, observations.Events);
         WriteNullableTimestamp(writer, HoyoLabGameBundleRules.Currency, observations.Currency);
         WriteNullableTimestamp(writer, HoyoLabGameBundleRules.Arbitration, observations.Arbitration);
+        WriteNullableTimestamp(writer, HoyoLabGameBundleRules.CurrencyWars, observations.CurrencyWars);
         writer.WriteEndObject();
     }
 
@@ -2139,6 +2225,7 @@ public sealed class HoyoLabGameBundleStore
         writer.WriteBoolean(HoyoLabGameBundleRules.Events, consents.Events);
         writer.WriteBoolean(HoyoLabGameBundleRules.Currency, consents.Currency);
         writer.WriteBoolean(HoyoLabGameBundleRules.Arbitration, consents.Arbitration);
+        writer.WriteBoolean(HoyoLabGameBundleRules.CurrencyWars, consents.CurrencyWars);
         writer.WriteEndObject();
     }
 

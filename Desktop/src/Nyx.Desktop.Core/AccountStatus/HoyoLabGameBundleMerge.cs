@@ -85,7 +85,12 @@ public static class HoyoLabGameBundleMerge
                     localRole?.Observations.Arbitration, localRole?.HsrArbitration,
                     remoteRole?.Observations.Arbitration, remoteRole?.HsrArbitration,
                     static (left, right) => HoyoLabHsrArbitrationRules.ValuesEqual(left, right),
-                    out var arbitrationAt, out var hsrArbitration))
+                    out var arbitrationAt, out var hsrArbitration)
+                || !TryMergeObservation(
+                    localRole?.Observations.CurrencyWars, localRole?.HsrCurrencyWars,
+                    remoteRole?.Observations.CurrencyWars, remoteRole?.HsrCurrencyWars,
+                    static (left, right) => HoyoLabHsrCurrencyWarsRules.ValuesEqual(left, right),
+                    out var currencyWarsAt, out var hsrCurrencyWars))
                 return Conflict();
 
             DateTimeOffset? endgameAt;
@@ -168,7 +173,7 @@ public static class HoyoLabGameBundleMerge
                 hsrEvents = null;
             }
 
-            var newestRoleObservation = Latest(arbitrationAt, Latest(endgameAt, Latest(eventsAt, Latest(Latest(resourcesAt, achievementsAt), Latest(buildsAt, explorationAt)))));
+            var newestRoleObservation = Latest(currencyWarsAt, Latest(arbitrationAt, Latest(endgameAt, Latest(eventsAt, Latest(Latest(resourcesAt, achievementsAt), Latest(buildsAt, explorationAt))))));
             if (!ApplyCapabilityTombstone(
                     capabilityTombstones,
                     binding,
@@ -189,7 +194,10 @@ public static class HoyoLabGameBundleMerge
                     ref genshinExploration)
                 || !ApplyCapabilityTombstone(
                     capabilityTombstones, binding, HoyoLabGameBundleRules.Arbitration,
-                    ref arbitrationAt, ref hsrArbitration))
+                    ref arbitrationAt, ref hsrArbitration)
+                || !ApplyCapabilityTombstone(
+                    capabilityTombstones, binding, HoyoLabGameBundleRules.CurrencyWars,
+                    ref currencyWarsAt, ref hsrCurrencyWars))
                 return Conflict();
 
             if (local.GameId == HoyoLabGameBundleRules.GenshinGameId)
@@ -249,7 +257,8 @@ public static class HoyoLabGameBundleMerge
                     endgameAt,
                     eventsAt,
                     null,
-                    arbitrationAt),
+                    arbitrationAt,
+                    currencyWarsAt),
                 resource,
                 achievements?.ToArray(),
                 genshinBuilds,
@@ -258,7 +267,7 @@ public static class HoyoLabGameBundleMerge
                 genshinEvents,
                 hsrEvents,
                 genshinEndgame,
-                hsrEndgame, zzzBuilds, zzzEndgame, hsrArbitration));
+                hsrEndgame, zzzBuilds, zzzEndgame, hsrArbitration, hsrCurrencyWars));
         }
 
         var orderedCapabilityTombstones = capabilityTombstones.Values
@@ -414,6 +423,7 @@ public static class HoyoLabGameBundleMerge
         && HoyoLabGenshinEndgameRules.ValuesEqual(left.GenshinEndgame, right.GenshinEndgame)
         && HoyoLabHsrEndgameRules.ValuesEqual(left.HsrEndgame, right.HsrEndgame)
         && HoyoLabHsrArbitrationRules.ValuesEqual(left.HsrArbitration, right.HsrArbitration)
+        && HoyoLabHsrCurrencyWarsRules.ValuesEqual(left.HsrCurrencyWars, right.HsrCurrencyWars)
         && HoyoLabZzzBuildRules.ValuesEqual(left.ZzzBuilds, right.ZzzBuilds)
         && HoyoLabZzzEndgameRules.ValuesEqual(left.ZzzEndgame, right.ZzzEndgame);
 
