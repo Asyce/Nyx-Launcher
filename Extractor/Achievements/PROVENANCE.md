@@ -346,3 +346,56 @@ mapping/count/import equation remain unqualified. The reader is not connected
 to runtime transport, the observer, a launcher task, an exporter or a feature
 flag. Existing vendored runtime parsers and public package behavior are
 unchanged. STOP 6D and Release E remain blocked on their independent evidence.
+
+## December 2, 2026 protocol refresh
+
+The test-only body readers now use the released HSR 4.7 and Genshin 7.2
+layouts. This section supersedes the older command/field pairings above;
+those dated source records remain historical evidence.
+
+HSR uses [IceDynamix/reliquary 25.0.1](https://github.com/IceDynamix/reliquary/tree/2e91a14fc4b36b7e59ed639b8879809c6f901596).
+Its README maps this library version to game 4.7. Token, login-finish and
+bag command IDs are **71, 13 and 519**. The relic list is field **11**;
+token, return-code and relic tags have changed. Previous commands
+16/63/525 and 19/36/513 are rejected. All twelve relic fields and all three
+affix lists remain raw. Singular BlackInfo and known scalar duplicates
+still reject the body. Session seeds, authkeys and unrelated message
+payloads are validated and skipped without retention. RelicAffix is unchanged.
+
+Genshin uses [konkers/auto-artifactarium's 7.2 update](https://github.com/konkers/auto-artifactarium/commit/7dafbf0af0bfece23e46382dd3f991d39a5436ac).
+PlayerStoreNotify is **20892** with items in root field **2**. Nested
+Item/Equip/Reliquary shapes are unchanged. Former commands 22160 and 8132
+are rejected; former item fields 6 and 5 reject the entire body, including
+when mixed with the current field in either order. They cannot silently
+produce an empty or partial observation.
+
+| Repository | Immutable source path | SHA-256 |
+| --- | --- | --- |
+| `IceDynamix/reliquary` | `README.md` | `06f8ee2fe0b99bfc20cc51f115bbb8ccbbe65096fbf8c4cbca5726989622b657` |
+| `IceDynamix/reliquary` | `LICENSE` | `3f4b674bf182e20916d119c86baa104fe0763dac96cdc555b186967e500eee09` |
+| `IceDynamix/reliquary` | `src/network/command/command_id.rs` | `b4f918ce295004b44be48f0ecc89c30dc85079d5bf474198d4f0250b1b710205` |
+| `IceDynamix/reliquary` | `src/network/command/proto/PlayerGetTokenScRsp.rs` | `523d103d593fe45cfe1641617fbe09f85f36c1f8bc93fe36496a2515f6df2cd3` |
+| `IceDynamix/reliquary` | `src/network/command/proto/PlayerLoginFinishScRsp.rs` | `de562ab9350ca571538fce6e08dc815113b298efedfd7a6b708eb0f2408b6019` |
+| `IceDynamix/reliquary` | `src/network/command/proto/GetBagScRsp.rs` | `4e06401abe097a7c8c764f9149d9f089902c84d72339be6edb434de80cea4436` |
+| `IceDynamix/reliquary` | `src/network/command/proto/Relic.rs` | `6be2155157603a2fdbc90da171ed5a2e718e3d43f7cb0ff9e24fd4cae68a5d20` |
+| `IceDynamix/reliquary` | `src/network/command/proto/RelicAffix.rs` | `51781661a10cd1e3267e5d3a2a5613f9e2feeffc799ae3fea70f19cac5984ebf` |
+| `konkers/auto-artifactarium` | `LICENSE` | `3f4b674bf182e20916d119c86baa104fe0763dac96cdc555b186967e500eee09` |
+| `konkers/auto-artifactarium` | `src/lib.rs` | `fce6c268859ad448b610a7dfbf151d3496dbe5953433b04813066d921080c0cc` |
+| `konkers/auto-artifactarium` | `protos/protos.proto` | `7e67ad9a5b788384307613eb5c1c4defe184403f35640f2e51242da6ae05ff18` |
+
+Both MIT licenses are byte-identical to the previously reviewed license and
+normalize to the existing IceDynamix attribution block
+`61b5493c729fd3f29a72ede2e52bf36e8122fc2b460a5cadbc9446cfda5fa9fe`.
+Only public command and field shapes were adapted. The 33 focused synthetic
+reader/state-machine cases include independent literal-byte fixtures for
+both versions, prior-version rejection, malformed/truncated bodies, exact
+body/row limits, duplicate fields and explicit account/count requirements
+at the synthetic observer boundary.
+
+These modules remain behind `cfg(test)`. No live packet, account, session
+key, transport, runtime achievement parser, dependency, export, feature flag
+or launcher UI changes. A body alone does not establish its game version,
+owning flow/account, full-message/completeness boundary, update/delete/relog
+behavior, mapping coverage or GOOD/Fribbels acceptance. Full-inventory gates
+still require separately qualified runtime and owned-session evidence.
+An empty decoded body is not a complete empty bag.
