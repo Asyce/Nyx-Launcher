@@ -1,4 +1,4 @@
-use std::time::SystemTime;
+use std::time::Instant;
 
 use kcp::{get_conv, Kcp};
 use tracing::{error, info, instrument, span, trace, warn, Level};
@@ -8,7 +8,7 @@ const GAME_KCP_HEADER_LEN: usize = 32;
 pub(crate) struct KcpSniffer {
     conv_id: u32,
     kcp: Kcp<Vec<u8>>,
-    time_start: SystemTime,
+    time_start: Instant,
 }
 
 pub(crate) struct ValidatedKcpSegment {
@@ -34,7 +34,7 @@ impl KcpSniffer {
         KcpSniffer {
             conv_id,
             kcp: new_kcp(conv_id),
-            time_start: SystemTime::now(),
+            time_start: Instant::now(),
         }
     }
 
@@ -82,10 +82,7 @@ impl KcpSniffer {
 
     #[inline]
     fn clock(&self) -> u32 {
-        SystemTime::now()
-            .duration_since(self.time_start)
-            .expect("time went backwards")
-            .as_millis() as u32
+        self.time_start.elapsed().as_millis() as u32
     }
 }
 

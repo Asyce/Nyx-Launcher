@@ -466,3 +466,21 @@ Regression checks exercise newly released GI ID 81733 and HSR ID 4035701
 through the existing snapshot validator and the packaged HSR catalog/result
 parser. They establish catalog recognition, not live packet-capture or full
 inventory compatibility. Older accepted IDs and strict validation stay in place.
+
+## December 2 transport context prerequisite
+
+Pengo-authored changes to the existing MIT parser forks add an optional transport
+observation API while retaining the achievement reader's API and decode behavior.
+The observations retain flow, direction, conversation, local reconnect generation,
+handshake presence, and command-rejection counts. No external code, new dependency,
+account data, live capture, or protocol assumption is adopted. Existing licenses
+and notices continue to cover the same vendored source trees.
+
+Twenty-four synthetic tests exercise Ethernet/IP/UDP/KCP through command decoding,
+including split and retransmitted commands, decode failures mixed with successful
+commands, same-flow reconnects, foreign flows, disconnect, midstream capture,
+conversation changes, and generation exhaustion. KCP elapsed time uses `Instant`
+instead of a fallible wall-clock subtraction. Neither these tests nor the new API
+qualify current-game authentication, HSR framing, complete bags, valid emptiness,
+current gear mappings, optimizer import, or a public export feature. Those gates
+remain open; the root helper still uses its existing achievement-only adapter.

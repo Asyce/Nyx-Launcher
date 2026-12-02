@@ -17,3 +17,12 @@ as applicable.
 The manifest declares Nyx's existing Rust 1.86 minimum, so newer Clippy versions
 do not suggest APIs unavailable to that supported toolchain. Runtime parser and
 key-generation code are unchanged by this declaration.
+
+The optional `receive_packet_with_context` API preserves normalized flow,
+packet direction, KCP conversation, and a per-sniffer reconnect generation. It
+marks midstream starts, reports bound-flow transport rejection, and counts
+undecodable commands. The existing achievement API remains compatible. Synthetic
+packet tests cover fragmentation, retransmission, foreign flows, reconnect,
+disconnect, malformed commands, and generation exhaustion. These observations do
+not authenticate accounts or qualify full inventories. KCP elapsed time now uses
+a monotonic clock so wall-clock corrections cannot panic the capture session.

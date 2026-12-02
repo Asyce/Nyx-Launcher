@@ -71,6 +71,58 @@ pub enum GamePacket {
     Commands(Vec<GameCommand>),
 }
 
+/// Transport identity within one GameSniffer lifetime, not account authentication.
+/// No Debug implementation is provided because the flow contains IP addresses.
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub struct SessionContext {
+    pub generation: u64,
+    pub flow: FlowId,
+    pub observed_handshake: bool,
+}
+
+/// A batch from one direction and one KCP conversation.
+/// A nonzero rejected_commands count means decoding was incomplete. Consumers
+/// requiring complete observations must reject the entire observation.
+pub struct CommandBatch {
+    pub session: SessionContext,
+    pub direction: PacketDirection,
+    pub conversation_id: u32,
+    pub commands: Vec<GameCommand>,
+    pub rejected_commands: usize,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum PacketRejection {
+    InvalidTransport,
+    ConversationChanged,
+}
+
+/// Opt-in transport observations. These do not prove a successful login,
+/// authenticated account, current protocol framing, or a complete inventory.
+/// Malformed outer network packets and foreign flows still return None.
+pub enum ObservedPacket {
+    Connection {
+        session: SessionContext,
+        packet: ConnectionPacket,
+    },
+    Commands(CommandBatch),
+    Rejected {
+        session: SessionContext,
+        direction: PacketDirection,
+        reason: PacketRejection,
+    },
+}
+
+impl ObservedPacket {
+    fn into_legacy(self) -> Option<GamePacket> {
+        match self {
+            Self::Connection { packet, .. } => Some(GamePacket::Connection(packet)),
+            Self::Commands(batch) => Some(GamePacket::Commands(batch.commands)),
+            Self::Rejected { .. } => None,
+        }
+    }
+}
+
 /// Packet for connection management
 pub enum ConnectionPacket {
     HandshakeRequested(FlowId, PacketDirection),
@@ -402,6 +454,8 @@ enum FlowState {
 #[derive(Default)]
 pub struct GameSniffer {
     flow: FlowState,
+    generation: u64,
+    observed_handshake: bool,
     kcp_conv: Option<u32>,
     sent_kcp: Option<KcpSniffer>,
     recv_kcp: Option<KcpSniffer>,
@@ -423,27 +477,46 @@ impl GameSniffer {
     }
 
     fn reset_session(&mut self) {
+        self.observed_handshake = false;
         self.recv_kcp = None;
         self.sent_kcp = None;
         self.key = None;
         self.kcp_conv = None;
     }
 
-    #[instrument(skip_all, fields(len = bytes.len()))]
+    /// Compatibility path for the existing achievement reader. Inventory
+    /// observers must use receive_packet_with_context and qualify its results.
     pub fn receive_packet(&mut self, bytes: Vec<u8>) -> Option<GamePacket> {
+        self.receive_packet_with_context(bytes)?.into_legacy()
+    }
+
+    /// Preserve direction, flow, reconnect generation and decoding failures.
+    /// Generations are local to this sniffer; retain the enclosing capture's
+    /// identity separately. This method does not authenticate a game account.
+    #[instrument(skip_all, fields(len = bytes.len()))]
+    pub fn receive_packet_with_context(&mut self, bytes: Vec<u8>) -> Option<ObservedPacket> {
         let packet = parse_connection_packet(&PORTS, bytes)?;
         let flow = packet.flow();
         match self.flow {
             FlowState::Initial => match packet {
                 ConnectionPacket::HandshakeRequested(_, PacketDirection::Sent) => {
-                    self.reset_session();
-                    self.flow = FlowState::Bound(flow);
-                    Some(GamePacket::Connection(packet))
+                    self.begin_session(flow, true)?;
+                    Some(self.connection_observation(flow, packet))
                 }
                 ConnectionPacket::SegmentData(_, direction, kcp_seg) => {
-                    let commands = self.receive_kcp_segment(direction, &kcp_seg)?;
+                    // Invalid first packets must not bind a flow or generation.
+                    let (conversation_id, commands, rejected_commands) =
+                        self.receive_kcp_segment(direction, &kcp_seg).ok()?;
+                    self.advance_generation()?;
+                    self.observed_handshake = false;
                     self.flow = FlowState::Bound(flow);
-                    Some(GamePacket::Commands(commands))
+                    Some(ObservedPacket::Commands(CommandBatch {
+                        session: self.session_context(flow),
+                        direction,
+                        conversation_id,
+                        commands,
+                        rejected_commands,
+                    }))
                 }
                 _ => None,
             },
@@ -451,28 +524,83 @@ impl GameSniffer {
             FlowState::Bound(_) => match packet {
                 ConnectionPacket::HandshakeRequested(_, PacketDirection::Sent) => {
                     info!("handshake requested, resetting state");
-                    self.reset_session();
-                    Some(GamePacket::Connection(packet))
+                    self.begin_session(flow, true)?;
+                    Some(self.connection_observation(flow, packet))
                 }
                 ConnectionPacket::Disconnected(..) => {
+                    let observation = self.connection_observation(flow, packet);
                     self.reset_session();
                     self.flow = FlowState::Closed;
-                    Some(GamePacket::Connection(packet))
+                    Some(observation)
                 }
-                ConnectionPacket::HandshakeEstablished(..) => Some(GamePacket::Connection(packet)),
-                ConnectionPacket::SegmentData(_, direction, kcp_seg) => self
-                    .receive_kcp_segment(direction, &kcp_seg)
-                    .map(GamePacket::Commands),
+                ConnectionPacket::HandshakeEstablished(..) => {
+                    Some(self.connection_observation(flow, packet))
+                }
+                ConnectionPacket::SegmentData(_, direction, kcp_seg) => {
+                    let session = self.session_context(flow);
+                    Some(match self.receive_kcp_segment(direction, &kcp_seg) {
+                        Ok((conversation_id, commands, rejected_commands)) => {
+                            ObservedPacket::Commands(CommandBatch {
+                                session,
+                                direction,
+                                conversation_id,
+                                commands,
+                                rejected_commands,
+                            })
+                        }
+                        Err(reason) => ObservedPacket::Rejected {
+                            session,
+                            direction,
+                            reason,
+                        },
+                    })
+                }
                 ConnectionPacket::HandshakeRequested(..) => None,
             },
             FlowState::Closed => match packet {
                 ConnectionPacket::HandshakeRequested(_, PacketDirection::Sent) => {
-                    self.reset_session();
-                    self.flow = FlowState::Bound(flow);
-                    Some(GamePacket::Connection(packet))
+                    self.begin_session(flow, true)?;
+                    Some(self.connection_observation(flow, packet))
                 }
                 _ => None,
             },
+        }
+    }
+
+    fn advance_generation(&mut self) -> Option<()> {
+        match self.generation.checked_add(1) {
+            Some(generation) => {
+                self.generation = generation;
+                Some(())
+            }
+            None => {
+                self.reset_session();
+                self.flow = FlowState::Closed;
+                None
+            }
+        }
+    }
+
+    fn begin_session(&mut self, flow: FlowId, observed_handshake: bool) -> Option<()> {
+        self.reset_session();
+        self.advance_generation()?;
+        self.observed_handshake = observed_handshake;
+        self.flow = FlowState::Bound(flow);
+        Some(())
+    }
+
+    fn session_context(&self, flow: FlowId) -> SessionContext {
+        SessionContext {
+            generation: self.generation,
+            flow,
+            observed_handshake: self.observed_handshake,
+        }
+    }
+
+    fn connection_observation(&self, flow: FlowId, packet: ConnectionPacket) -> ObservedPacket {
+        ObservedPacket::Connection {
+            session: self.session_context(flow),
+            packet,
         }
     }
 
@@ -480,11 +608,11 @@ impl GameSniffer {
         &mut self,
         direction: PacketDirection,
         kcp_seg: &[u8],
-    ) -> Option<Vec<GameCommand>> {
-        let segment = validate_kcp_segment(kcp_seg)?;
+    ) -> Result<(u32, Vec<GameCommand>, usize), PacketRejection> {
+        let segment = validate_kcp_segment(kcp_seg).ok_or(PacketRejection::InvalidTransport)?;
         let conv = segment.conv_id;
         match self.kcp_conv {
-            Some(expected) if expected != conv => return None,
+            Some(expected) if expected != conv => return Err(PacketRejection::ConversationChanged),
             _ => {}
         }
 
@@ -494,21 +622,27 @@ impl GameSniffer {
                 PacketDirection::Received => &mut self.recv_kcp,
             };
             match kcp {
-                Some(kcp) => kcp.receive_segments(&segment)?,
+                Some(kcp) => kcp
+                    .receive_segments(&segment)
+                    .ok_or(PacketRejection::InvalidTransport)?,
                 None => {
-                    let (candidate, packets) = KcpSniffer::try_new(&segment)?;
+                    let (candidate, packets) =
+                        KcpSniffer::try_new(&segment).ok_or(PacketRejection::InvalidTransport)?;
                     *kcp = Some(candidate);
                     packets
                 }
             }
         };
         self.kcp_conv = Some(conv);
-        Some(
-            packets
-                .into_iter()
-                .filter_map(|data| self.receive_command(data))
-                .collect(),
-        )
+        let mut commands = Vec::new();
+        let mut rejected_commands = 0;
+        for data in packets {
+            match self.receive_command(data) {
+                Some(command) => commands.push(command),
+                None => rejected_commands += 1,
+            }
+        }
+        Ok((conv, commands, rejected_commands))
     }
 
     #[instrument(skip_all, fields(len = data.len()))]
@@ -554,3 +688,6 @@ impl GameSniffer {
 pub fn matches_achievement_packet(game_command: &GameCommand) -> Option<Vec<Achievement>> {
     matches_get_quest_data_sc_rsp(&game_command.proto_data)
 }
+
+#[cfg(test)]
+mod context_tests;
