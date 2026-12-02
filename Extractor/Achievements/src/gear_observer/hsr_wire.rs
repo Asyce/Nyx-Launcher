@@ -1,6 +1,6 @@
-//! Test-only HSR 4.6 command-body qualification, not a packet or session decoder.
+//! Test-only HSR 4.7 command-body qualification, not a packet or session decoder.
 //!
-//! Field shapes: IceDynamix/reliquary 0b8c1d4f8eb5ae9722b5c3273e36a464b7188a38
+//! Field shapes: IceDynamix/reliquary 2e91a14fc4b36b7e59ed639b8879809c6f901596
 //! (MIT; exact source hashes and attribution are in PROVENANCE.md).
 //! Deliberately stricter than general protobuf: duplicate known scalar fields
 //! and groups are rejected. Omitted scalars retain protobuf zero/false defaults.
@@ -12,9 +12,9 @@ use super::wire::{WireError, length, once, require_wire, scalar, skip, tag, uint
 use crate::capture::MAX_FRAME_BYTES;
 use protobuf::{CodedInputStream, rt::WireType};
 
-const TOKEN: u16 = 16;
-const LOGIN_FINISH: u16 = 63;
-const BAG: u16 = 525;
+const TOKEN: u16 = 71;
+const LOGIN_FINISH: u16 = 13;
+const BAG: u16 = 519;
 
 #[derive(Debug, Eq, PartialEq)]
 enum BodyObservation {
@@ -64,31 +64,31 @@ fn read_body(command: u16, body: &[u8]) -> Result<BodyObservation, WireError> {
     while !input.eof()? {
         let (field, wire) = tag(&mut input)?;
         match (command, field) {
-            (TOKEN, 12) => {
+            (TOKEN, 9) => {
                 // Validate the uint64 field but never keep the session seed.
                 let _ = scalar(&mut input, wire, &mut seen, field)?;
             }
-            (TOKEN, 15) => uid = uint32(&mut input, wire, &mut seen, field)?,
-            (TOKEN | BAG, 3) | (LOGIN_FINISH, 8) => {
+            (TOKEN, 10) => uid = uint32(&mut input, wire, &mut seen, field)?,
+            (TOKEN, 11) | (BAG, 12) | (LOGIN_FINISH, 4) => {
                 retcode = uint32(&mut input, wire, &mut seen, field)?;
             }
-            (TOKEN, 5 | 9 | 10) => {
+            (TOKEN, 5 | 7 | 8) => {
                 require_wire(wire, WireType::LengthDelimited)?;
                 once(&mut seen, field)?;
                 // Description, BlackInfo and authkey are never copied or decoded.
                 skip(&mut input, wire)?;
             }
-            (BAG, 9) => {
+            (BAG, 11) => {
                 if relics.len() == MAX_GEAR_ROWS {
                     return Err(WireError::TooManyRows);
                 }
                 relics.push(read_relic(&mut input, wire)?);
             }
-            (BAG, 2 | 4 | 6 | 7 | 8 | 10 | 14 | 451 | 899) => {
+            (BAG, 2 | 3 | 4 | 5 | 7 | 9 | 13 | 396 | 587) => {
                 require_wire(wire, WireType::LengthDelimited)?;
                 skip(&mut input, wire)?;
             }
-            (BAG, 11 | 13 | 15) => {
+            (BAG, 6 | 8 | 15) => {
                 // Unrelated repeated scalars may be packed or unpacked.
                 if !matches!(wire, WireType::Varint | WireType::LengthDelimited) {
                     return Err(WireError::Malformed);
@@ -114,18 +114,18 @@ fn read_relic(input: &mut CodedInputStream<'_>, wire: WireType) -> Result<Relic,
     while !input.eof()? {
         let (field, wire) = tag(input)?;
         match field {
-            1 => row.unique_id = uint32(input, wire, &mut seen, field)?,
-            2 => row.equip_avatar_id = uint32(input, wire, &mut seen, field)?,
-            3 => row.sub_affix_list.push(read_affix(input, wire)?),
-            4 => row.level = uint32(input, wire, &mut seen, field)?,
-            5 => row.preview_sub_affix_list.push(read_affix(input, wire)?),
-            6 => row.exp = uint32(input, wire, &mut seen, field)?,
-            7 => row.is_protected = scalar(input, wire, &mut seen, field)? != 0,
-            8 => row.reforge_sub_affix_list.push(read_affix(input, wire)?),
-            10 => row.reforge_block_sub_affix_id = uint32(input, wire, &mut seen, field)?,
-            11 => row.tid = uint32(input, wire, &mut seen, field)?,
-            14 => row.is_discarded = scalar(input, wire, &mut seen, field)? != 0,
-            15 => row.main_affix_id = uint32(input, wire, &mut seen, field)?,
+            1 => row.is_discarded = scalar(input, wire, &mut seen, field)? != 0,
+            2 => row.reforge_block_sub_affix_id = uint32(input, wire, &mut seen, field)?,
+            3 => row.preview_sub_affix_list.push(read_affix(input, wire)?),
+            5 => row.reforge_sub_affix_list.push(read_affix(input, wire)?),
+            6 => row.level = uint32(input, wire, &mut seen, field)?,
+            7 => row.equip_avatar_id = uint32(input, wire, &mut seen, field)?,
+            8 => row.is_protected = scalar(input, wire, &mut seen, field)? != 0,
+            10 => row.exp = uint32(input, wire, &mut seen, field)?,
+            12 => row.main_affix_id = uint32(input, wire, &mut seen, field)?,
+            13 => row.tid = uint32(input, wire, &mut seen, field)?,
+            14 => row.sub_affix_list.push(read_affix(input, wire)?),
+            15 => row.unique_id = uint32(input, wire, &mut seen, field)?,
             _ => skip(input, wire)?,
         }
     }
@@ -185,7 +185,7 @@ mod tests {
     fn bag(relics: &[Vec<u8>]) -> Vec<u8> {
         encoded(|output| {
             for row in relics {
-                output.write_bytes(9, row).unwrap();
+                output.write_bytes(11, row).unwrap();
             }
         })
     }
@@ -199,32 +199,32 @@ mod tests {
     }
 
     #[test]
-    fn released_46_literal_bodies_pin_commands_and_field_meaning() {
+    fn released_47_literal_bodies_pin_commands_and_field_meaning() {
         // Synthetic bytes transcribed from the pinned upstream wire tags, not
         // generated through the reader's constants or fixture field helpers.
         let token = [
-            0x18, 0x07, 0x78, 0x2a, 0x60, 0x7f, 0x2a, 0x03, b'a', b'b', b'c', 0x4a, 0x00, 0x52,
+            0x58, 0x07, 0x50, 0x2a, 0x48, 0x7f, 0x2a, 0x03, b'a', b'b', b'c', 0x3a, 0x00, 0x42,
             0x00,
         ];
         assert_eq!(
-            read_body(16, &token),
+            read_body(71, &token),
             Ok(BodyObservation::Token {
                 uid: 42,
                 retcode: 7
             })
         );
         assert_eq!(
-            read_body(63, &[0x40, 0x09]),
+            read_body(13, &[0x20, 0x09]),
             Ok(BodyObservation::LoginFinish { retcode: 9 })
         );
         let body = [
-            0x18, 0x00, 0x4a, 0x28, 0x08, 0x47, 0x10, 0xc8, 0x03, 0x1a, 0x06, 0x08, 0x65, 0x10,
-            0x02, 0x18, 0x03, 0x20, 0x0f, 0x2a, 0x00, 0x30, 0xe7, 0x07, 0x38, 0x01, 0x42, 0x06,
-            0x08, 0x65, 0x10, 0x02, 0x18, 0x03, 0x50, 0x95, 0x06, 0x58, 0x7b, 0x70, 0x01, 0x78,
+            0x60, 0x00, 0x5a, 0x28, 0x78, 0x47, 0x38, 0xc8, 0x03, 0x72, 0x06, 0x08, 0x65, 0x10,
+            0x02, 0x18, 0x03, 0x30, 0x0f, 0x1a, 0x00, 0x50, 0xe7, 0x07, 0x40, 0x01, 0x2a, 0x06,
+            0x08, 0x65, 0x10, 0x02, 0x18, 0x03, 0x10, 0x95, 0x06, 0x68, 0x7b, 0x08, 0x01, 0x60,
             0xc1, 0x02,
         ];
         assert_eq!(
-            read_body(525, &body),
+            read_body(519, &body),
             Ok(BodyObservation::Bag {
                 retcode: 0,
                 relics: vec![Relic {
@@ -252,6 +252,9 @@ mod tests {
             })
         );
         for (old_command, body) in [
+            (16, token.as_slice()),
+            (63, &[0x40, 0x00]),
+            (525, body.as_slice()),
             (19, token.as_slice()),
             (36, &[0x68, 0x00]),
             (513, body.as_slice()),
@@ -274,26 +277,41 @@ mod tests {
             Ok(BodyObservation::LoginFinish { retcode: 0 })
         );
         assert!(rows(&[]).is_empty());
-        for command in [0, 15, 17, 19, 36, 62, 64, 513, 524, 526, u16::MAX] {
+        for command in [
+            0,
+            12,
+            14,
+            16,
+            19,
+            36,
+            63,
+            70,
+            72,
+            513,
+            518,
+            520,
+            525,
+            u16::MAX,
+        ] {
             assert_eq!(read_body(command, &[]), Err(WireError::UnsupportedCommand));
         }
         let zero = scalars(&[
             (1, 0),
             (2, 0),
-            (4, 0),
             (6, 0),
             (7, 0),
+            (8, 0),
             (10, 0),
-            (11, 0),
-            (14, 0),
+            (12, 0),
+            (13, 0),
             (15, 0),
         ]);
         assert_eq!(
             rows(&bag(&[Vec::new(), zero])),
             vec![Relic::default(), Relic::default()]
         );
-        for field in [3, 5, 8] {
-            let row = rows(&nested(9, &nested(field, &[]))).remove(0);
+        for field in [3, 5, 14] {
+            let row = rows(&nested(11, &nested(field, &[]))).remove(0);
             let lists = [
                 row.preview_sub_affix_list,
                 row.reforge_sub_affix_list,
@@ -311,18 +329,18 @@ mod tests {
     fn all_relic_fields_and_three_affix_lists_survive_reordering() {
         let affix = scalars(&[(3, 3), (1, 101), (2, 2)]);
         let mut fields = [
-            scalars(&[(11, 123), (14, 1), (2, 456), (7, 2)]),
+            scalars(&[(13, 123), (1, 1), (7, 456), (8, 2)]),
+            nested(3, &affix),
+            nested(3, &[]),
+            scalars(&[(15, u64::from(u32::MAX)), (10, 999), (6, 0), (2, 789)]),
             nested(5, &affix),
-            nested(5, &[]),
-            scalars(&[(1, u64::from(u32::MAX)), (6, 999), (4, 0), (10, 789)]),
-            nested(8, &affix),
-            scalars(&[(15, 321)]),
-            nested(3, &affix),
-            nested(3, &affix),
+            scalars(&[(12, 321)]),
+            nested(14, &affix),
+            nested(14, &affix),
         ];
-        let first = rows(&[scalars(&[(3, 0)]), nested(9, &fields.concat())].concat());
+        let first = rows(&[scalars(&[(12, 0)]), nested(11, &fields.concat())].concat());
         fields.reverse();
-        let mut reordered = rows(&[nested(9, &fields.concat()), scalars(&[(3, 0)])].concat());
+        let mut reordered = rows(&[nested(11, &fields.concat()), scalars(&[(12, 0)])].concat());
         // Repeated-field order is meaningful; restore only the deliberately reversed lists.
         reordered[0].preview_sub_affix_list.reverse();
         reordered[0].sub_affix_list.reverse();
@@ -387,11 +405,11 @@ mod tests {
     fn sensitive_and_unrelated_fields_are_skipped_without_retention() {
         let token = encoded(|output| {
             output.write_bytes(5, b"synthetic-auth-only").unwrap();
-            output.write_uint32(3, 7).unwrap();
-            output.write_bytes(9, &[0xff]).unwrap();
-            output.write_uint64(12, u64::MAX).unwrap();
-            output.write_uint32(15, 42).unwrap();
-            output.write_bytes(10, &[0xff, 0xfe]).unwrap();
+            output.write_uint32(11, 7).unwrap();
+            output.write_bytes(7, &[0xff]).unwrap();
+            output.write_uint64(9, u64::MAX).unwrap();
+            output.write_uint32(10, 42).unwrap();
+            output.write_bytes(8, &[0xff, 0xfe]).unwrap();
         });
         let before = token.clone();
         let observed = read_body(TOKEN, &token).unwrap();
@@ -406,18 +424,18 @@ mod tests {
         );
         assert!(!format!("{observed:?}").contains("synthetic-auth-only"));
         assert_eq!(
-            read_body(TOKEN, &scalars(&[(15, 42), (3, 7), (12, 0)])).unwrap(),
+            read_body(TOKEN, &scalars(&[(10, 42), (11, 7), (9, 0)])).unwrap(),
             observed
         );
         assert_eq!(
-            read_body(LOGIN_FINISH, &scalars(&[(8, 7)])),
+            read_body(LOGIN_FINISH, &scalars(&[(4, 7)])),
             Ok(BodyObservation::LoginFinish { retcode: 7 })
         );
         let unrelated = encoded(|output| {
-            for field in [2, 4, 6, 7, 8, 10, 14, 451, 899] {
+            for field in [2, 3, 4, 5, 7, 9, 13, 396, 587] {
                 output.write_bytes(field, &[0xff]).unwrap();
             }
-            for field in [11, 13, 15] {
+            for field in [6, 8, 15] {
                 output.write_uint32(field, 1).unwrap();
                 output.write_bytes(field, &[1, 2]).unwrap();
             }
@@ -428,7 +446,7 @@ mod tests {
         });
         assert!(rows(&unrelated).is_empty());
         assert_eq!(
-            read_body(BAG, &scalars(&[(3, 17)])),
+            read_body(BAG, &scalars(&[(12, 17)])),
             Ok(BodyObservation::Bag {
                 retcode: 17,
                 relics: Vec::new()
@@ -456,28 +474,28 @@ mod tests {
             }
         }
         assert_eq!(
-            read_body(TOKEN, &[vec![96], vec![0xff; 10]].concat()),
+            read_body(TOKEN, &[vec![72], vec![0xff; 10]].concat()),
             Err(WireError::Malformed)
         );
         for malformed in [
-            vec![74],
-            vec![74, 1],
-            vec![74, 2, 8],
-            vec![74, 1, 0],
-            vec![74, 1, 8, 8, 0],
+            vec![90],
+            vec![90, 1],
+            vec![90, 2, 8],
+            vec![90, 1, 0],
+            vec![90, 1, 8, 8, 0],
         ] {
             assert_eq!(read_body(BAG, &malformed), Err(WireError::Malformed));
         }
-        for field in [3, 5, 8] {
+        for field in [3, 5, 14] {
             for malformed in [vec![8], vec![0], vec![0x80], vec![10, 2, 1]] {
                 assert_eq!(
-                    read_body(BAG, &nested(9, &nested(field, &malformed))),
+                    read_body(BAG, &nested(11, &nested(field, &malformed))),
                     Err(WireError::Malformed)
                 );
             }
         }
         let bad_length = encoded(|output| {
-            output.write_tag(9, WireType::LengthDelimited).unwrap();
+            output.write_tag(11, WireType::LengthDelimited).unwrap();
             output.write_raw_varint64(u64::from(u32::MAX) + 1).unwrap();
         });
         assert_eq!(read_body(BAG, &bad_length), Err(WireError::Malformed));
@@ -503,14 +521,14 @@ mod tests {
         }
         for malformed in [overflow_tag(1), nested(3, &overflow_tag(1))] {
             assert_eq!(
-                read_body(BAG, &nested(9, &malformed)),
+                read_body(BAG, &nested(11, &malformed)),
                 Err(WireError::Malformed)
             );
         }
         // A skipped field must still fit entirely inside its enclosing message.
         assert_eq!(read_body(TOKEN, &[42, 2, 1]), Err(WireError::Malformed));
         assert_eq!(
-            read_body(BAG, &nested(9, &[0xa2, 6, 2, 1])),
+            read_body(BAG, &nested(11, &[0xa2, 6, 2, 1])),
             Err(WireError::Malformed)
         );
     }
@@ -518,9 +536,9 @@ mod tests {
     #[test]
     fn known_fields_reject_wrong_wire_types() {
         for (command, fields) in [
-            (TOKEN, &[3, 12, 15][..]),
-            (LOGIN_FINISH, &[8][..]),
-            (BAG, &[3][..]),
+            (TOKEN, &[9, 10, 11][..]),
+            (LOGIN_FINISH, &[4][..]),
+            (BAG, &[12][..]),
         ] {
             for &field in fields {
                 assert_eq!(
@@ -529,32 +547,32 @@ mod tests {
                 );
             }
         }
-        for field in [5, 9, 10] {
+        for field in [5, 7, 8] {
             assert_eq!(
                 read_body(TOKEN, &scalars(&[(field, 0)])),
                 Err(WireError::Malformed)
             );
         }
-        for field in [2, 4, 6, 7, 8, 9, 10, 14, 451, 899] {
+        for field in [2, 3, 4, 5, 7, 9, 11, 13, 396, 587] {
             assert_eq!(
                 read_body(BAG, &scalars(&[(field, 0)])),
                 Err(WireError::Malformed)
             );
         }
-        for field in [1, 2, 4, 6, 7, 10, 11, 14, 15] {
+        for field in [1, 2, 6, 7, 8, 10, 12, 13, 15] {
             assert_eq!(
-                read_body(BAG, &nested(9, &nested(field, &[]))),
+                read_body(BAG, &nested(11, &nested(field, &[]))),
                 Err(WireError::Malformed)
             );
         }
-        for list in [3, 5, 8] {
+        for list in [3, 5, 14] {
             assert_eq!(
-                read_body(BAG, &nested(9, &scalars(&[(list, 0)]))),
+                read_body(BAG, &nested(11, &scalars(&[(list, 0)]))),
                 Err(WireError::Malformed)
             );
             for field in [1, 2, 3] {
                 assert_eq!(
-                    read_body(BAG, &nested(9, &nested(list, &nested(field, &[])))),
+                    read_body(BAG, &nested(11, &nested(list, &nested(field, &[])))),
                     Err(WireError::Malformed)
                 );
             }
@@ -565,9 +583,9 @@ mod tests {
     fn known_scalars_reject_duplicates_and_uint32_overflow() {
         let overflow = u64::from(u32::MAX) + 1;
         for (command, fields) in [
-            (TOKEN, &[3, 15][..]),
-            (LOGIN_FINISH, &[8][..]),
-            (BAG, &[3][..]),
+            (TOKEN, &[10, 11][..]),
+            (LOGIN_FINISH, &[4][..]),
+            (BAG, &[12][..]),
         ] {
             for &field in fields {
                 assert_eq!(
@@ -581,35 +599,35 @@ mod tests {
             }
         }
         assert_eq!(
-            read_body(TOKEN, &scalars(&[(12, 0), (12, 0)])),
+            read_body(TOKEN, &scalars(&[(9, 0), (9, 0)])),
             Err(WireError::Malformed)
         );
-        for field in [5, 9, 10] {
+        for field in [5, 7, 8] {
             assert_eq!(
                 read_body(TOKEN, &[nested(field, &[]), nested(field, &[])].concat()),
                 Err(WireError::Malformed)
             );
         }
-        for field in [1, 2, 4, 6, 7, 10, 11, 14, 15] {
+        for field in [1, 2, 6, 7, 8, 10, 12, 13, 15] {
             assert_eq!(
-                read_body(BAG, &nested(9, &scalars(&[(field, 0), (field, 0)]))),
+                read_body(BAG, &nested(11, &scalars(&[(field, 0), (field, 0)]))),
                 Err(WireError::Malformed)
             );
-            if !matches!(field, 7 | 14) {
+            if !matches!(field, 1 | 8) {
                 assert_eq!(
-                    read_body(BAG, &nested(9, &scalars(&[(field, overflow)]))),
+                    read_body(BAG, &nested(11, &scalars(&[(field, overflow)]))),
                     Err(WireError::Malformed)
                 );
             }
         }
-        for list in [3, 5, 8] {
+        for list in [3, 5, 14] {
             for field in [1, 2, 3] {
                 for malformed in [
                     scalars(&[(field, overflow)]),
                     scalars(&[(field, 0), (field, 0)]),
                 ] {
                     assert_eq!(
-                        read_body(BAG, &nested(9, &nested(list, &malformed))),
+                        read_body(BAG, &nested(11, &nested(list, &malformed))),
                         Err(WireError::Malformed)
                     );
                 }
@@ -654,7 +672,7 @@ mod tests {
         };
         let mut observer = GearObserver::new(Game::Hsr);
         observer.begin(context.generation, context.flow);
-        let parsed = rows(&nested(9, &scalars(&[(1, 71)])));
+        let parsed = rows(&nested(11, &scalars(&[(15, 71)])));
         // Synthetic fixture assertion only: no real mapping, writer, or importer is invoked.
         let mapped = [SyntheticGearRow {
             instance_id: u64::from(parsed[0].unique_id),
@@ -718,7 +736,7 @@ mod tests {
         ] {
             let decoded = rows(&bag(&ids
                 .iter()
-                .map(|id| scalars(&[(1, *id)]))
+                .map(|id| scalars(&[(15, *id)]))
                 .collect::<Vec<_>>()));
             let mapped = decoded
                 .iter()

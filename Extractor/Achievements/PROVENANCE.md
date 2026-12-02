@@ -346,3 +346,94 @@ mapping/count/import equation remain unqualified. The reader is not connected
 to runtime transport, the observer, a launcher task, an exporter or a feature
 flag. Existing vendored runtime parsers and public package behavior are
 unchanged. STOP 6D and Release E remain blocked on their independent evidence.
+
+## December 2, 2026 protocol refresh
+
+The test-only body readers now use the released HSR 4.7 and Genshin 7.2
+layouts. This section supersedes the older command/field pairings above;
+those dated source records remain historical evidence.
+
+HSR uses [IceDynamix/reliquary 25.0.1](https://github.com/IceDynamix/reliquary/tree/2e91a14fc4b36b7e59ed639b8879809c6f901596).
+Its README maps this library version to game 4.7. Token, login-finish and
+bag command IDs are **71, 13 and 519**. The relic list is field **11**;
+token, return-code and relic tags have changed. Previous commands
+16/63/525 and 19/36/513 are rejected. All twelve relic fields and all three
+affix lists remain raw. Singular BlackInfo and known scalar duplicates
+still reject the body. Session seeds, authkeys and unrelated message
+payloads are validated and skipped without retention. RelicAffix is unchanged.
+
+Genshin uses [konkers/auto-artifactarium's 7.2 update](https://github.com/konkers/auto-artifactarium/commit/7dafbf0af0bfece23e46382dd3f991d39a5436ac).
+PlayerStoreNotify is **20892** with items in root field **2**. Nested
+Item/Equip/Reliquary shapes are unchanged. Former commands 22160 and 8132
+are rejected; former item fields 6 and 5 reject the entire body, including
+when mixed with the current field in either order. They cannot silently
+produce an empty or partial observation.
+
+| Repository | Immutable source path | SHA-256 |
+| --- | --- | --- |
+| `IceDynamix/reliquary` | `README.md` | `06f8ee2fe0b99bfc20cc51f115bbb8ccbbe65096fbf8c4cbca5726989622b657` |
+| `IceDynamix/reliquary` | `LICENSE` | `3f4b674bf182e20916d119c86baa104fe0763dac96cdc555b186967e500eee09` |
+| `IceDynamix/reliquary` | `src/network/command/command_id.rs` | `b4f918ce295004b44be48f0ecc89c30dc85079d5bf474198d4f0250b1b710205` |
+| `IceDynamix/reliquary` | `src/network/command/proto/PlayerGetTokenScRsp.rs` | `523d103d593fe45cfe1641617fbe09f85f36c1f8bc93fe36496a2515f6df2cd3` |
+| `IceDynamix/reliquary` | `src/network/command/proto/PlayerLoginFinishScRsp.rs` | `de562ab9350ca571538fce6e08dc815113b298efedfd7a6b708eb0f2408b6019` |
+| `IceDynamix/reliquary` | `src/network/command/proto/GetBagScRsp.rs` | `4e06401abe097a7c8c764f9149d9f089902c84d72339be6edb434de80cea4436` |
+| `IceDynamix/reliquary` | `src/network/command/proto/Relic.rs` | `6be2155157603a2fdbc90da171ed5a2e718e3d43f7cb0ff9e24fd4cae68a5d20` |
+| `IceDynamix/reliquary` | `src/network/command/proto/RelicAffix.rs` | `51781661a10cd1e3267e5d3a2a5613f9e2feeffc799ae3fea70f19cac5984ebf` |
+| `konkers/auto-artifactarium` | `LICENSE` | `3f4b674bf182e20916d119c86baa104fe0763dac96cdc555b186967e500eee09` |
+| `konkers/auto-artifactarium` | `src/lib.rs` | `fce6c268859ad448b610a7dfbf151d3496dbe5953433b04813066d921080c0cc` |
+| `konkers/auto-artifactarium` | `protos/protos.proto` | `7e67ad9a5b788384307613eb5c1c4defe184403f35640f2e51242da6ae05ff18` |
+
+Both MIT licenses are byte-identical to the previously reviewed license and
+normalize to the existing IceDynamix attribution block
+`61b5493c729fd3f29a72ede2e52bf36e8122fc2b460a5cadbc9446cfda5fa9fe`.
+Only public command and field shapes were adapted. The 33 focused synthetic
+reader/state-machine cases include independent literal-byte fixtures for
+both versions, prior-version rejection, malformed/truncated bodies, exact
+body/row limits, duplicate fields and explicit account/count requirements
+at the synthetic observer boundary.
+
+These modules remain behind `cfg(test)`. No live packet, account, session
+key, transport, runtime achievement parser, dependency, export, feature flag
+or launcher UI changes. A body alone does not establish its game version,
+owning flow/account, full-message/completeness boundary, update/delete/relog
+behavior, mapping coverage or GOOD/Fribbels acceptance. Full-inventory gates
+still require separately qualified runtime and owned-session evidence.
+An empty decoded body is not a complete empty bag.
+
+## December 2, 2026 dependency security refresh
+
+The first hosted checks of the protocol refresh found two advisories issued
+after the previous accepted build. Update the locked runtime dependency
+`etherparse` from 0.16.0 to **0.16.1** for
+[RUSTSEC-2026-0596](https://rustsec.org/advisories/RUSTSEC-2026-0596), and the
+transitive `rustix` dependency from 1.1.4 to **1.1.6** for
+[RUSTSEC-2026-0486](https://rustsec.org/advisories/RUSTSEC-2026-0486).
+Both vendored parser manifests now require at least etherparse 0.16.1. The
+lockfile continues to determine the exact build and drops the no-longer-used
+windows-link 0.2.1 / windows-sys 0.61.2 pair. No audit suppression was added.
+
+The affected etherparse operation is iteration over IPv6 extension headers
+after a lax parse. Both Nyx game adapters use strict
+`SlicedPacket::from_ethernet` and never use the lax iterator. Their regression
+cases now explicitly accept a complete IPv6 hop-by-hop/UDP frame and reject
+every truncated extension prefix and an oversized extension length. These
+are synthetic frames; no live packet or account material is retained.
+
+| Package | Locked registry checksum | Published source revision |
+| --- | --- | --- |
+| etherparse 0.16.1 | `6675b9dd3d8cdc640df22790dd5a5154851cbab08bafac465a676cc71c164f77` | `d627778713c838bf1aa26330cdef07805d6d4b7e` |
+| rustix 1.1.6 | `e5e76742e5294153d4dde1207dbec5bdd81eef6fabdc0d2118babadabfd858aa` | `4a563ad698b2c20ff848515821023d2265a788d0` |
+
+Source revisions come from each registry package's `.cargo_vcs_info.json`.
+etherparse's MIT license was read from its exact upstream revision because
+the registry archive omits that file. Its normalized text still matches
+notice block `f3915fdd70288b61b7373a4692e0acd25392f4342128034200fed4e95990bfa2`.
+rustix's MIT license and COPYRIGHT are unchanged and match the existing
+`23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3`
+and `377c2e7c53250cc5905c0b0532d35973392af16ffb9596a41d99d202cf3617c9`
+blocks. The notice table and block membership follow the updated lockfile.
+
+Unlike the test-only protocol shapes above, etherparse is linked into the
+runtime helper. Full locked tests, Clippy, dependency audit and exact-source
+package verification therefore apply to this dependency change. This does
+not qualify a new live full-inventory transport or enable its feature flags.
