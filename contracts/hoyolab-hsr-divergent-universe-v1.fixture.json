@@ -1,0 +1,516 @@
+{
+  "source": {
+    "basic": {
+      "season_level": "68",
+      "weekly_score": "14000",
+      "weekly_score_max": "14000",
+      "possibility_gallery_progress": "52",
+      "skill_tree_activated": "30",
+      "season_task_total": "100",
+      "season_task_finished": "75",
+      "normal_record_brief": {
+        "title": "Synthetic Boss",
+        "icon": "https://example.invalid/synthetic.png",
+        "common_info": null,
+        "common_info_v2": {
+          "area_id": "414",
+          "exist_data": true,
+          "level": 9,
+          "id": 14
+        }
+      },
+      "weekly_record_brief": {
+        "title": "Synthetic Weekly Boss",
+        "icon": "https://example.invalid/synthetic.png",
+        "common_info": null,
+        "common_info_v2": {
+          "area_id": "414",
+          "exist_data": true,
+          "level": 9,
+          "id": 14
+        }
+      },
+      "finished_weekly": true,
+      "rogue_tourn_exp_is_full": false,
+      "titan_total": "10",
+      "titan_current": "0",
+      "season_title_list": [
+        {
+          "season_id": "3",
+          "season_level": "68",
+          "season_name": "Synthetic Season",
+          "icon": "https://example.invalid/synthetic.png"
+        }
+      ],
+      "possibility_gallery_total": "80",
+      "possibility_gallery_finished": "52"
+    },
+    "normal_detail": {
+      "challenge_id": "0",
+      "weekly_name": "",
+      "weekly_buff_desc": [],
+      "weekly_challenge_counts": "0",
+      "records": [
+        {
+          "finish_time": {
+            "year": 2026,
+            "month": 9,
+            "day": 14,
+            "hour": 6,
+            "minute": 37,
+            "second": 1
+          },
+          "final_lineup": [
+            {
+              "id": 1001,
+              "icon": "https://example.invalid/synthetic.png",
+              "level": 80,
+              "rarity": 4,
+              "element": "ice",
+              "rank": 6,
+              "is_trial": false
+            }
+          ],
+          "base_type_list": [
+            {
+              "id": 1,
+              "name": "Synthetic Path",
+              "cnt": 1
+            }
+          ],
+          "buffs": [
+            {
+              "base_type": {
+                "id": 1,
+                "name": "Synthetic Path",
+                "cnt": 1
+              },
+              "items": [
+                {
+                  "id": 101,
+                  "name": "Synthetic Blessing",
+                  "is_evoluted": true,
+                  "rank": 3
+                }
+              ]
+            }
+          ],
+          "miracles": [
+            {
+              "id": 201,
+              "name": "Synthetic Curio",
+              "icon": "https://example.invalid/synthetic.png",
+              "rank": 2
+            }
+          ],
+          "hex_miracles": [
+            {
+              "id": 202,
+              "name": "Synthetic Weighted Curio",
+              "icon": "https://example.invalid/synthetic.png",
+              "rank": 3
+            }
+          ],
+          "formula_list": [
+            {
+              "id": "301",
+              "icon": "https://example.invalid/synthetic.png",
+              "sub_icon": "https://example.invalid/synthetic.png",
+              "name": "Synthetic Equation",
+              "formula_category": "4"
+            }
+          ],
+          "common_info": null,
+          "easy_mode": 0,
+          "rank_mode": "rankModeRank",
+          "titan_bless_list": [],
+          "common_info_v2": {
+            "area_id": "414",
+            "exist_data": true,
+            "level": 9,
+            "id": 14
+          },
+          "persona_style": {
+            "style_id": "401",
+            "style_level": 10,
+            "title": "Synthetic Mask",
+            "desc": "<color=#ffffff>Source text</color>",
+            "icon": "https://example.invalid/synthetic.png"
+          },
+          "room_card_list": [
+            {
+              "unique_id": "1",
+              "composition_type": "3",
+              "level": 4,
+              "type_name": "Synthetic Combat",
+              "icon_path": "https://example.invalid/synthetic.png",
+              "attribute_id_list": [
+                "103",
+                "135"
+              ],
+              "bg_color": "1"
+            }
+          ]
+        }
+      ]
+    },
+    "cur_week_detail": {
+      "challenge_id": "117",
+      "weekly_name": "Synthetic Current",
+      "weekly_buff_desc": [
+        "Synthetic current effect"
+      ],
+      "weekly_challenge_counts": "2",
+      "records": [
+        {
+          "finish_time": {
+            "year": 2026,
+            "month": 9,
+            "day": 14,
+            "hour": 6,
+            "minute": 37,
+            "second": 1
+          },
+          "final_lineup": [
+            {
+              "id": 1001,
+              "icon": "https://example.invalid/synthetic.png",
+              "level": 80,
+              "rarity": 4,
+              "element": "ice",
+              "rank": 6,
+              "is_trial": true
+            }
+          ],
+          "base_type_list": [
+            {
+              "id": 1,
+              "name": "Synthetic Path",
+              "cnt": 1
+            }
+          ],
+          "buffs": [
+            {
+              "base_type": {
+                "id": 1,
+                "name": "Synthetic Path",
+                "cnt": 1
+              },
+              "items": [
+                {
+                  "id": 101,
+                  "name": "Synthetic Blessing",
+                  "is_evoluted": true,
+                  "rank": 3
+                }
+              ]
+            }
+          ],
+          "miracles": [
+            {
+              "id": 201,
+              "name": "Synthetic Curio",
+              "icon": "https://example.invalid/synthetic.png",
+              "rank": 2
+            }
+          ],
+          "hex_miracles": [
+            {
+              "id": 202,
+              "name": "Synthetic Weighted Curio",
+              "icon": "https://example.invalid/synthetic.png",
+              "rank": 3
+            }
+          ],
+          "formula_list": [
+            {
+              "id": "301",
+              "icon": "https://example.invalid/synthetic.png",
+              "sub_icon": "https://example.invalid/synthetic.png",
+              "name": "Synthetic Equation",
+              "formula_category": "4"
+            }
+          ],
+          "common_info": null,
+          "easy_mode": 0,
+          "rank_mode": "rankModePractise",
+          "titan_bless_list": [],
+          "common_info_v2": {
+            "area_id": "414",
+            "exist_data": true,
+            "level": 9,
+            "id": 14
+          },
+          "persona_style": null,
+          "room_card_list": [
+            {
+              "unique_id": "1",
+              "composition_type": "3",
+              "level": 4,
+              "type_name": "Synthetic Combat",
+              "icon_path": "https://example.invalid/synthetic.png",
+              "attribute_id_list": [
+                "103",
+                "135"
+              ],
+              "bg_color": "1"
+            }
+          ]
+        }
+      ]
+    },
+    "last_week_detail": {
+      "challenge_id": "116",
+      "weekly_name": "Synthetic Previous",
+      "weekly_buff_desc": [
+        "Synthetic previous effect"
+      ],
+      "weekly_challenge_counts": "0",
+      "records": []
+    },
+    "role": {
+      "server": "prod_official_eur",
+      "nickname": "Synthetic role",
+      "level": 70
+    }
+  },
+  "snapshot": {
+    "summary": {
+      "seasonLevel": "68",
+      "weeklyScore": "14000",
+      "weeklyMaximum": "14000",
+      "possibilityProgress": "52",
+      "skillTreeActivated": "30",
+      "seasonTasks": "75",
+      "seasonTaskMaximum": "100",
+      "normalBrief": {
+        "title": "Synthetic Boss",
+        "info": {
+          "areaId": "414",
+          "exists": true,
+          "level": 9,
+          "id": 14
+        }
+      },
+      "weeklyBrief": {
+        "title": "Synthetic Weekly Boss",
+        "info": {
+          "areaId": "414",
+          "exists": true,
+          "level": 9,
+          "id": 14
+        }
+      },
+      "finishedWeekly": true,
+      "experienceFull": false,
+      "titanTotal": "10",
+      "titanCurrent": "0",
+      "seasons": [
+        {
+          "id": "3",
+          "level": "68",
+          "name": "Synthetic Season"
+        }
+      ],
+      "possibilityTotal": "80",
+      "possibilityFinished": "52"
+    },
+    "windows": [
+      {
+        "scope": "ordinary",
+        "challengeId": "0",
+        "name": "",
+        "effects": [],
+        "attempts": "0",
+        "records": [
+          {
+            "sourceTime": "2026-09-14 06:37:01",
+            "characters": [
+              {
+                "id": 1001,
+                "level": 80,
+                "rarity": 4,
+                "element": "ice",
+                "eidolons": 6,
+                "trial": false
+              }
+            ],
+            "paths": [
+              {
+                "id": 1,
+                "name": "Synthetic Path",
+                "count": 1
+              }
+            ],
+            "blessings": [
+              {
+                "path": {
+                  "id": 1,
+                  "name": "Synthetic Path",
+                  "count": 1
+                },
+                "items": [
+                  {
+                    "id": 101,
+                    "name": "Synthetic Blessing",
+                    "upgraded": true,
+                    "rank": 3
+                  }
+                ]
+              }
+            ],
+            "curios": [
+              {
+                "id": 201,
+                "name": "Synthetic Curio",
+                "rank": 2
+              }
+            ],
+            "weightedCurios": [
+              {
+                "id": 202,
+                "name": "Synthetic Weighted Curio",
+                "rank": 3
+              }
+            ],
+            "equations": [
+              {
+                "id": "301",
+                "name": "Synthetic Equation",
+                "category": "4"
+              }
+            ],
+            "easyMode": 0,
+            "mode": "rankModeRank",
+            "info": {
+              "areaId": "414",
+              "exists": true,
+              "level": 9,
+              "id": 14
+            },
+            "mask": {
+              "id": "401",
+              "level": 10,
+              "name": "Synthetic Mask",
+              "description": "<color=#ffffff>Source text</color>"
+            },
+            "waypoints": [
+              {
+                "id": "1",
+                "type": "3",
+                "level": 4,
+                "name": "Synthetic Combat",
+                "attributes": [
+                  "103",
+                  "135"
+                ],
+                "background": "1"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "scope": "current-week",
+        "challengeId": "117",
+        "name": "Synthetic Current",
+        "effects": [
+          "Synthetic current effect"
+        ],
+        "attempts": "2",
+        "records": [
+          {
+            "sourceTime": "2026-09-14 06:37:01",
+            "characters": [
+              {
+                "id": 1001,
+                "level": 80,
+                "rarity": 4,
+                "element": "ice",
+                "eidolons": 6,
+                "trial": true
+              }
+            ],
+            "paths": [
+              {
+                "id": 1,
+                "name": "Synthetic Path",
+                "count": 1
+              }
+            ],
+            "blessings": [
+              {
+                "path": {
+                  "id": 1,
+                  "name": "Synthetic Path",
+                  "count": 1
+                },
+                "items": [
+                  {
+                    "id": 101,
+                    "name": "Synthetic Blessing",
+                    "upgraded": true,
+                    "rank": 3
+                  }
+                ]
+              }
+            ],
+            "curios": [
+              {
+                "id": 201,
+                "name": "Synthetic Curio",
+                "rank": 2
+              }
+            ],
+            "weightedCurios": [
+              {
+                "id": 202,
+                "name": "Synthetic Weighted Curio",
+                "rank": 3
+              }
+            ],
+            "equations": [
+              {
+                "id": "301",
+                "name": "Synthetic Equation",
+                "category": "4"
+              }
+            ],
+            "easyMode": 0,
+            "mode": "rankModePractise",
+            "info": {
+              "areaId": "414",
+              "exists": true,
+              "level": 9,
+              "id": 14
+            },
+            "mask": null,
+            "waypoints": [
+              {
+                "id": "1",
+                "type": "3",
+                "level": 4,
+                "name": "Synthetic Combat",
+                "attributes": [
+                  "103",
+                  "135"
+                ],
+                "background": "1"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "scope": "previous-week",
+        "challengeId": "116",
+        "name": "Synthetic Previous",
+        "effects": [
+          "Synthetic previous effect"
+        ],
+        "attempts": "0",
+        "records": []
+      }
+    ]
+  }
+}

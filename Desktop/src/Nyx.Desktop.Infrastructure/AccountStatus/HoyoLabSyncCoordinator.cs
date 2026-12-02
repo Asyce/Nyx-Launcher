@@ -365,6 +365,7 @@ public sealed class HoyoLabSyncCoordinator : IDisposable
                 role.Observations.Endgame,
                 role.Observations.Arbitration,
                 role.Observations.CurrencyWars,
+                role.Observations.DivergentUniverse,
             }.Max());
         if (deletionAt is null) return Result(HoyoLabManualSyncStatus.Conflict);
         using var deletion = new HoyoLabPendingRoleDeletion(
@@ -383,7 +384,8 @@ public sealed class HoyoLabSyncCoordinator : IDisposable
             knownEventsAt: role.Observations.Events,
             knownEndgameAt: role.Observations.Endgame,
             knownArbitrationAt: role.Observations.Arbitration,
-            knownCurrencyWarsAt: role.Observations.CurrencyWars);
+            knownCurrencyWarsAt: role.Observations.CurrencyWars,
+            knownDivergentUniverseAt: role.Observations.DivergentUniverse);
         if (!Apply(
             () => currentStore!.TryEnqueuePendingRoleDeletion(deletion, cancellationToken),
             cancellationToken))
@@ -607,6 +609,7 @@ public sealed class HoyoLabSyncCoordinator : IDisposable
                 || NewerThanKnown(role?.Observations.Endgame, deletion.KnownEndgameAt)
                 || NewerThanKnown(role?.Observations.Arbitration, deletion.KnownArbitrationAt)
                 || NewerThanKnown(role?.Observations.CurrencyWars, deletion.KnownCurrencyWarsAt)
+                || NewerThanKnown(role?.Observations.DivergentUniverse, deletion.KnownDivergentUniverseAt)
                 || NewerThanKnown(role?.Observations.Achievements, deletion.KnownAchievementsAt))
                 return HoyoLabManualSyncStatus.Conflict;
             var tombstone = remote.Bundle.RoleTombstones.SingleOrDefault(item => item.Binding == deletion.Binding);
@@ -672,6 +675,7 @@ public sealed class HoyoLabSyncCoordinator : IDisposable
                 || NewerThanKnown(role?.Observations.Endgame, deletion.KnownEndgameAt)
                 || NewerThanKnown(role?.Observations.Arbitration, deletion.KnownArbitrationAt)
                 || NewerThanKnown(role?.Observations.CurrencyWars, deletion.KnownCurrencyWarsAt)
+                || NewerThanKnown(role?.Observations.DivergentUniverse, deletion.KnownDivergentUniverseAt)
                 || NewerThanKnown(role?.Observations.Achievements, deletion.KnownAchievementsAt))
                 return HoyoLabManualSyncStatus.Conflict;
             var roles = new PublisherRoleBindingStore(protectedRoot, protector, files);

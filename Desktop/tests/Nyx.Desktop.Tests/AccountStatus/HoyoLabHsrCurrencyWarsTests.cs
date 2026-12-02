@@ -124,14 +124,16 @@ public sealed class HoyoLabHsrCurrencyWarsTests
         var old = JsonNode.Parse(HoyoLabGameBundleStore.SerializeBundle(source))!;
         old["schemaVersion"] = version;
         old["consents"]!.AsObject().Remove("currencyWars");
+        old["consents"]!.AsObject().Remove("divergentUniverse");
         old["roles"]![0]!["observations"]!.AsObject().Remove("currencyWars");
+        old["roles"]![0]!["observations"]!.AsObject().Remove("divergentUniverse");
         if (version == 2)
         {
             old["consents"]!.AsObject().Remove("arbitration");
             old["roles"]![0]!["observations"]!.AsObject().Remove("arbitration");
         }
         Assert.True(HoyoLabGameBundleStore.TryParseBundle(Encoding.UTF8.GetBytes(old.ToJsonString()), Now, out var parsed));
-        Assert.Equal(4, parsed!.SchemaVersion);
+        Assert.Equal(HoyoLabGameBundleRules.SchemaVersion, parsed!.SchemaVersion);
         Assert.False(parsed.Consents.CurrencyWars); Assert.Null(parsed.Roles[0].HsrCurrencyWars); Assert.Null(parsed.Roles[0].Observations.CurrencyWars);
         Assert.True(HoyoLabHsrArbitrationRules.ValuesEqual(source.Roles[0].HsrArbitration, parsed.Roles[0].HsrArbitration));
         Assert.True(HoyoLabHsrEndgameRules.ValuesEqual(source.Roles[0].HsrEndgame, parsed.Roles[0].HsrEndgame));

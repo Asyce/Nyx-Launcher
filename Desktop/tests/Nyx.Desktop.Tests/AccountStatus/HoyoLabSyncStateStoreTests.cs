@@ -68,7 +68,7 @@ public sealed class HoyoLabSyncStateStoreTests
         Assert.False(store.TryEnqueuePendingRoleDeletion(changed));
 
         var json = StateJson(loaded);
-        Assert.Equal(7, json["schemaVersion"]!.GetValue<int>());
+        Assert.Equal(HoyoLabSyncStateStore.SchemaVersion, json["schemaVersion"]!.GetValue<int>());
         Assert.Equal(FormatTimestamp(Now.AddMinutes(-1)), json["pendingRoleDeletions"]![0]!["knownArbitrationAt"]!.GetValue<string>());
         foreach (var invalid in new[] { "legacy-schema", "null", "newer-than-delete", "other-game" })
         {
@@ -105,7 +105,7 @@ public sealed class HoyoLabSyncStateStoreTests
         Assert.False(store.TryEnqueuePendingRoleDeletion(changed));
 
         var json = StateJson(loaded);
-        Assert.Equal(7, json["schemaVersion"]!.GetValue<int>());
+        Assert.Equal(HoyoLabSyncStateStore.SchemaVersion, json["schemaVersion"]!.GetValue<int>());
         Assert.Equal(FormatTimestamp(Now.AddMinutes(-1)), json["pendingRoleDeletions"]![0]!["knownCurrencyWarsAt"]!.GetValue<string>());
         foreach (var invalid in new[] { "legacy-schema", "null", "newer-than-delete", "other-game" })
         {
@@ -114,6 +114,43 @@ public sealed class HoyoLabSyncStateStoreTests
             if (invalid == "legacy-schema") malformed["schemaVersion"] = 6;
             if (invalid == "null") item["knownCurrencyWarsAt"] = null;
             if (invalid == "newer-than-delete") item["knownCurrencyWarsAt"] = FormatTimestamp(Now);
+            if (invalid == "other-game") { item["gameId"] = "gi"; item["binding"]!["server"] = "os_euro"; }
+            var bytes = Encoding.UTF8.GetBytes(malformed.ToJsonString());
+            try { Assert.False(HoyoLabSyncStateStore.TryParseState(bytes, Now, out _)); }
+            finally { CryptographicOperations.ZeroMemory(bytes); }
+        }
+    }
+
+    [Fact]
+    public void DivergentUniverse_deletion_cutoff_is_protected_versioned_and_part_of_queue_identity()
+    {
+        using var root = new TemporaryRoot();
+        var store = CreateStore(root.Path);
+        using var credential = Credential(1);
+        using var deletion = new HoyoLabPendingRoleDeletion(credential.SyncId, credential.Token, credential.Key,
+            RoleBinding(1), "divergentUniverse-cutoff", Now, null, null, Now,
+            knownDivergentUniverseAt: Now.AddMinutes(-1));
+        using var clone = deletion.Clone();
+        Assert.Equal(deletion.KnownDivergentUniverseAt, clone.KnownDivergentUniverseAt);
+        Assert.True(store.TryEnqueuePendingRoleDeletion(deletion));
+        using var loaded = Assert.IsType<HoyoLabSyncState>(store.TryLoad());
+        Assert.Equal(deletion.KnownDivergentUniverseAt, Assert.Single(loaded.PendingRoleDeletions).KnownDivergentUniverseAt);
+        Assert.Equal(-1, File.ReadAllBytes(store.StatePath).AsSpan().IndexOf(Encoding.UTF8.GetBytes("knownDivergentUniverseAt")));
+        using var changed = new HoyoLabPendingRoleDeletion(credential.SyncId, credential.Token, credential.Key,
+            RoleBinding(1), deletion.OperationId, Now, null, null, Now,
+            knownDivergentUniverseAt: Now.AddMinutes(-2));
+        Assert.False(store.TryEnqueuePendingRoleDeletion(changed));
+
+        var json = StateJson(loaded);
+        Assert.Equal(HoyoLabSyncStateStore.SchemaVersion, json["schemaVersion"]!.GetValue<int>());
+        Assert.Equal(FormatTimestamp(Now.AddMinutes(-1)), json["pendingRoleDeletions"]![0]!["knownDivergentUniverseAt"]!.GetValue<string>());
+        foreach (var invalid in new[] { "legacy-schema", "null", "newer-than-delete", "other-game" })
+        {
+            var malformed = json.DeepClone();
+            var item = malformed["pendingRoleDeletions"]![0]!;
+            if (invalid == "legacy-schema") malformed["schemaVersion"] = 7;
+            if (invalid == "null") item["knownDivergentUniverseAt"] = null;
+            if (invalid == "newer-than-delete") item["knownDivergentUniverseAt"] = FormatTimestamp(Now);
             if (invalid == "other-game") { item["gameId"] = "gi"; item["binding"]!["server"] = "os_euro"; }
             var bytes = Encoding.UTF8.GetBytes(malformed.ToJsonString());
             try { Assert.False(HoyoLabSyncStateStore.TryParseState(bytes, Now, out _)); }
@@ -145,7 +182,7 @@ public sealed class HoyoLabSyncStateStoreTests
         Assert.Equal(before, File.ReadAllBytes(store.StatePath));
         Assert.True(store.TrySetWorkerRevision(Now.AddMilliseconds(1)));
         using var promoted = Assert.IsType<HoyoLabSyncState>(store.TryLoad());
-        Assert.Equal(7, StateJson(promoted)["schemaVersion"]!.GetValue<int>());
+        Assert.Equal(HoyoLabSyncStateStore.SchemaVersion, StateJson(promoted)["schemaVersion"]!.GetValue<int>());
         Assert.Null(Assert.Single(promoted.PendingRoleDeletions).KnownArbitrationAt);
         Assert.Equal(source.AutomaticSync, promoted.AutomaticSync);
     }
@@ -174,8 +211,37 @@ public sealed class HoyoLabSyncStateStoreTests
         Assert.Equal(before, File.ReadAllBytes(store.StatePath));
         Assert.True(store.TrySetWorkerRevision(Now.AddMilliseconds(1)));
         using var promoted = Assert.IsType<HoyoLabSyncState>(store.TryLoad());
-        Assert.Equal(7, StateJson(promoted)["schemaVersion"]!.GetValue<int>());
+        Assert.Equal(HoyoLabSyncStateStore.SchemaVersion, StateJson(promoted)["schemaVersion"]!.GetValue<int>());
         Assert.Null(Assert.Single(promoted.PendingRoleDeletions).KnownCurrencyWarsAt);
+        Assert.Equal(source.AutomaticSync, promoted.AutomaticSync);
+    }
+
+    [Fact]
+    public void Schema_seven_read_preserves_bytes_preferences_and_unknown_divergentUniverse_cutoff()
+    {
+        using var root = new TemporaryRoot();
+        var store = CreateStore(root.Path);
+        using var credential = Credential(1);
+        using var deletion = new HoyoLabPendingRoleDeletion(credential.SyncId, credential.Token, credential.Key,
+            RoleBinding(1), "legacy-role", Now, null, null, Now, knownEndgameAt: Now.AddMinutes(-1));
+        using var source = new HoyoLabSyncState(credential, Now, [], [deletion],
+            automaticSync: new(true, true, Now.AddMinutes(-2), Now.AddMinutes(-1), true, Now.AddMinutes(-3)));
+        Assert.True(store.TrySetCurrentCredential(credential));
+        var json = StateJson(source);
+        json["schemaVersion"] = 7;
+        var plaintext = Encoding.UTF8.GetBytes(json.ToJsonString());
+        try { WriteProtectedFixture(store.StatePath, plaintext); }
+        finally { CryptographicOperations.ZeroMemory(plaintext); }
+        var before = File.ReadAllBytes(store.StatePath);
+        using var loaded = Assert.IsType<HoyoLabSyncState>(store.TryLoad());
+        Assert.Equal(source.AutomaticSync, loaded.AutomaticSync);
+        Assert.Equal(Now.AddMinutes(-1), Assert.Single(loaded.PendingRoleDeletions).KnownEndgameAt);
+        Assert.Null(Assert.Single(loaded.PendingRoleDeletions).KnownDivergentUniverseAt);
+        Assert.Equal(before, File.ReadAllBytes(store.StatePath));
+        Assert.True(store.TrySetWorkerRevision(Now.AddMilliseconds(1)));
+        using var promoted = Assert.IsType<HoyoLabSyncState>(store.TryLoad());
+        Assert.Equal(HoyoLabSyncStateStore.SchemaVersion, StateJson(promoted)["schemaVersion"]!.GetValue<int>());
+        Assert.Null(Assert.Single(promoted.PendingRoleDeletions).KnownDivergentUniverseAt);
         Assert.Equal(source.AutomaticSync, promoted.AutomaticSync);
     }
 

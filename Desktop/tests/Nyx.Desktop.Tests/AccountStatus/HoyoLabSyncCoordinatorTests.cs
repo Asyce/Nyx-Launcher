@@ -2773,6 +2773,37 @@ public sealed class HoyoLabSyncCoordinatorTests
     }
 
     [Fact]
+    public async Task Hsr_divergentUniverse_cutoff_blocks_a_newer_local_refresh_before_network_retry()
+    {
+        using var harness = new Harness(HsrBundleWithDivergentUniverse(Older));
+        Assert.Equal(
+            HoyoLabManualSyncStatus.Completed,
+            (await harness.Coordinator.ConnectAsync(
+                DisplayCode,
+                gameId: HoyoLabGameBundleRules.GameId)).Status);
+        Assert.Equal(
+            HoyoLabManualSyncStatus.Completed,
+            harness.Coordinator.QueueRoleDeletion(
+                FixtureBinding,
+                gameId: HoyoLabGameBundleRules.GameId).Status);
+        using (var pending = LoadState(harness.ManagedSlotRoot))
+            Assert.Equal(Older, Assert.Single(pending.PendingRoleDeletions).KnownDivergentUniverseAt);
+
+        SaveBundle(
+            harness.ProtectedRoot,
+            HsrBundleWithDivergentUniverse(Newer),
+            HoyoLabGameBundleRules.GameId);
+        harness.Cloud.ClearRequests();
+
+        var result = await harness.Coordinator.RetryDeletionsAsync();
+
+        Assert.Equal(HoyoLabManualSyncStatus.Conflict, result.Status);
+        Assert.Empty(harness.Cloud.Requests);
+        using var after = LoadState(harness.ManagedSlotRoot);
+        Assert.Equal(Older, Assert.Single(after.PendingRoleDeletions).KnownDivergentUniverseAt);
+    }
+
+    [Fact]
     public async Task Hsr_currencyWars_cutoff_blocks_a_newer_remote_refresh_and_survives_retry()
     {
         using var harness = new Harness(HsrBundleWithCurrencyWars(Older));
@@ -2803,6 +2834,39 @@ public sealed class HoyoLabSyncCoordinatorTests
         Assert.Equal(["pull"], harness.Cloud.Requests.Select(static item => item.Action));
         using var after = LoadState(harness.ManagedSlotRoot);
         Assert.Equal(Older, Assert.Single(after.PendingRoleDeletions).KnownCurrencyWarsAt);
+    }
+
+    [Fact]
+    public async Task Hsr_divergentUniverse_cutoff_blocks_a_newer_remote_refresh_and_survives_retry()
+    {
+        using var harness = new Harness(HsrBundleWithDivergentUniverse(Older));
+        Assert.Equal(
+            HoyoLabManualSyncStatus.Completed,
+            (await harness.Coordinator.ConnectAsync(
+                DisplayCode,
+                gameId: HoyoLabGameBundleRules.GameId)).Status);
+        Assert.Equal(
+            HoyoLabManualSyncStatus.Completed,
+            harness.Coordinator.QueueRoleDeletion(
+                FixtureBinding,
+                gameId: HoyoLabGameBundleRules.GameId).Status);
+        using (var pending = LoadState(harness.ManagedSlotRoot))
+            Assert.Equal(Older, Assert.Single(pending.PendingRoleDeletions).KnownDivergentUniverseAt);
+
+        harness.Cloud.SeedBundle(
+            Fixture.SyncId,
+            DisplayCode,
+            HsrBundleWithDivergentUniverse(Newer),
+            Newer,
+            HoyoLabGameBundleRules.GameId);
+        harness.Cloud.ClearRequests();
+
+        var result = await harness.Coordinator.RetryDeletionsAsync();
+
+        Assert.Equal(HoyoLabManualSyncStatus.Conflict, result.Status);
+        Assert.Equal(["pull"], harness.Cloud.Requests.Select(static item => item.Action));
+        using var after = LoadState(harness.ManagedSlotRoot);
+        Assert.Equal(Older, Assert.Single(after.PendingRoleDeletions).KnownDivergentUniverseAt);
     }
 
     [Fact]
@@ -2863,6 +2927,63 @@ public sealed class HoyoLabSyncCoordinatorTests
     }
 
     [Fact]
+    public async Task Hsr_divergentUniverse_without_a_known_cutoff_still_blocks_a_newer_remote_refresh()
+    {
+        using var harness = new Harness(HsrBundleWithDivergentUniverse(Older));
+        Assert.Equal(
+            HoyoLabManualSyncStatus.Completed,
+            (await harness.Coordinator.ConnectAsync(
+                DisplayCode,
+                gameId: HoyoLabGameBundleRules.GameId)).Status);
+
+        using (var state = LoadState(harness.ManagedSlotRoot))
+        {
+            var credential = Assert.IsType<HoyoLabSyncCredential>(state.CurrentCredential);
+            using var deletion = new HoyoLabPendingRoleDeletion(
+                credential.SyncId,
+                credential.Token,
+                credential.Key,
+                FixtureBinding,
+                "hsr-divergentUniverse-no-cutoff",
+                Now,
+                null,
+                null,
+                Now,
+                HoyoLabGameBundleRules.GameId);
+            var stateStore = new HoyoLabSyncStateStore(
+                harness.ManagedSlotRoot,
+                harness.Protector,
+                harness.Files,
+                harness.Clock);
+            Assert.True(stateStore.TryEnqueuePendingRoleDeletion(deletion));
+        }
+        using (var state = LoadState(harness.ManagedSlotRoot))
+            Assert.Null(Assert.Single(state.PendingRoleDeletions).KnownDivergentUniverseAt);
+
+        SaveBundle(
+            harness.ProtectedRoot,
+            HoyoLabSyncCoordinator.RemoveRoleAt(
+                HsrBundleWithDivergentUniverse(Older),
+                FixtureBinding,
+                Now),
+            HoyoLabGameBundleRules.GameId);
+        harness.Cloud.SeedBundle(
+            Fixture.SyncId,
+            DisplayCode,
+            HsrBundleWithDivergentUniverse(Newer),
+            Newer,
+            HoyoLabGameBundleRules.GameId);
+        harness.Cloud.ClearRequests();
+
+        var result = await harness.Coordinator.RetryDeletionsAsync();
+
+        Assert.Equal(HoyoLabManualSyncStatus.Conflict, result.Status);
+        Assert.Equal(["pull"], harness.Cloud.Requests.Select(static item => item.Action));
+        using var after = LoadState(harness.ManagedSlotRoot);
+        Assert.Null(Assert.Single(after.PendingRoleDeletions).KnownDivergentUniverseAt);
+    }
+
+    [Fact]
     public async Task Hsr_currencyWars_round_trip_through_the_encrypted_wire()
     {
         using var harness = new Harness(HsrBundleWithCurrencyWars(Older));
@@ -2884,6 +3005,30 @@ public sealed class HoyoLabSyncCoordinatorTests
         Assert.True(HoyoLabHsrCurrencyWarsRules.ValuesEqual(
             HoyoLabHsrCurrencyWarsTests.Snapshot(),
             pushedRole.HsrCurrencyWars));
+    }
+
+    [Fact]
+    public async Task Hsr_divergentUniverse_round_trip_through_the_encrypted_wire()
+    {
+        using var harness = new Harness(HsrBundleWithDivergentUniverse(Older));
+
+        var result = await harness.Coordinator.ConnectAsync(
+            DisplayCode,
+            gameId: HoyoLabGameBundleRules.GameId);
+
+        Assert.Equal(HoyoLabManualSyncStatus.Completed, result.Status);
+        Assert.Equal(["pull", "push"], harness.Cloud.Requests.Select(static item => item.Action));
+        using var secrets = Secrets(DisplayCode);
+        var pushed = harness.Cloud.GetBundle(
+            Fixture.SyncId,
+            secrets,
+            HoyoLabGameBundleRules.GameId);
+        var pushedRole = Assert.Single(pushed.Roles);
+        Assert.True(pushed.Consents.DivergentUniverse);
+        Assert.Equal(Older, pushedRole.Observations.DivergentUniverse);
+        Assert.True(HoyoLabHsrDivergentUniverseRules.ValuesEqual(
+            HoyoLabHsrDivergentUniverseTests.Snapshot(),
+            pushedRole.HsrDivergentUniverse));
     }
 
 
@@ -3633,6 +3778,16 @@ public sealed class HoyoLabSyncCoordinatorTests
     private static HoyoLabGameBundle HsrBundleWithCurrencyWars(DateTimeOffset observedAt)
     {
         var bundle = HoyoLabHsrCurrencyWarsTests.Bundle(observedAt);
+        return bundle with
+        {
+            SelectedRole = FixtureBinding,
+            Roles = [bundle.Roles[0] with { Role = bundle.Roles[0].Role with { Binding = FixtureBinding } }],
+        };
+    }
+
+    private static HoyoLabGameBundle HsrBundleWithDivergentUniverse(DateTimeOffset observedAt)
+    {
+        var bundle = HoyoLabHsrDivergentUniverseTests.Bundle(observedAt);
         return bundle with
         {
             SelectedRole = FixtureBinding,

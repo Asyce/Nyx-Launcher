@@ -1,0 +1,14 @@
+{
+  "format": "nyx-hoyolab-sync-v1",
+  "displayCode": "NYX-HOYO-AAAA-BBBB-CCCC-DDDD-EEEE-FFFF-GGGG-HHHH",
+  "canonicalCode": "NYXHOYOAAAABBBBCCCCDDDDEEEEFFFFGGGGHHHH",
+  "syncId": "a295b9a2d46ecbdb935fa7961cea87951060e1c973d9289f",
+  "token": "520ebcb203323a013f383f2992b37119ae7b864a1abb91a638315f39d63bb79e",
+  "salt": "nyx-hoyolab-sync-key:v1:a295b9a2d46ecbdb935fa7961cea87951060e1c973d9289f",
+  "keyHex": "eac31765764996c9cf93064eeac4d78caae1becae321dff64a3f304ac33fb230",
+  "aad": "nyx-hoyolab-sync-v1|hoyolab|gi|a295b9a2d46ecbdb935fa7961cea87951060e1c973d9289f",
+  "iv": "AAECAwQFBgcICQoL",
+  "plaintext": "{\"schemaVersion\":5,\"gameId\":\"gi\",\"roles\":[{\"binding\":{\"roleId\":\"123456789\",\"server\":\"os_euro\"},\"nickname\":\"Test Traveler\",\"region\":\"Europe\",\"observations\":{\"resources\":\"2026-08-30T00:00:00Z\",\"inventory\":null,\"builds\":null,\"achievements\":null,\"exploration\":null,\"endgame\":null,\"events\":null,\"currency\":null,\"arbitration\":null,\"currencyWars\":null,\"divergentUniverse\":null},\"resource\":{\"name\":\"Original Resin\",\"current\":120,\"maximum\":200,\"observedAt\":\"2026-08-30T00:00:00Z\",\"recoverySeconds\":38400,\"reserve\":null},\"completedAchievementIds\":null}],\"selectedRole\":{\"roleId\":\"123456789\",\"server\":\"os_euro\"},\"consents\":{\"resources\":true,\"inventory\":false,\"builds\":false,\"achievements\":false,\"exploration\":false,\"endgame\":false,\"events\":false,\"currency\":false,\"arbitration\":false,\"currencyWars\":false,\"divergentUniverse\":false},\"capabilityTombstones\":[],\"roleTombstones\":[]}",
+  "tagHex": "509708f66c5ca84dbb67cf221d732151",
+  "ciphertext": "FqIMPqw/OKA4OGLA3kyVV6oJ7sv06FGD0EFY3Sent9TdN/7IUtSirHB7RliD6vVL52ZXLKdcDdh5JzJSydL+jb9zYGUrphvGiENUqhgltY6UHHeEO3LDlgRrKn8oqFBr6Jyag1Xa12m+uCqhfMDrPXQ1KbaFvZ+CzTzXUkg+aaTDQI+wZoOa8UzzddWQlGHfNe07QofFO5qo93uZi91SwutjfWNxecPLiOvxRfu6opEfeZt9gFraYwDtEL5yhYS8WdmgIPzAIFmS6oGYCrh+86QKnANyfCd2w83eJORehLFCFftJV3t+v3qUJVMeL3BrfJmgjx2GUF4Nusf9GPfducj7acuOy3myHktV/c/D89HM7sgbaa/6QoAfhxLUu2WJpfy4PRsGdcTkMKrlFrY+5UlpQ3yyTAwmJ4LwXsdRSYkD8JYI0PNRj7jx2DHIP76zHx9Q2SwK8UM9KM1C2dyz8/3fLyaDlwS1U2hHOapFcjHSLihB1EBMmPAcqmOLa8TAztih7D9BT2u7FeNhVjiu6YaJx9jQT6rrBF0RHehir5rov0Yfr/BNfWwCaLgsFKogc9BSG7OwU9DBehDCsHwvJxAedrGNYq7/FdhIJDQ95pYPFC5wSk4HPZ0y0J+yDZmtQ+xYNhUGRCQkCrjlkVyhy9DXGRRib3ygVDu81WSAt42NCVtZC+UF9MdG4Eb7pBVEYHVpfhOEciAQSgWTgGToTt0CdEfoTMe6BeFeBtJSfgGMID2yy+c/DXupUct5/2wgAu5a9LRSlQCeD2INFfq8c9wvXNwXFaXt/00wGYs7Bmr28p/8gclbFq+4dLsqeL8lV7hCS/DXS7Vd8ILR7N07vklutJVD4DLsEkgs+VZCb+IFp0vGPlY5sUnbM2r1tqmZHJK3QsljD3DtHYvF7gWeoA1hFm0SaRJu/dPh6I+csAJThmwwt8KSPEuQa8dSHmnaGp7jYAIEQX2a/c692PqTqOHf1GVPogrkaR2Cwl104EUrjfyOpxxymxB6SnzsGTZNLLSkqZRKxRvjh+HGnzHx5Knwh3k+SZ5Nbl8J0DFqZk1n/xPOTsZXQ+LeS5A0v+DbQSlrumfkmipRDq2SfqUkM/lugPqY0M44Q5v8TP9EtqsP6yqR4grjBR0pOGxTC25vW5ZQlwj2bFyoTbtnzyIdcyFR"
+}

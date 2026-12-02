@@ -272,6 +272,7 @@ public sealed partial class PublisherAccountService : IAsyncDisposable
             || enabled && gameId == "hsr" && capability == HoyoLabGameBundleRules.Endgame && !HsrEndgameAvailable
             || enabled && gameId == "hsr" && capability == HoyoLabGameBundleRules.Arbitration && !HsrArbitrationAvailable
             || enabled && gameId == "hsr" && capability == HoyoLabGameBundleRules.CurrencyWars && !HsrCurrencyWarsAvailable
+            || enabled && gameId == "hsr" && capability == HoyoLabGameBundleRules.DivergentUniverse && !HsrDivergentUniverseAvailable
             || enabled && gameId == "gi" && capability == HoyoLabGameBundleRules.Events && !GenshinEventsAvailable
             || enabled && gameId == "hsr" && capability == HoyoLabGameBundleRules.Events && !HsrEventsAvailable
             || enabled && gameId == "hsr" && capability == HoyoLabGameBundleRules.Builds && !HsrBuildsAvailable

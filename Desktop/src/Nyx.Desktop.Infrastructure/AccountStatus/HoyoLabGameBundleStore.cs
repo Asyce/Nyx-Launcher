@@ -325,6 +325,22 @@ public sealed class HoyoLabGameBundleStore
             cancellationToken);
     }
 
+    public bool TryRecordHsrDivergentUniverse(
+        PublisherRoleBinding binding,
+        HoyoLabHsrDivergentUniverseSnapshot divergentUniverse,
+        DateTimeOffset observedAt,
+        CancellationToken cancellationToken = default)
+    {
+        if (binding is null
+            || gameId != HoyoLabGameBundleRules.GameId
+            || !HoyoLabHsrDivergentUniverseRules.IsValid(divergentUniverse)
+            || !IsExactUtcSecond(observedAt))
+            return false;
+        return TryMutate(
+            bundle => RecordHsrDivergentUniverse(bundle, binding, divergentUniverse, observedAt),
+            cancellationToken);
+    }
+
     public bool TryRecordHsrEndgame(
         PublisherRoleBinding binding,
         HoyoLabHsrEndgameSnapshot endgame,
@@ -983,6 +999,45 @@ public sealed class HoyoLabGameBundleStore
         };
     }
 
+    private static HoyoLabGameBundle? RecordHsrDivergentUniverse(
+        HoyoLabGameBundle bundle,
+        PublisherRoleBinding binding,
+        HoyoLabHsrDivergentUniverseSnapshot divergentUniverse,
+        DateTimeOffset observedAt)
+    {
+        if (!bundle.Consents.DivergentUniverse) return null;
+        var index = FindRole(bundle, binding);
+        if (index < 0) return null;
+        var role = bundle.Roles[index];
+        var existingAt = role.Observations.DivergentUniverse;
+        if (existingAt > observedAt) return null;
+        if (existingAt == observedAt)
+            return HoyoLabHsrDivergentUniverseRules.ValuesEqual(role.HsrDivergentUniverse, divergentUniverse)
+                ? bundle
+                : null;
+        if (!CanReplaceTombstone(
+                bundle.CapabilityTombstones,
+                binding,
+                HoyoLabGameBundleRules.DivergentUniverse,
+                observedAt))
+            return null;
+        var roles = bundle.Roles.ToArray();
+        roles[index] = role with
+        {
+            Observations = role.Observations with { DivergentUniverse = observedAt },
+            HsrDivergentUniverse = HoyoLabHsrDivergentUniverseRules.Normalize(divergentUniverse),
+        };
+        return bundle with
+        {
+            Roles = roles,
+            CapabilityTombstones = RemoveOlderCapabilityTombstone(
+                bundle.CapabilityTombstones,
+                binding,
+                HoyoLabGameBundleRules.DivergentUniverse,
+                observedAt),
+        };
+    }
+
     private static HoyoLabGameBundle? RecordHsrEndgame(
         HoyoLabGameBundle bundle,
         PublisherRoleBinding binding,
@@ -1163,7 +1218,7 @@ public sealed class HoyoLabGameBundleStore
             ? [HoyoLabGameBundleRules.Resources, HoyoLabGameBundleRules.Builds, HoyoLabGameBundleRules.Endgame]
             : gameId == HoyoLabGameBundleRules.GameId
             ? [HoyoLabGameBundleRules.Resources, HoyoLabGameBundleRules.Builds,
-                HoyoLabGameBundleRules.Achievements, HoyoLabGameBundleRules.Events, HoyoLabGameBundleRules.Endgame, HoyoLabGameBundleRules.Arbitration, HoyoLabGameBundleRules.CurrencyWars]
+                HoyoLabGameBundleRules.Achievements, HoyoLabGameBundleRules.Events, HoyoLabGameBundleRules.Endgame, HoyoLabGameBundleRules.Arbitration, HoyoLabGameBundleRules.CurrencyWars, HoyoLabGameBundleRules.DivergentUniverse]
             : [HoyoLabGameBundleRules.Resources, HoyoLabGameBundleRules.Builds,
                 HoyoLabGameBundleRules.Exploration, HoyoLabGameBundleRules.Events, HoyoLabGameBundleRules.Endgame];
 
@@ -1182,6 +1237,7 @@ public sealed class HoyoLabGameBundleStore
             HoyoLabGameBundleRules.Endgame => consents with { Endgame = value },
             HoyoLabGameBundleRules.Arbitration => consents with { Arbitration = value },
             HoyoLabGameBundleRules.CurrencyWars => consents with { CurrencyWars = value },
+            HoyoLabGameBundleRules.DivergentUniverse => consents with { DivergentUniverse = value },
             HoyoLabGameBundleRules.Achievements => consents with { Achievements = value },
             _ => consents,
         };
@@ -1230,6 +1286,11 @@ public sealed class HoyoLabGameBundleStore
                 Observations = role.Observations with { CurrencyWars = null },
                 HsrCurrencyWars = null,
             },
+            HoyoLabGameBundleRules.DivergentUniverse => role with
+            {
+                Observations = role.Observations with { DivergentUniverse = null },
+                HsrDivergentUniverse = null,
+            },
             HoyoLabGameBundleRules.Achievements => role with
             {
                 Observations = role.Observations with { Achievements = null },
@@ -1249,6 +1310,7 @@ public sealed class HoyoLabGameBundleStore
             HoyoLabGameBundleRules.Endgame => role.Observations.Endgame,
             HoyoLabGameBundleRules.Arbitration => role.Observations.Arbitration,
             HoyoLabGameBundleRules.CurrencyWars => role.Observations.CurrencyWars,
+            HoyoLabGameBundleRules.DivergentUniverse => role.Observations.DivergentUniverse,
             HoyoLabGameBundleRules.Achievements => role.Observations.Achievements,
             _ => null,
         };
@@ -1664,6 +1726,11 @@ public sealed class HoyoLabGameBundleStore
                     writer.WritePropertyName("hsrCurrencyWars");
                     hsrCurrencyWars.Data.WriteTo(writer);
                 }
+                if (role.HsrDivergentUniverse is { } hsrDivergentUniverse)
+                {
+                    writer.WritePropertyName("hsrDivergentUniverse");
+                    hsrDivergentUniverse.Data.WriteTo(writer);
+                }
                 if (role.HsrEvents is { } hsrEvents)
                 {
                     writer.WritePropertyName("hsrEvents");
@@ -1726,7 +1793,7 @@ public sealed class HoyoLabGameBundleStore
                     "capabilityTombstones",
                     "roleTombstones")
                 || !root.GetProperty("schemaVersion").TryGetInt32(out var schemaVersion)
-                || schemaVersion is not (2 or 3 or HoyoLabGameBundleRules.SchemaVersion)
+                || schemaVersion is not (2 or 3 or 4 or HoyoLabGameBundleRules.SchemaVersion)
                 || root.GetProperty("gameId").ValueKind != JsonValueKind.String
                 || root.GetProperty("gameId").GetString() is not { } gameId
                 || !HoyoLabGameBundleRules.IsSupportedGame(gameId)
@@ -1784,6 +1851,7 @@ public sealed class HoyoLabGameBundleStore
             var hasHsrEndgame = item.TryGetProperty("hsrEndgame", out var hsrEndgameElement);
             var hasHsrArbitration = item.TryGetProperty("hsrArbitration", out var hsrArbitrationElement);
             var hasHsrCurrencyWars = item.TryGetProperty("hsrCurrencyWars", out var hsrCurrencyWarsElement);
+            var hasHsrDivergentUniverse = item.TryGetProperty("hsrDivergentUniverse", out var hsrDivergentUniverseElement);
             var hasZzzBuilds = item.TryGetProperty("zzzBuilds", out var zzzBuildsElement);
             var hasZzzEndgame = item.TryGetProperty("zzzEndgame", out var zzzEndgameElement);
             var fields = new List<string>
@@ -1799,6 +1867,7 @@ public sealed class HoyoLabGameBundleStore
             if (hasHsrEndgame && gameId == HoyoLabGameBundleRules.GameId) fields.Add("hsrEndgame");
             if (hasHsrArbitration && schemaVersion >= 3 && gameId == HoyoLabGameBundleRules.GameId) fields.Add("hsrArbitration");
             if (hasHsrCurrencyWars && schemaVersion >= 4 && gameId == HoyoLabGameBundleRules.GameId) fields.Add("hsrCurrencyWars");
+            if (hasHsrDivergentUniverse && schemaVersion >= 5 && gameId == HoyoLabGameBundleRules.GameId) fields.Add("hsrDivergentUniverse");
             if (hasZzzBuilds && gameId == HoyoLabGameBundleRules.ZzzGameId) fields.Add("zzzBuilds");
             if (hasZzzEndgame && gameId == HoyoLabGameBundleRules.ZzzGameId) fields.Add("zzzEndgame");
             HoyoLabZzzBuildSnapshot? zzzBuilds = null;
@@ -1806,6 +1875,7 @@ public sealed class HoyoLabGameBundleStore
             HoyoLabHsrEndgameSnapshot? hsrEndgame = null;
             HoyoLabHsrArbitrationSnapshot? hsrArbitration = null;
             HoyoLabHsrCurrencyWarsSnapshot? hsrCurrencyWars = null;
+            HoyoLabHsrDivergentUniverseSnapshot? hsrDivergentUniverse = null;
             HoyoLabGenshinEndgameSnapshot? endgame = null;
             HoyoLabGenshinBuildSnapshot? genshinBuilds = null;
             HoyoLabHsrBuildSnapshot? hsrBuilds = null;
@@ -1836,6 +1906,7 @@ public sealed class HoyoLabGameBundleStore
                  || hasHsrEndgame && !TryParseHsrEndgame(hsrEndgameElement, gameId, out hsrEndgame)
                  || hasHsrArbitration && !TryParseHsrArbitration(hsrArbitrationElement, gameId, out hsrArbitration)
                  || hasHsrCurrencyWars && !TryParseHsrCurrencyWars(hsrCurrencyWarsElement, gameId, out hsrCurrencyWars)
+                 || hasHsrDivergentUniverse && !TryParseHsrDivergentUniverse(hsrDivergentUniverseElement, gameId, out hsrDivergentUniverse)
                  || hasZzzBuilds && !TryParseZzzBuilds(zzzBuildsElement, gameId, out zzzBuilds)
                  || hasZzzEndgame && !TryParseZzzEndgame(zzzEndgameElement, gameId, out zzzEndgame))
                 return false;
@@ -1850,7 +1921,7 @@ public sealed class HoyoLabGameBundleStore
                 events,
                 hsrEvents,
                 endgame,
-                hsrEndgame, zzzBuilds, zzzEndgame, hsrArbitration, hsrCurrencyWars));
+                hsrEndgame, zzzBuilds, zzzEndgame, hsrArbitration, hsrCurrencyWars, hsrDivergentUniverse));
         }
         roles = parsed.AsReadOnly();
         return true;
@@ -1895,7 +1966,7 @@ public sealed class HoyoLabGameBundleStore
         }
         observations = new(
             values[0], values[1], values[2], values[3],
-            values[4], values[5], values[6], values[7], values[8], values[9]);
+            values[4], values[5], values[6], values[7], values[8], values[9], values[10]);
         return true;
     }
 
@@ -2074,6 +2145,19 @@ public sealed class HoyoLabGameBundleStore
         return true;
     }
 
+    private static bool TryParseHsrDivergentUniverse(
+        JsonElement element,
+        string gameId,
+        out HoyoLabHsrDivergentUniverseSnapshot? divergentUniverse)
+    {
+        divergentUniverse = null;
+        if (gameId != HoyoLabGameBundleRules.GameId) return false;
+        var candidate = new HoyoLabHsrDivergentUniverseSnapshot(element);
+        if (!HoyoLabHsrDivergentUniverseRules.IsValid(candidate)) return false;
+        divergentUniverse = HoyoLabHsrDivergentUniverseRules.Normalize(candidate);
+        return true;
+    }
+
     private static bool TryParseHsrEndgame(
         JsonElement element,
         string gameId,
@@ -2102,7 +2186,8 @@ public sealed class HoyoLabGameBundleStore
 
     private static string[] SchemaCapabilities(int schemaVersion) => HoyoLabGameBundleRules.Capabilities
         .Where(capability => (schemaVersion >= 3 || capability != HoyoLabGameBundleRules.Arbitration)
-            && (schemaVersion >= 4 || capability != HoyoLabGameBundleRules.CurrencyWars)).ToArray();
+            && (schemaVersion >= 4 || capability != HoyoLabGameBundleRules.CurrencyWars)
+            && (schemaVersion >= 5 || capability != HoyoLabGameBundleRules.DivergentUniverse)).ToArray();
 
     private static bool TryParseConsents(JsonElement element, int schemaVersion, out HoyoLabCapabilityConsentSet? consents)
     {
@@ -2118,7 +2203,7 @@ public sealed class HoyoLabGameBundleStore
         }
         consents = new(
             values[0], values[1], values[2], values[3],
-            values[4], values[5], values[6], values[7], values[8], values[9]);
+            values[4], values[5], values[6], values[7], values[8], values[9], values[10]);
         return true;
     }
 
@@ -2192,6 +2277,7 @@ public sealed class HoyoLabGameBundleStore
         WriteNullableTimestamp(writer, HoyoLabGameBundleRules.Currency, observations.Currency);
         WriteNullableTimestamp(writer, HoyoLabGameBundleRules.Arbitration, observations.Arbitration);
         WriteNullableTimestamp(writer, HoyoLabGameBundleRules.CurrencyWars, observations.CurrencyWars);
+        WriteNullableTimestamp(writer, HoyoLabGameBundleRules.DivergentUniverse, observations.DivergentUniverse);
         writer.WriteEndObject();
     }
 
@@ -2226,6 +2312,7 @@ public sealed class HoyoLabGameBundleStore
         writer.WriteBoolean(HoyoLabGameBundleRules.Currency, consents.Currency);
         writer.WriteBoolean(HoyoLabGameBundleRules.Arbitration, consents.Arbitration);
         writer.WriteBoolean(HoyoLabGameBundleRules.CurrencyWars, consents.CurrencyWars);
+        writer.WriteBoolean(HoyoLabGameBundleRules.DivergentUniverse, consents.DivergentUniverse);
         writer.WriteEndObject();
     }
 

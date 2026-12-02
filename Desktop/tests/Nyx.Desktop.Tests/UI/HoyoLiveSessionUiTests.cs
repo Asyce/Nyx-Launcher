@@ -1153,7 +1153,10 @@ public sealed class HoyoLiveSessionUiTests
         var currencyWarsAt = controls.IndexOf("if (gameId == \"hsr\" && PublisherAccountService.HsrCurrencyWarsAvailable)", StringComparison.Ordinal);
         Assert.True(currencyWarsAt > arbitrationAt);
         var arbitrationControls = controls[arbitrationAt..currencyWarsAt];
-        var currencyWarsControls = controls[currencyWarsAt..];
+        var divergentUniverseAt = controls.IndexOf("if (gameId == \"hsr\" && PublisherAccountService.HsrDivergentUniverseAvailable)", StringComparison.Ordinal);
+        Assert.True(divergentUniverseAt > currencyWarsAt);
+        var currencyWarsControls = controls[currencyWarsAt..divergentUniverseAt];
+        var divergentUniverseControls = controls[divergentUniverseAt..];
         var content = Slice(manager, "var content = new StackPanel", "content.Children.Add(slots)");
         var apply = Slice(manager, "void ApplyCapabilityConsent", "void FailClosedCapabilityConsent");
         var reload = Slice(manager, "async Task ReloadCapabilityConsentAsync", "async Task RunManagerActionAsync");
@@ -1173,11 +1176,16 @@ public sealed class HoyoLiveSessionUiTests
         Assert.Single(Regex.Matches(endgameControls, "new ToggleSwitch"));
         Assert.Single(Regex.Matches(arbitrationControls, "new ToggleSwitch"));
         Assert.Single(Regex.Matches(currencyWarsControls, "new ToggleSwitch"));
-        Assert.Equal(8, Regex.Matches(controls, "new ToggleSwitch").Count);
+        Assert.Single(Regex.Matches(divergentUniverseControls, "new ToggleSwitch"));
+        Assert.Equal(9, Regex.Matches(controls, "new ToggleSwitch").Count);
         Assert.Contains("Remember Currency Wars", currencyWarsControls, StringComparison.Ordinal);
+        Assert.Contains("Remember Divergent Universe", divergentUniverseControls, StringComparison.Ordinal);
         Assert.Contains("HsrCurrencyWarsAvailable => true", ReadAppFile("PublisherAccountService.HsrCurrencyWars.cs"), StringComparison.Ordinal);
+        Assert.Contains("HsrDivergentUniverseAvailable => true", ReadAppFile("PublisherAccountService.HsrDivergentUniverse.cs"), StringComparison.Ordinal);
         Assert.Contains("SetCapabilityConsentAsync(rememberCurrencyWars, HoyoLabGameBundleRules.CurrencyWars)", manager, StringComparison.Ordinal);
+        Assert.Contains("SetCapabilityConsentAsync(rememberDivergentUniverse, HoyoLabGameBundleRules.DivergentUniverse)", manager, StringComparison.Ordinal);
         Assert.Contains("publisherAccounts.RefreshHsrCurrencyWarsAsync(activeSlotId, binding, cancellationToken)", manager, StringComparison.Ordinal);
+        Assert.Contains("publisherAccounts.RefreshHsrDivergentUniverseAsync(activeSlotId, binding, cancellationToken)", manager, StringComparison.Ordinal);
         Assert.Contains("Remember Anomaly Arbitration", arbitrationControls, StringComparison.Ordinal);
         Assert.Contains("HsrArbitrationAvailable => true", ReadAppFile("PublisherAccountService.HsrArbitration.cs"), StringComparison.Ordinal);
         Assert.Contains("SetCapabilityConsentAsync(rememberArbitration, HoyoLabGameBundleRules.Arbitration)", manager, StringComparison.Ordinal);
@@ -1359,7 +1367,7 @@ public sealed class HoyoLiveSessionUiTests
         Assert.Contains("catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)", setter, StringComparison.Ordinal);
         Assert.Equal(2, Regex.Matches(setter, "catch \\(Exception\\)").Count);
         Assert.Equal(2, Regex.Matches(setter, "FailClosedCapabilityConsent\\(\\)").Count);
-        Assert.Equal(8, Regex.Matches(manager, "_ = SetCapabilityConsentAsync\\(").Count);
+        Assert.Equal(9, Regex.Matches(manager, "_ = SetCapabilityConsentAsync\\(").Count);
         Assert.Contains("if (completed && (!saved || gameBundle is null))", setter, StringComparison.Ordinal);
         Assert.Contains("the switch was reverted", setter, StringComparison.Ordinal);
         Assert.Contains("AutomationProperties.SetLiveSetting(managerStatus", manager, StringComparison.Ordinal);
@@ -1372,6 +1380,7 @@ public sealed class HoyoLiveSessionUiTests
     [InlineData("Endgame", "Genshin", "gi")]
     [InlineData("Arbitration", "Hsr", "hsr")]
     [InlineData("CurrencyWars", "Hsr", "hsr")]
+    [InlineData("DivergentUniverse", "Hsr", "hsr")]
     public void Hoyo_refresh_keeps_slot_role_consent_and_generation_guards(
         string capability,
         string gamePrefix,
@@ -1414,6 +1423,7 @@ public sealed class HoyoLiveSessionUiTests
     [InlineData("HsrEvents", "hsr", "hoyoGameBundle", "TryRecordHsrEvents", "HoyoLabHsrEventsReadStatus")]
     [InlineData("HsrArbitration", "hsr", "hoyoGameBundle", "TryRecordHsrArbitration", "HoyoLabHsrArbitrationReadStatus")]
     [InlineData("HsrCurrencyWars", "hsr", "hoyoGameBundle", "TryRecordHsrCurrencyWars", "HoyoLabHsrCurrencyWarsReadStatus")]
+    [InlineData("HsrDivergentUniverse", "hsr", "hoyoGameBundle", "TryRecordHsrDivergentUniverse", "HoyoLabHsrDivergentUniverseReadStatus")]
     public void Hoyo_capability_capture_queues_full_automatic_sync_only_after_successful_record(
         string partial,
         string gameId,

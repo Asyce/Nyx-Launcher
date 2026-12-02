@@ -1565,8 +1565,10 @@ public sealed partial class MainPage : Page
         Button? refreshEndgame = null;
         ToggleSwitch? rememberArbitration = null;
         ToggleSwitch? rememberCurrencyWars = null;
+        ToggleSwitch? rememberDivergentUniverse = null;
         Button? refreshArbitration = null;
         Button? refreshCurrencyWars = null;
+        Button? refreshDivergentUniverse = null;
         StackPanel? capabilityPanel = null;
         if (PublisherAccountService.IsHoyoLabManualSyncAvailable(gameId))
         {
@@ -1728,6 +1730,24 @@ public sealed partial class MainPage : Page
                 capabilityPanel.Children.Add(rememberCurrencyWars);
                 capabilityPanel.Children.Add(refreshCurrencyWars);
             }
+
+            if (gameId == "hsr" && PublisherAccountService.HsrDivergentUniverseAvailable)
+            {
+                rememberDivergentUniverse = new ToggleSwitch
+                {
+                    Header = "Remember Divergent Universe",
+                    IsEnabled = false,
+                    OnContent = "Remember",
+                    OffContent = "Do not remember",
+                };
+                AutomationProperties.SetName(rememberDivergentUniverse, "Remember Divergent Universe for the active HoYoLAB account");
+                AutomationProperties.SetHelpText(rememberDivergentUniverse,
+                    "Copies the HoYoLAB Divergent Universe summary and up to three recent clears in each ordinary, current-week and previous-week window, including teams, blessings, curios, equations, masks and routes.");
+                refreshDivergentUniverse = CreateHoyoLabManagerButton("Refresh Divergent Universe",
+                    "Refresh Divergent Universe records for the active HoYoLAB account");
+                capabilityPanel.Children.Add(rememberDivergentUniverse);
+                capabilityPanel.Children.Add(refreshDivergentUniverse);
+            }
             capabilityPanel.Children.Add(capabilityHelp);
         }
         var actionButtons = new Grid
@@ -1882,6 +1902,11 @@ public sealed partial class MainPage : Page
                 rememberCurrencyWars.IsEnabled = enabled && hasActiveRole;
             if (refreshCurrencyWars is not null)
                 refreshCurrencyWars.IsEnabled = enabled && hasActiveRole && gameBundle?.Consents.CurrencyWars == true;
+
+            if (rememberDivergentUniverse is not null)
+                rememberDivergentUniverse.IsEnabled = enabled && hasActiveRole;
+            if (refreshDivergentUniverse is not null)
+                refreshDivergentUniverse.IsEnabled = enabled && hasActiveRole && gameBundle?.Consents.DivergentUniverse == true;
         }
 
         void ApplyCapabilityConsent(HoyoLabGameBundle? snapshot)
@@ -1912,6 +1937,9 @@ public sealed partial class MainPage : Page
                     rememberArbitration.IsOn = hasActiveRole && snapshot?.Consents.Arbitration == true;
                 if (rememberCurrencyWars is not null)
                     rememberCurrencyWars.IsOn = hasActiveRole && snapshot?.Consents.CurrencyWars == true;
+
+                if (rememberDivergentUniverse is not null)
+                    rememberDivergentUniverse.IsOn = hasActiveRole && snapshot?.Consents.DivergentUniverse == true;
             }
             finally
             {
@@ -2504,6 +2532,35 @@ public sealed partial class MainPage : Page
                         HoyoLabHsrCurrencyWarsReadStatus.TooLarge => "This Currency Wars copy exceeds Nyx's supported size. Your previous copy is kept.",
                         HoyoLabHsrCurrencyWarsReadStatus.LocalStorageUnavailable => "Nyx could not save the Currency Wars copy. Your previous copy is kept.",
                         _ => "Nyx cannot read these Currency Wars records yet. Your previous copy is kept.",
+                    };
+                }, selectedSlotId);
+            };
+        }
+
+        if (rememberDivergentUniverse is not null)
+            rememberDivergentUniverse.Toggled += (_, _) =>
+                _ = SetCapabilityConsentAsync(rememberDivergentUniverse, HoyoLabGameBundleRules.DivergentUniverse);
+        if (refreshDivergentUniverse is not null)
+        {
+            refreshDivergentUniverse.Click += async (_, _) =>
+            {
+                var activeSlotId = publisherAccounts.HoyoLabAccounts.ActiveSlotId;
+                var binding = gameBundle?.SelectedRole;
+                if (activeSlotId is null || binding is null) return;
+                await RunManagerActionAsync(async cancellationToken =>
+                {
+                    managerStatus.Text = "Refreshing Divergent Universe from HoYoLAB…";
+                    var result = await publisherAccounts.RefreshHsrDivergentUniverseAsync(activeSlotId, binding, cancellationToken);
+                    managerStatus.Text = result.Status switch
+                    {
+                        HoyoLabHsrDivergentUniverseReadStatus.Completed => "Remembered the Divergent Universe summary and complete available recent-record windows. Use Sync & My HoYo to share the copy.",
+                        HoyoLabHsrDivergentUniverseReadStatus.LoginRequired => "Sign in to HoYoLAB, then refresh again. Your previous copy is kept.",
+                        HoyoLabHsrDivergentUniverseReadStatus.NotEnabled => "Select an active Star Rail region and turn on Remember Divergent Universe first.",
+                        HoyoLabHsrDivergentUniverseReadStatus.Canceled => "Refresh canceled. Your previous Divergent Universe copy is kept.",
+                        HoyoLabHsrDivergentUniverseReadStatus.TimedOut => "Refresh timed out. Try again; your previous copy is kept.",
+                        HoyoLabHsrDivergentUniverseReadStatus.TooLarge => "This Divergent Universe copy exceeds Nyx's supported size. Your previous copy is kept.",
+                        HoyoLabHsrDivergentUniverseReadStatus.LocalStorageUnavailable => "Nyx could not save the Divergent Universe copy. Your previous copy is kept.",
+                        _ => "Nyx cannot read these Divergent Universe records yet. Your previous copy is kept.",
                     };
                 }, selectedSlotId);
             };
