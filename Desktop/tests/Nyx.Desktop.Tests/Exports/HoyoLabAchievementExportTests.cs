@@ -201,17 +201,18 @@ public sealed class HoyoLabAchievementExportTests
 
         Assert.Equal("hsr", catalog.GameId);
         Assert.Equal(AchievementCatalogVersions.StarRail, catalog.ExportVersion);
-        Assert.Equal(1921, catalog.AchievementIds.Count);
+        Assert.Equal(1993, catalog.AchievementIds.Count);
+        Assert.Contains(4035701, catalog.AchievementIds);
         Assert.Contains(4010101, catalog.AchievementIds);
         Assert.Contains(4035501, catalog.AchievementIds);
         Assert.Contains(4055301, catalog.AchievementIds);
         Assert.Contains(4093621, catalog.AchievementIds);
 
         var result = HoyoLabHsrAchievementResultParser.Parse(
-            ScriptResult("""{"state":"ok","ids":[4035501],"region":"prod_official_eur","uid":"123456789"}"""),
+            ScriptResult("""{"state":"ok","ids":[4035501,4035701],"region":"prod_official_eur","uid":"123456789"}"""),
             catalog.AchievementIds);
 
-        Assert.Equal([4035501L], result.AchievementIds);
+        Assert.Equal([4035501L, 4035701L], result.AchievementIds);
     }
 
     [Theory]

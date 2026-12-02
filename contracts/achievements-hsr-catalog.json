@@ -1,21 +1,21 @@
 {
   "schemaVersion": 1,
   "game": "hsr",
-  "catalogVersion": "4.5",
-  "releasedVersion": "4.5",
-  "generatedAt": "2026-09-02T00:41:42.996Z",
-  "dataTimestamp": "2026-08-26T19:32:44.000Z",
+  "catalogVersion": "4.7",
+  "releasedVersion": "4.7",
+  "generatedAt": "2026-11-13T03:18:23.993Z",
+  "dataTimestamp": "2026-11-11T23:48:42.000Z",
   "source": {
     "name": "starrail-data achievement data",
     "repository": "https://github.com/theBowja/starrail-data",
-    "dataUrl": "https://raw.githubusercontent.com/theBowja/starrail-data/5647046915735e1b93c675bb7430bbdea421b9d8/data/EN/achievements.json",
+    "dataUrl": "https://raw.githubusercontent.com/theBowja/starrail-data/db12d78f593cefe177b02b218dd3ee9faf258fac/data/EN/achievements.json",
     "license": "MIT",
     "licenseUrl": "https://github.com/theBowja/starrail-data/blob/main/LICENSE",
-    "commit": "5647046915735e1b93c675bb7430bbdea421b9d8"
+    "commit": "db12d78f593cefe177b02b218dd3ee9faf258fac"
   },
   "categoryCount": 9,
-  "achievementCount": 1921,
-  "count": 1921,
+  "achievementCount": 1993,
+  "count": 1993,
   "categories": [
     {
       "id": "hsr-1",
@@ -2378,7 +2378,7 @@
       "id": "4035503",
       "categoryId": "hsr-3",
       "name": "1 vs. 2 Billion",
-      "description": "The ultimate last-ditch comeback! ※ Robin has accepted the challenge, and her opponents will be Ratite's 20 billion fans",
+      "description": "The ultimate last-ditch comeback! ※ Robin has accepted the challenge, and her opponents will be Ratite's 2 billion fans",
       "reward": 10,
       "rarity": "Mid",
       "version": "4.5",
@@ -2443,6 +2443,146 @@
       "rarity": "Mid",
       "version": "4.5",
       "sortOrder": 8251
+    },
+    {
+      "id": "4035601",
+      "categoryId": "hsr-3",
+      "name": "Shark Hunt",
+      "description": "An angler can catch everything but fish, huh? ※ Devise a battle plan with Nihilux",
+      "reward": 10,
+      "rarity": "Mid",
+      "version": "4.6",
+      "sortOrder": 8250
+    },
+    {
+      "id": "4035602",
+      "categoryId": "hsr-3",
+      "name": "The Unforgivable Life",
+      "description": "There are things in this world less human than beasts ※ Uncover the dark secrets of the Life Sciences Institute",
+      "reward": 10,
+      "rarity": "Mid",
+      "version": "4.6",
+      "sortOrder": 8249
+    },
+    {
+      "id": "4035603",
+      "categoryId": "hsr-3",
+      "name": "Wish You Well in Hell",
+      "description": "Evil begets its own ruin. That is the way of things ※ Fifteen years later, the Herald of Death case is officially closed",
+      "reward": 10,
+      "rarity": "Mid",
+      "version": "4.6",
+      "sortOrder": 8248
+    },
+    {
+      "id": "4035604",
+      "categoryId": "hsr-3",
+      "name": "Returning to Arcadia: 1999",
+      "description": "Beneath the tree where Phantasmoon shines, the end finds its beginning ※ Ride the radiance of pearls and return to Planarcadia",
+      "reward": 10,
+      "rarity": "Mid",
+      "version": "4.6",
+      "sortOrder": 8247
+    },
+    {
+      "id": "4035605",
+      "categoryId": "hsr-3",
+      "name": "Homo Ludens",
+      "description": "May fortune favor you, Supplicants of ages yet to come ※ Recreate the myth of the eight Actors, and relaunch the Phantasmoon Games",
+      "reward": 10,
+      "rarity": "Mid",
+      "version": "4.6",
+      "sortOrder": 8246
+    },
+    {
+      "id": "4035701",
+      "categoryId": "hsr-3",
+      "name": "Dessert Offering for Oroboros",
+      "description": "Not bad... Just not enough to fill the gap between the teeth ※ Board Aha's Starfroster",
+      "reward": 10,
+      "rarity": "Mid",
+      "version": "4.7",
+      "sortOrder": 8227
+    },
+    {
+      "id": "4035702",
+      "categoryId": "hsr-3",
+      "name": "They Who Fish at the Stars",
+      "description": "Give me a fishing rod, and I'll reel in the Voracity with it ※ Build a fishing rod on the Starfroster",
+      "reward": 10,
+      "rarity": "Mid",
+      "version": "4.7",
+      "sortOrder": 8226
+    },
+    {
+      "id": "4035703",
+      "categoryId": "hsr-3",
+      "name": "Elation's Mirage",
+      "description": "Life can never possess happiness. It can only catch a glimpse of it, as fleeting as a mirage ※ Enter the \"Moment of Joy\"",
+      "reward": 10,
+      "rarity": "Mid",
+      "version": "4.7",
+      "sortOrder": 8225
+    },
+    {
+      "id": "4035704",
+      "categoryId": "hsr-3",
+      "name": "The Tree and the Sea",
+      "description": "THEY and THEY once arrived here ※ Follow Aha and witness a stop that belongs to Akivili",
+      "reward": 10,
+      "rarity": "Mid",
+      "version": "4.7",
+      "sortOrder": 8224
+    },
+    {
+      "id": "4035705",
+      "categoryId": "hsr-3",
+      "name": "On Hiatus",
+      "description": "Due to force majeure, the author and the story's characters are currently out on a field trip... ※ Return to Planarcadia and bid everyone farewell",
+      "reward": 10,
+      "rarity": "Mid",
+      "version": "4.7",
+      "sortOrder": 8223
+    },
+    {
+      "id": "4035706",
+      "categoryId": "hsr-3",
+      "name": "There Is Such Loneliness in That Gold",
+      "description": "Though the nightwatchmen have filled her to the brim with ancient Elation... ※ That is no longer the moon our ancestors once gazed upon",
+      "reward": 10,
+      "rarity": "Mid",
+      "version": "4.7",
+      "sortOrder": 8222
+    },
+    {
+      "id": "4035707",
+      "categoryId": "hsr-3",
+      "name": "To Those Who Laugh",
+      "description": "Complete the \"Jump Time\" in Moment of Joy, a performance like yours deserves a grand curtain call",
+      "reward": 20,
+      "rarity": "High",
+      "version": "4.7",
+      "sortOrder": 8221
+    },
+    {
+      "id": "4035708",
+      "categoryId": "hsr-3",
+      "name": "Raccoon Ball",
+      "description": "Activate the spinning cupcake and kick the Starfroster into high gear",
+      "reward": 10,
+      "rarity": "Mid",
+      "version": "4.7",
+      "sortOrder": 8220
+    },
+    {
+      "id": "4035709",
+      "categoryId": "hsr-3",
+      "name": "Frosting Dash!",
+      "description": "Starfroster, starting up! Full speed ahead!",
+      "reward": 10,
+      "rarity": "Mid",
+      "version": "4.7",
+      "sortOrder": 8219
     },
     {
       "id": "4040201",
@@ -6163,6 +6303,226 @@
       "rarity": "Low",
       "version": "4.5",
       "sortOrder": 6375
+    },
+    {
+      "id": "4045601",
+      "categoryId": "hsr-4",
+      "name": "Pom-Pom Hop",
+      "description": "Complete the \"Jump Time\" at Life Sciences Institute",
+      "reward": 5,
+      "rarity": "Low",
+      "version": "4.6",
+      "sortOrder": 6374
+    },
+    {
+      "id": "4045602",
+      "categoryId": "hsr-4",
+      "name": "Rhythm Maestro",
+      "description": "During the \"Jump Time\" at the Life Sciences Institute, successfully jump #1 consecutive times to the rhythm",
+      "reward": 5,
+      "rarity": "Low",
+      "version": "4.6",
+      "sortOrder": 6373
+    },
+    {
+      "id": "4045603",
+      "categoryId": "hsr-4",
+      "name": "Arcadia Variation: Monkeys Fishing for the Moon",
+      "description": "Play the Bizarre Melody and find the mysterious creature hiding in the Life Sciences Institute",
+      "reward": 5,
+      "rarity": "Low",
+      "version": "4.6",
+      "sortOrder": 6372
+    },
+    {
+      "id": "4045604",
+      "categoryId": "hsr-4",
+      "name": "Hunter × Hunter",
+      "description": "Shoot down all the balloons in the Life Sciences Institute's \"Interplanar Jump!\"",
+      "reward": 5,
+      "rarity": "Low",
+      "version": "4.6",
+      "sortOrder": 6371
+    },
+    {
+      "id": "4045605",
+      "categoryId": "hsr-4",
+      "name": "The Exit 8",
+      "description": "In the \"Interplanar Jump!\" in the Life Sciences Institute corridor, choose the correct teleporter every time",
+      "reward": 5,
+      "rarity": "Low",
+      "version": "4.6",
+      "sortOrder": 6370
+    },
+    {
+      "id": "4045701",
+      "categoryId": "hsr-4",
+      "name": "Sublime Object of Golden Legend",
+      "description": "Collect all reward cards from Star Rabbit ※ \"The bright moon adorns your window, while you adorn someone else's dreams...\"",
+      "reward": 5,
+      "rarity": "Low",
+      "version": "4.7",
+      "sortOrder": 6337
+    },
+    {
+      "id": "4045702",
+      "categoryId": "hsr-4",
+      "name": "The Wispae Chronicles",
+      "description": "Cumulatively rally #1 Nameless Wispae in Planarcadia and Astropolis ※ \"Words became flesh.\"",
+      "reward": 5,
+      "rarity": "Low",
+      "version": "4.7",
+      "sortOrder": 6336
+    },
+    {
+      "id": "4045703",
+      "categoryId": "hsr-4",
+      "name": "All-Star Lineup Unlocked",
+      "description": "During the \"Jump Time\" in Moment of Joy, touch every name in the credits",
+      "reward": 5,
+      "rarity": "Low",
+      "version": "4.7",
+      "sortOrder": 6335
+    },
+    {
+      "id": "4045704",
+      "categoryId": "hsr-4",
+      "name": "Stars Orbit Like Destiny's Entanglement",
+      "description": "You want some motion sickness pills?",
+      "reward": 5,
+      "rarity": "Low",
+      "version": "4.7",
+      "sortOrder": 6334
+    },
+    {
+      "id": "4045705",
+      "categoryId": "hsr-4",
+      "name": "Doors of the Face, Lamps of the Mouth",
+      "description": "Turn on the lights in the secret room and open the hidden passage",
+      "reward": 5,
+      "rarity": "Low",
+      "version": "4.7",
+      "sortOrder": 6333
+    },
+    {
+      "id": "4045706",
+      "categoryId": "hsr-4",
+      "name": "Eight Levels Underwater",
+      "description": "Head underwater from the peripheral area of the Starfroster and find a way to the stranded sailboat",
+      "reward": 5,
+      "rarity": "Low",
+      "version": "4.7",
+      "sortOrder": 6332
+    },
+    {
+      "id": "4045707",
+      "categoryId": "hsr-4",
+      "name": "One, Two, Ready? Fire!",
+      "description": "Launch yourself off the Starfroster ※ The Spheroid truly is a brilliant invention",
+      "reward": 5,
+      "rarity": "Low",
+      "version": "4.7",
+      "sortOrder": 6331
+    },
+    {
+      "id": "4045708",
+      "categoryId": "hsr-4",
+      "name": "The Cake Is Not a Lie",
+      "description": "Play a Bizarre Melody on the Starfroster and find a \"special snack\"",
+      "reward": 5,
+      "rarity": "Low",
+      "version": "4.7",
+      "sortOrder": 6330
+    },
+    {
+      "id": "4045709",
+      "categoryId": "hsr-4",
+      "name": "One Piece of Cake",
+      "description": "Complete the Grand Treasury Challenge of the sailboats around the Starfroster ※ When you gaze into Elation, you and Elation laugh joyfully",
+      "reward": 5,
+      "rarity": "Low",
+      "version": "4.7",
+      "sortOrder": 6329
+    },
+    {
+      "id": "4045712",
+      "categoryId": "hsr-4",
+      "name": "Arcadia Variation: The Frog Prince",
+      "description": "Play a Bizarre Melody and find the mysterious creature hiding in the Starfroster",
+      "reward": 5,
+      "rarity": "Low",
+      "version": "4.7",
+      "sortOrder": 6328
+    },
+    {
+      "id": "4045713",
+      "categoryId": "hsr-4",
+      "name": "Arcadia Variation: Rabbit Hole",
+      "description": "Play a Bizarre Melody and find the mysterious creature hiding in the Moment of Joy",
+      "reward": 5,
+      "rarity": "Low",
+      "version": "4.7",
+      "sortOrder": 6327
+    },
+    {
+      "id": "4045714",
+      "categoryId": "hsr-4",
+      "name": "A Chorus Dedicated to Filth and Beauty",
+      "description": "Complete all gameplay content of Floating Grease Chronicles in the Starfroster and Moment of Joy ※ \"My treasure doesn't lie within a world of fantasy, does it?\"",
+      "reward": 5,
+      "rarity": "Low",
+      "version": "4.7",
+      "sortOrder": 6326
+    },
+    {
+      "id": "4045715",
+      "categoryId": "hsr-4",
+      "name": "Idol Destruction Operation",
+      "description": "Land several hits on The Laughter's standee. Ah, how embarrassing for Aha",
+      "reward": 5,
+      "rarity": "Low",
+      "version": "4.7",
+      "sortOrder": 6325
+    },
+    {
+      "id": "4045716",
+      "categoryId": "hsr-4",
+      "name": "Jump All the Way at the World's End",
+      "description": "Complete all the \"Interplanar Jump!\" challenges in Moment of Joy",
+      "reward": 5,
+      "rarity": "Low",
+      "version": "4.7",
+      "sortOrder": 6324
+    },
+    {
+      "id": "4045717",
+      "categoryId": "hsr-4",
+      "name": "Arcadia Variation: The Wind in the Willows",
+      "description": "Meet the strange wispae after finding all the mysterious creatures",
+      "reward": 10,
+      "rarity": "Mid",
+      "version": "4.7",
+      "sortOrder": 6323
+    },
+    {
+      "id": "4045718",
+      "categoryId": "hsr-4",
+      "name": "Find the Queen of Hearts",
+      "description": "Select the correct card in the card-guessing game of Starfroster's \"Interplanar Jump!\"",
+      "reward": 5,
+      "rarity": "Low",
+      "version": "4.7",
+      "sortOrder": 6322
+    },
+    {
+      "id": "4045719",
+      "categoryId": "hsr-4",
+      "name": "Don't Blink Or You'll Miss the Miracle",
+      "description": "Select the correct card in the super-hard card-guessing game of Starfroster's \"Interplanar Jump!\"",
+      "reward": 5,
+      "rarity": "Low",
+      "version": "4.7",
+      "sortOrder": 6321
     },
     {
       "id": "4051001",
@@ -13385,6 +13745,176 @@
       "sortOrder": 2711
     },
     {
+      "id": "4055601",
+      "categoryId": "hsr-5",
+      "name": "Rise from the Ashes",
+      "description": "Clear the #1nd Star Rating Assessment in \"Love, Ghosts & Robots\"",
+      "reward": 5,
+      "rarity": "Low",
+      "version": "4.6",
+      "sortOrder": 2710
+    },
+    {
+      "id": "4055602",
+      "categoryId": "hsr-5",
+      "name": "Extra Large",
+      "description": "In \"Love, Ghosts & Robots,\" simultaneously upgrade #1 stats of the mechatron to S-rank for the first time",
+      "reward": 5,
+      "rarity": "Low",
+      "version": "4.6",
+      "sortOrder": 2709
+    },
+    {
+      "id": "4055603",
+      "categoryId": "hsr-5",
+      "name": "Love is the Pulse of the Stars",
+      "description": "Clear all Star Rating Assessments in \"Love, Ghosts & Robots\"",
+      "reward": 5,
+      "rarity": "Low",
+      "version": "4.6",
+      "sortOrder": 2708
+    },
+    {
+      "id": "4055604",
+      "categoryId": "hsr-5",
+      "name": "Pocket Warrior",
+      "description": "In \"Love, Ghosts & Robots,\" change the exhibition mechatron once",
+      "reward": 5,
+      "rarity": "Low",
+      "version": "4.6",
+      "sortOrder": 2707
+    },
+    {
+      "id": "4055605",
+      "categoryId": "hsr-5",
+      "name": "Return to Roots",
+      "description": "Help the alienated soul find their way home",
+      "reward": 5,
+      "rarity": "Low",
+      "version": "4.6",
+      "sortOrder": 2706
+    },
+    {
+      "id": "4055606",
+      "categoryId": "hsr-5",
+      "name": "Darwin's Dangerous Idea",
+      "description": "Investigate the mysterious Life Monument",
+      "reward": 5,
+      "rarity": "Low",
+      "version": "4.6",
+      "sortOrder": 2705
+    },
+    {
+      "id": "4055607",
+      "categoryId": "hsr-5",
+      "name": "Right to Be Forgotten",
+      "description": "Find the wispae long forgotten in the depths of the Life Sciences Institute",
+      "reward": 5,
+      "rarity": "Low",
+      "version": "4.6",
+      "sortOrder": 2704
+    },
+    {
+      "id": "4055701",
+      "categoryId": "hsr-5",
+      "name": "A Long Dance With Me, Yourself, and I",
+      "description": "Truth becomes fiction when fiction turns real. Standard disappearing acts are Aha's ideal ※ \"Aha\" is nothing more than a label, a simple alias. You could be called Aha, I could be called Aha, and so could they. Once you strip that alias away, who is Aha then? The answer awaits... in our next magic trick.",
+      "reward": 5,
+      "rarity": "Low",
+      "version": "4.7",
+      "sortOrder": 2683
+    },
+    {
+      "id": "4055702",
+      "categoryId": "hsr-5",
+      "name": "Spectral Pose",
+      "description": "\"Pass through the curtain, and reclaim the treasure.\" ※ Leave your portrait in the Starfroster's gallery",
+      "reward": 5,
+      "rarity": "Low",
+      "version": "4.7",
+      "sortOrder": 2682
+    },
+    {
+      "id": "4055703",
+      "categoryId": "hsr-5",
+      "name": "Natural Selection",
+      "description": "Interact with the Candy Power Valve on the Starfroster",
+      "reward": 5,
+      "rarity": "Low",
+      "version": "4.7",
+      "sortOrder": 2681
+    },
+    {
+      "id": "4055704",
+      "categoryId": "hsr-5",
+      "name": "Future Perfect Continuous Tense",
+      "description": "Isn't the floating grease of the Earth but nourishment for the Elation? ※ \"A book lover who never writes is just paying lip service.\"",
+      "reward": 5,
+      "rarity": "Low",
+      "version": "4.7",
+      "sortOrder": 2680
+    },
+    {
+      "id": "4055705",
+      "categoryId": "hsr-5",
+      "name": "Chekhov's Gun",
+      "description": "If there is a rifle hanging on the wall in the first act... ※ \"In the sixth act, it absolutely must go off.\"",
+      "reward": 5,
+      "rarity": "Low",
+      "version": "4.7",
+      "sortOrder": 2679
+    },
+    {
+      "id": "4055706",
+      "categoryId": "hsr-5",
+      "name": "Undoings Born of Leniency",
+      "description": "Sparkle's sparked another sparkwar? ※ \"Love ya-self, see ya tomorrow\"",
+      "reward": 5,
+      "rarity": "Low",
+      "version": "4.7",
+      "sortOrder": 2678
+    },
+    {
+      "id": "4055711",
+      "categoryId": "hsr-5",
+      "name": "QR_GOAT Legend",
+      "description": "Take over the dessert shop Nihilux left behind ※ Rumor has it customers start singing the moment they walk in: \"QR_GOAT, oh, QR_GOAT! With you around, life's sweet and trouble-free~\"",
+      "reward": 5,
+      "rarity": "Low",
+      "version": "4.7",
+      "sortOrder": 2677
+    },
+    {
+      "id": "4055712",
+      "categoryId": "hsr-5",
+      "name": "How Many Wispae Should I Eat?",
+      "description": "Make a special dessert for the first time ※ We promise that not a single wispae was harmed in the making of this dish",
+      "reward": 5,
+      "rarity": "Low",
+      "version": "4.7",
+      "sortOrder": 2676
+    },
+    {
+      "id": "4055713",
+      "categoryId": "hsr-5",
+      "name": "Runaway Sweetheart",
+      "description": "Throw away a dessert while Blade is helping ※ Fair enough, who says a trashcan can't feast too?",
+      "reward": 5,
+      "rarity": "Low",
+      "version": "4.7",
+      "sortOrder": 2675
+    },
+    {
+      "id": "4055714",
+      "categoryId": "hsr-5",
+      "name": "I Won! End of Part 1!",
+      "description": "Complete Act IV of the story ※ This is my escape route from deadlines ^^!",
+      "reward": 5,
+      "rarity": "Low",
+      "version": "4.7",
+      "sortOrder": 2674
+    },
+    {
       "id": "4060101",
       "categoryId": "hsr-6",
       "name": "Shadows Die Ad Infinitum (I)",
@@ -16843,6 +17373,196 @@
       "rarity": "Low",
       "version": "4.5",
       "sortOrder": 6429
+    },
+    {
+      "id": "4075601",
+      "categoryId": "hsr-7",
+      "name": "Phoenix Illusion Demon Fist",
+      "description": "During the battle against Blood of the Fallen God: Yabuli, after a character enters the \"Phantom Illusion\" state, defeat an enemy unit using an ability",
+      "reward": 5,
+      "rarity": "Low",
+      "version": "4.6",
+      "sortOrder": 6428
+    },
+    {
+      "id": "4075602",
+      "categoryId": "hsr-7",
+      "name": "Mirror-Like Serenity",
+      "description": "During the battle against Blood of the Fallen God: Yabuli, no characters enter the \"Phantom Illusion\" state",
+      "reward": 5,
+      "rarity": "Low",
+      "version": "4.6",
+      "sortOrder": 6427
+    },
+    {
+      "id": "4075603",
+      "categoryId": "hsr-7",
+      "name": "No Madness, No Life",
+      "description": "Win a regular combat while all allies are affected by Crowd Control debuffs",
+      "reward": 5,
+      "rarity": "Low",
+      "version": "4.6",
+      "sortOrder": 6426
+    },
+    {
+      "id": "4075604",
+      "categoryId": "hsr-7",
+      "name": "That's It? Seriously?",
+      "description": "Win a regular combat without ever entering any ally target's turn",
+      "reward": 5,
+      "rarity": "Low",
+      "version": "4.6",
+      "sortOrder": 6425
+    },
+    {
+      "id": "4075605",
+      "categoryId": "hsr-7",
+      "name": "Hybrid Warfare",
+      "description": "In a single action during a regular combat, deal at least #1 different kinds of DMG in addition to the ability DMG dealt by this action",
+      "reward": 5,
+      "rarity": "Low",
+      "version": "4.6",
+      "sortOrder": 6424
+    },
+    {
+      "id": "4075606",
+      "categoryId": "hsr-7",
+      "name": "Why No Elemental Reaction?",
+      "description": "In a single action during a regular combat, deal at least #1 different Types of DMG in addition to the ability DMG dealt by this action",
+      "reward": 5,
+      "rarity": "Low",
+      "version": "4.6",
+      "sortOrder": 6423
+    },
+    {
+      "id": "4075607",
+      "categoryId": "hsr-7",
+      "name": "Wake-Up Call",
+      "description": "In a single turn during a regular combat, recovers the allies' Skill Points to the maximum after they have been reduced to #1",
+      "reward": 5,
+      "rarity": "Low",
+      "version": "4.6",
+      "sortOrder": 6422
+    },
+    {
+      "id": "4075608",
+      "categoryId": "hsr-7",
+      "name": "Eternal Non-Recurrence",
+      "description": "In a single turn during a regular combat, regenerate any one ally's Energy to the maximum after it has been reduced to #1",
+      "reward": 5,
+      "rarity": "Low",
+      "version": "4.6",
+      "sortOrder": 6421
+    },
+    {
+      "id": "4075609",
+      "categoryId": "hsr-7",
+      "name": "Secrets of Long-Life Species",
+      "description": "In a single turn during a regular combat, restore any one ally's HP to the maximum after it has been reduced to #1",
+      "reward": 5,
+      "rarity": "Low",
+      "version": "4.6",
+      "sortOrder": 6420
+    },
+    {
+      "id": "4075610",
+      "categoryId": "hsr-7",
+      "name": "Till the Sand Turns to Pearl",
+      "description": "Within a single battle, Pearl uses Brushstroke: Imagenate the Starry Night and Brushstroke: Render the Great Wave",
+      "reward": 5,
+      "rarity": "Low",
+      "version": "4.6",
+      "sortOrder": 6419
+    },
+    {
+      "id": "4075611",
+      "categoryId": "hsr-7",
+      "name": "Reciprocity",
+      "description": "March 7th and Pearl respectively use \"Master, It's Tea Time!\" and \"Appraise Soul's Ground\" on each other",
+      "reward": 5,
+      "rarity": "Low",
+      "version": "4.6",
+      "sortOrder": 6418
+    },
+    {
+      "id": "4075612",
+      "categoryId": "hsr-7",
+      "name": "Splashtoon",
+      "description": "Pearl uses Brushstroke: Imagenate the Starry Night or Brushstroke: Render the Great Wave to defeat a Canvas Peacock that is in the Color state",
+      "reward": 5,
+      "rarity": "Low",
+      "version": "4.6",
+      "sortOrder": 6417
+    },
+    {
+      "id": "4075701",
+      "categoryId": "hsr-7",
+      "name": "Non-Toxic, Harmless, Not for Consumption",
+      "description": "In the battle with the \"Depth Crawler Protoplasm,\" no allies are afflicted with \"Paralysis\" after the \"Depth Crawler Protoplasm\" uses \"Primordial Communion\"",
+      "reward": 5,
+      "rarity": "Low",
+      "version": "4.7",
+      "sortOrder": 6402
+    },
+    {
+      "id": "4075702",
+      "categoryId": "hsr-7",
+      "name": "QR_Coltpower, Eight Godly Powers",
+      "description": "After Aeon ★ Aha uses her Ultimate, gain at least #1 \"Wishpower\" before the \"Faces of Elation\" state ends",
+      "reward": 5,
+      "rarity": "Low",
+      "version": "4.7",
+      "sortOrder": 6401
+    },
+    {
+      "id": "4075703",
+      "categoryId": "hsr-7",
+      "name": "Three Divine Commandments",
+      "description": "In a single combat, have #1 ally characters aside from Aeon ★ Aha become \"Emanators of Elation,\" and each provide Aeon ★ Aha with #2 \"Wishpower\" through the effect when the turn begins ※ Her commands are pretty much commandments, aren't they?",
+      "reward": 5,
+      "rarity": "Low",
+      "version": "4.7",
+      "sortOrder": 6400
+    },
+    {
+      "id": "4075704",
+      "categoryId": "hsr-7",
+      "name": "Aha Has Never Cared About Reincarnation Into Another World",
+      "description": "Mistaken for a speed bump when triggering Aeon ★ Aha's idle animation in the overworld",
+      "reward": 5,
+      "rarity": "Low",
+      "version": "4.7",
+      "sortOrder": 6399
+    },
+    {
+      "id": "4075705",
+      "categoryId": "hsr-7",
+      "name": "A Perfect Escape Trick",
+      "description": "In the battle against the first face of the \"Divine Skull of Indulgence,\" when the four \"Giant Hand of Destiny\" appear, rescue the captured character by defeating only one hand",
+      "reward": 5,
+      "rarity": "Low",
+      "version": "4.7",
+      "sortOrder": 6398
+    },
+    {
+      "id": "4075706",
+      "categoryId": "hsr-7",
+      "name": "Pull the Trigger for Lady Luck",
+      "description": "In the battle against the second face of the \"Divine Skull of Indulgence,\" fire continuously and land the fourth shot",
+      "reward": 5,
+      "rarity": "Low",
+      "version": "4.7",
+      "sortOrder": 6397
+    },
+    {
+      "id": "4075707",
+      "categoryId": "hsr-7",
+      "name": "Smile's Proof of Legitimacy",
+      "description": "Defeat \"'Embryo of Philosophy' Madness\" while holding the Punchline advantage",
+      "reward": 5,
+      "rarity": "Low",
+      "version": "4.7",
+      "sortOrder": 6396
     },
     {
       "id": "4080101",

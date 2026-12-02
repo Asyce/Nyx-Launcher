@@ -336,8 +336,8 @@ mod tests {
 
     #[test]
     fn embedded_catalog_counts_are_pinned() {
-        assert_eq!(GI_IDS.len(), 1844);
-        assert_eq!(HSR_IDS.len(), 1921);
+        assert_eq!(GI_IDS.len(), 1909);
+        assert_eq!(HSR_IDS.len(), 1993);
         assert!(GI_IDS.windows(2).all(|pair| pair[0] < pair[1]));
         assert!(HSR_IDS.windows(2).all(|pair| pair[0] < pair[1]));
         let contracts = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../contracts");
@@ -356,11 +356,11 @@ mod tests {
             normalize(std::fs::read(contracts.join("achievements-hsr-catalog.json")).unwrap());
         assert_eq!(
             format!("{:x}", Sha256::digest(&gi)),
-            "34b5f76579e435249e456ff4eba6a767f8562275f24270ee6111d0f46bfd268e"
+            "46eb8d2709a012594944625bea0bc0b76db31c223b4c104296b28b4003059a33"
         );
         assert_eq!(
             format!("{:x}", Sha256::digest(&hsr)),
-            "827c248889146ef686dcca52e445615a2c9db9b025c4bddfc739b44498662149"
+            "a0885b0b6c2c8a8b94988cdf893f64f3c123da97956d61a3d9d10dcb4204883f"
         );
         let gi_value: serde_json::Value = serde_json::from_slice(&gi).unwrap();
         let hsr_value: serde_json::Value = serde_json::from_slice(&hsr).unwrap();
@@ -390,6 +390,25 @@ mod tests {
             .unwrap(),
             vec![81700]
         );
+    }
+
+    #[test]
+    fn newly_released_7_2_and_4_7_completed_ids_are_accepted() {
+        for (game, id, catalog, other_catalog, version) in [
+            (Game::Gi, 81733, GI_IDS, HSR_IDS, "gi-7.2"),
+            (Game::Hsr, 4035701, HSR_IDS, GI_IDS, "hsr-4.7"),
+        ] {
+            assert_eq!(game.catalog_version(), version);
+            assert_eq!(
+                validate_complete_snapshot(
+                    game,
+                    &[AchievementRecord { id, status: 2 }],
+                    catalog,
+                    other_catalog,
+                ),
+                Ok(vec![id])
+            );
+        }
     }
 
     #[test]

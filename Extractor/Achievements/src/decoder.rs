@@ -10,15 +10,15 @@ use auto_reliquary::{
 use base64::{Engine, prelude::BASE64_STANDARD};
 use std::collections::HashMap;
 
-pub const STARDB_SOURCE_COMMIT: &str = "50c04597d37cf366290de6e316aaca98dd57acfc";
+pub const STARDB_SOURCE_COMMIT: &str = "76dc3ae06443ae46785b7542453becee18c1029b";
 pub const GI_SOURCE_SHA256: &str =
     "e0e1fcbfb6aa5d727367a60574b7688a4da14abe12c5a3bdad3a7fc87c694d18";
 pub const HSR_SOURCE_SHA256: &str =
-    "85a98f5abf9b4041d6752e8f60b6db760d5a9753ad73874a9d5744f9c1d7944a";
+    "4e5efc2209448911ea1857bf861b72202c2aeacb508d15b8007b942e8be2810a";
 pub const GI_CANONICAL_SHA256: &str =
     "37ccd359c35b0f990032e7941ed140914a322b935706a1c66d252b27dd74f3c3";
 pub const HSR_CANONICAL_SHA256: &str =
-    "8ffac930c0ff2821c0d8f9c0bcbcdaba64a8be0395c6263572c3c5afa65d34ec";
+    "b75059a6576b41da02bce85caba5a32db4cab7c6be5b72c0dcf4f88d5f4fbeed";
 
 enum GameDecoderInner {
     Gi(GiSniffer),
@@ -145,7 +145,7 @@ mod tests {
         let hsr_map =
             serde_json::from_slice::<std::collections::BTreeMap<u32, String>>(hsr).unwrap();
         assert_eq!(gi_map.len(), 10);
-        assert_eq!(hsr_map.len(), 30);
+        assert_eq!(hsr_map.len(), 32);
         assert_eq!(
             hash(&serde_json::to_vec(&gi_map).unwrap()),
             GI_CANONICAL_SHA256
@@ -165,6 +165,17 @@ mod tests {
             include_bytes!("../keys/hsr.json"),
         )
         .unwrap();
+        for id in [2766937619, 2920436228] {
+            let added = hsr_map.remove(&id).expect("new pinned HSR key is missing");
+            let decoded = BASE64_STANDARD.decode(&added).unwrap();
+            assert_eq!(decoded.len(), 4096);
+            assert_eq!(BASE64_STANDARD.encode(&decoded), added);
+        }
+        assert_eq!(hsr_map.len(), 30);
+        assert_eq!(
+            hash(&serde_json::to_vec(&hsr_map).unwrap()),
+            "8ffac930c0ff2821c0d8f9c0bcbcdaba64a8be0395c6263572c3c5afa65d34ec"
+        );
         let added = hsr_map
             .remove(&3136867684)
             .expect("new pinned HSR key is missing");
