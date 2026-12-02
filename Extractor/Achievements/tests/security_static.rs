@@ -48,7 +48,7 @@ fn dependency_commits_and_realtime_only_backend_are_pinned() {
     );
     assert_eq!(
         hash(root.join("vendor/mhy-kcp/src/kcp.rs")),
-        "cec925edfe680c2e93e4ac33600c4a1e79e4ba69d54608de58b9c83ee9ae6108"
+        "39bd6efdf362b36c729ee4f0b5b941841bbadd6f41a1664cf8500e02f4e48fa4"
     );
     assert_eq!(
         hash(root.join("vendor/mhy-kcp/src/lib.rs")),

@@ -161,11 +161,7 @@ impl GearObserver {
         if counts.observed != rows.len()
             || counts.supported != supported
             || counts.unsupported != unsupported
-            || counts.observed
-                != counts
-                    .supported
-                    .checked_add(counts.unsupported)
-                    .unwrap_or(usize::MAX)
+            || counts.observed != counts.supported.saturating_add(counts.unsupported)
             || counts.serialized != counts.supported
             || counts.imported != counts.supported
         {

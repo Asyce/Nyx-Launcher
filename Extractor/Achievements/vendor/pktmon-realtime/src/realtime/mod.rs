@@ -56,7 +56,7 @@ pub struct RealTimeBackend {
     loaded: bool,
 }
 
-extern "stdcall" fn event_callback(
+extern "system" fn event_callback(
     _context: *mut c_void,
     event_info: *const c_api::PacketMonitorStreamEventInfo,
     event_kind: u32,
@@ -167,7 +167,7 @@ impl<C: ConstructionCleanup + ?Sized> Drop for BackendConstructionGuard<'_, C> {
     }
 }
 
-extern "stdcall" fn data_callback(
+extern "system" fn data_callback(
     context: *mut c_void,
     data: *const c_api::PacketMonitorStreamDataDescriptor,
 ) {

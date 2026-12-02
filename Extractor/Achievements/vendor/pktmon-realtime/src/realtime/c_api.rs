@@ -115,14 +115,14 @@ impl TryFrom<u16> for PacketMonitorPacketType {
     }
 }
 
-pub type PacketMonitorStreamEventCallback = extern "stdcall" fn(
+pub type PacketMonitorStreamEventCallback = extern "system" fn(
     context: *mut c_void,
     event_info: *const PacketMonitorStreamEventInfo,
     event_kind: u32,
 );
 
 pub type PacketMonitorStreamDataCallback =
-    extern "stdcall" fn(context: *mut c_void, data: *const PacketMonitorStreamDataDescriptor);
+    extern "system" fn(context: *mut c_void, data: *const PacketMonitorStreamDataDescriptor);
 
 #[repr(C)]
 #[derive(Copy, Clone, Debug)]
@@ -171,31 +171,31 @@ pub const PACKETMONITOR_API_VERSION: u32 = 0x00010000;
 pub struct PacketMonitorApi {
     module: HMODULE,
 
-    pub initialize: extern "stdcall" fn(
+    pub initialize: extern "system" fn(
         api_version: u32,
         reserved: *mut c_void,
         handle: *mut PacketMonitorHandle,
     ) -> HRESULT,
-    pub uninitialize: extern "stdcall" fn(handle: PacketMonitorHandle),
-    pub create_live_session: extern "stdcall" fn(
+    pub uninitialize: extern "system" fn(handle: PacketMonitorHandle),
+    pub create_live_session: extern "system" fn(
         handle: PacketMonitorHandle,
         name: PCWSTR,
         session: *mut PacketMonitorSession,
     ) -> HRESULT,
     pub set_session_active:
-        extern "stdcall" fn(session: PacketMonitorSession, active: bool) -> HRESULT,
-    pub create_realtime_stream: extern "stdcall" fn(
+        extern "system" fn(session: PacketMonitorSession, active: bool) -> HRESULT,
+    pub create_realtime_stream: extern "system" fn(
         handle: PacketMonitorHandle,
         configuration: *const PacketMonitorRealTimeStreamConfiguration,
         realtime_stream: *mut PacketMonitorRealTimeStream,
     ) -> HRESULT,
-    pub attach_output_to_session: extern "stdcall" fn(
+    pub attach_output_to_session: extern "system" fn(
         session: PacketMonitorSession,
         output_handle: PacketMonitorRealTimeStream,
     ) -> HRESULT,
-    pub close_session_handle: extern "stdcall" fn(session: PacketMonitorSession),
-    pub close_realtime_stream: extern "stdcall" fn(realtime_stream: PacketMonitorRealTimeStream),
-    pub add_capture_constraint: extern "stdcall" fn(
+    pub close_session_handle: extern "system" fn(session: PacketMonitorSession),
+    pub close_realtime_stream: extern "system" fn(realtime_stream: PacketMonitorRealTimeStream),
+    pub add_capture_constraint: extern "system" fn(
         session: PacketMonitorSession,
         capture_constraint: *const PacketMonitorProtocolConstraint,
     ) -> HRESULT,

@@ -32,17 +32,22 @@ jobs:
         shell: pwsh
         run: dotnet restore Desktop\Nyx.Desktop.slnx -p:NuGetAudit=true -p:NuGetAuditMode=all '-warnAsError:NU1901;NU1902;NU1903;NU1904'
 
+      # Each native command has its own step so a later success cannot mask its exit code.
+      - name: Install pinned RustSec auditor
+        shell: pwsh
+        run: cargo install cargo-audit --version 0.22.1 --locked
+
       - name: Run pinned RustSec audit
         shell: pwsh
-        run: |
-          cargo install cargo-audit --version 0.22.1 --locked
-          cargo audit --file Extractor\Achievements\Cargo.lock --ignore RUSTSEC-2023-0071
+        run: cargo audit --file Extractor\Achievements\Cargo.lock --ignore RUSTSEC-2023-0071
 
-      - name: Verify formatting
+      - name: Verify .NET formatting
         shell: pwsh
-        run: |
-          dotnet format Desktop\Nyx.Desktop.slnx --verify-no-changes --no-restore
-          cargo fmt --all --manifest-path Extractor\Achievements\Cargo.toml -- --check
+        run: dotnet format Desktop\Nyx.Desktop.slnx --verify-no-changes --no-restore
+
+      - name: Verify Rust formatting
+        shell: pwsh
+        run: cargo fmt --all --manifest-path Extractor\Achievements\Cargo.toml -- --check
 
       - name: Build Release
         shell: pwsh
@@ -61,12 +66,14 @@ jobs:
         shell: pwsh
         run: node --test Desktop/tests/scripts/genshin-build-capture.test.mjs Desktop/tests/scripts/hsr-build-capture.test.mjs Desktop/tests/scripts/genshin-exploration-capture.test.mjs Desktop/tests/scripts/genshin-events-capture.test.mjs Desktop/tests/scripts/genshin-endgame-capture.test.mjs Desktop/tests/scripts/hsr-events-capture.test.mjs Desktop/tests/scripts/hsr-endgame-capture.test.mjs Desktop/tests/scripts/zzz-build-capture.test.mjs Desktop/tests/scripts/zzz-endgame-capture.test.mjs
 
+      - name: Check locked Rust lints
+        shell: pwsh
+        run: cargo clippy --workspace --all-targets --locked --manifest-path Extractor\Achievements\Cargo.toml -- -D warnings
+
       - name: Run portable locked Rust tests
         shell: pwsh
         # These two integration tests require the reviewed Npcap 1.88 installation and run on PENGO.
-        run: |
-          cargo clippy --workspace --all-targets --locked --manifest-path Extractor\Achievements\Cargo.toml -- -D warnings
-          cargo test --workspace --locked --manifest-path Extractor\Achievements\Cargo.toml -- --skip npcap::tests::actual_compiled_filters_accept_only_the_selected_games_udp_frames --skip npcap::tests::reviewed_dll_loads_without_capture_and_preloading_is_rejected
+        run: cargo test --workspace --locked --manifest-path Extractor\Achievements\Cargo.toml -- --skip npcap::tests::actual_compiled_filters_accept_only_the_selected_games_udp_frames --skip npcap::tests::reviewed_dll_loads_without_capture_and_preloading_is_rejected
 
       - name: Install PE verifier dependency
         shell: pwsh

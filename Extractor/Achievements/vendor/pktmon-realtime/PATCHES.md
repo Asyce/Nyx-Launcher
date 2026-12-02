@@ -22,6 +22,12 @@ The fork also:
   the RAII capture owner can stop and unload; and
 - disables release logging at compile time.
 
+Windows API function pointers and callbacks use `extern "system"`. Rust's
+target-specific system ABI selects the Windows x64 convention used by Nyx;
+the old x86-only `stdcall` spelling is rejected by newer compilers on x64.
+No export names, signatures, session ownership or capture behavior changes.
+Reference: <https://doc.rust-lang.org/reference/items/external-blocks.html#abi>.
+
 The crate-level Clippy allowances cover unchanged pktmon 0.6.2 binding/filter
 idioms only. Pengo's root crate and this fork otherwise pass with warnings
 denied.
