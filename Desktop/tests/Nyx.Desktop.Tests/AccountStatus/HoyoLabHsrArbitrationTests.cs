@@ -145,10 +145,12 @@ public sealed class HoyoLabHsrArbitrationTests
         old["schemaVersion"] = 2;
         old["consents"]!.AsObject().Remove("arbitration");
         old["consents"]!.AsObject().Remove("currencyWars");
+        old["consents"]!.AsObject().Remove("divergentUniverse");
         old["roles"]![0]!["observations"]!.AsObject().Remove("arbitration");
         old["roles"]![0]!["observations"]!.AsObject().Remove("currencyWars");
+        old["roles"]![0]!["observations"]!.AsObject().Remove("divergentUniverse");
         Assert.True(HoyoLabGameBundleStore.TryParseBundle(Encoding.UTF8.GetBytes(old.ToJsonString()), Now, out var parsed));
-        Assert.Equal(4, parsed!.SchemaVersion);
+        Assert.Equal(HoyoLabGameBundleRules.SchemaVersion, parsed!.SchemaVersion);
         Assert.False(parsed.Consents.Arbitration);
         Assert.Null(parsed.Roles[0].HsrArbitration);
         Assert.Null(parsed.Roles[0].Observations.Arbitration);

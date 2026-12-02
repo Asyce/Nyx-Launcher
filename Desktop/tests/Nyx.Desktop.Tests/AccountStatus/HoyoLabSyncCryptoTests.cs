@@ -13,8 +13,8 @@ public sealed class HoyoLabSyncCryptoTests
     private static readonly DateTimeOffset Now = new(2026, 8, 30, 12, 0, 0, TimeSpan.Zero);
     private static readonly Vector Fixture = LoadVector();
     private static readonly Vector GenshinFixture = LoadVector("hoyo-sync-gi-vector-v1.json");
-    private static readonly Vector CurrentFixture = LoadVector("hoyo-sync-hsr-vector-v4.json");
-    private static readonly Vector CurrentGenshinFixture = LoadVector("hoyo-sync-gi-vector-v4.json");
+    private static readonly Vector CurrentFixture = LoadVector("hoyo-sync-hsr-vector-v5.json");
+    private static readonly Vector CurrentGenshinFixture = LoadVector("hoyo-sync-gi-vector-v5.json");
 
     [Theory]
     [InlineData("hoyo-sync-vector-v1.json", "hsr")]
@@ -26,7 +26,7 @@ public sealed class HoyoLabSyncCryptoTests
         using var secrets = Assert.IsType<HoyoLabSyncCrypto.DerivedSecrets>(derived);
         var envelope = new HoyoLabSyncCrypto.Envelope(vector.Format, new("PBKDF2", "SHA-256", 150_000), vector.Iv, vector.Ciphertext);
         Assert.True(HoyoLabSyncCrypto.TryDecryptBundle(secrets, envelope, Now, out var bundle, gameId: game));
-        Assert.Equal(4, bundle!.SchemaVersion);
+        Assert.Equal(5, bundle!.SchemaVersion);
         Assert.False(bundle.Consents.Arbitration);
         Assert.All(bundle.Roles, role => Assert.Null(role.HsrArbitration));
         Assert.Equal(vector.KeyHex, Convert.ToHexStringLower(secrets.Key));
@@ -46,10 +46,10 @@ public sealed class HoyoLabSyncCryptoTests
         using var original = JsonDocument.Parse(vector.Plaintext);
         Assert.True(HoyoLabSyncCrypto.TryDecryptBundle(secrets, envelope, Now, out var bundle,
             gameId: original.RootElement.GetProperty("gameId").GetString()!));
-        Assert.Equal(4, bundle!.SchemaVersion);
+        Assert.Equal(5, bundle!.SchemaVersion);
         Assert.False(bundle.Consents.CurrencyWars);
         Assert.All(bundle.Roles, role => { Assert.Null(role.HsrCurrencyWars); Assert.Null(role.Observations.CurrencyWars); });
-        Assert.Equal(LoadVector(file.Replace("v3.json", "v4.json", StringComparison.Ordinal)).Plaintext,
+        Assert.Equal(LoadVector(file.Replace("v3.json", "v5.json", StringComparison.Ordinal)).Plaintext,
             Encoding.UTF8.GetString(HoyoLabGameBundleStore.SerializeBundle(bundle)));
     }
 
@@ -58,7 +58,28 @@ public sealed class HoyoLabSyncCryptoTests
     [InlineData("hoyo-sync-gi-vector-v4.json", "4a78c1cc7358d1f25a76f87dceb35a6354133799cd7fb891097f056c0b48cba0")]
     [InlineData("hoyo-sync-arbitration-vector-v4.json", "e6651b9906acb16ecdb18020073a6bc58b4ada6eff47b964d77f06c9276f2055")]
     [InlineData("hoyo-sync-currency-wars-vector-v4.json", "c26ba1e5d47c36e9471264b0970c527d42ddcfd02f0d574077ec92373f619c64")]
-    public void Schema_four_matches_independent_WebCrypto_vectors_including_both_independent_modes(string file, string hash)
+    public void Frozen_schema_four_decrypts_with_divergent_universe_off_and_all_existing_modes_preserved(string file, string hash)
+    {
+        Assert.Equal(hash, Convert.ToHexStringLower(SHA256.HashData(File.ReadAllBytes(FixturePathFor(file)))));
+        var vector = LoadVector(file);
+        Assert.True(HoyoLabSyncCrypto.TryDerive(vector.DisplayCode, out var derived));
+        using var secrets = Assert.IsType<HoyoLabSyncCrypto.DerivedSecrets>(derived);
+        var envelope = new HoyoLabSyncCrypto.Envelope(vector.Format, new("PBKDF2", "SHA-256", 150_000), vector.Iv, vector.Ciphertext);
+        using var original = JsonDocument.Parse(vector.Plaintext);
+        Assert.True(HoyoLabSyncCrypto.TryDecryptBundle(secrets, envelope, Now, out var decrypted, gameId: original.RootElement.GetProperty("gameId").GetString()!));
+        Assert.False(decrypted!.Consents.DivergentUniverse);
+        Assert.All(decrypted.Roles, role => { Assert.Null(role.HsrDivergentUniverse); Assert.Null(role.Observations.DivergentUniverse); });
+        Assert.Equal(LoadVector(file.Replace("v4.json", "v5.json", StringComparison.Ordinal)).Plaintext,
+            Encoding.UTF8.GetString(HoyoLabGameBundleStore.SerializeBundle(decrypted)));
+    }
+
+    [Theory]
+    [InlineData("hoyo-sync-hsr-vector-v5.json", "4b13ac364dc16cbdff26c26de2afd577e802167b8675f0484d09081d05c0f761")]
+    [InlineData("hoyo-sync-gi-vector-v5.json", "c73ba1d1b9947bf23b7ca946a1f1109d251641c59b6b2865a3323a97f83b219f")]
+    [InlineData("hoyo-sync-arbitration-vector-v5.json", "1a15a2af97dcd5185dc9f0f17fefd95974d4294df1132f7316c00c7a2a2f2d48")]
+    [InlineData("hoyo-sync-currency-wars-vector-v5.json", "171b56c1feed688b963e10dd2fd853d1c338c1826dfb6c634755c7c37e84ebb3")]
+    [InlineData("hoyo-sync-divergent-universe-vector-v5.json", "e03084c7a47fe8e048a710582ac4539ddbcdb6951ea48b1f9844fdf664dcdfda")]
+    public void Schema_five_matches_independent_WebCrypto_vectors_including_all_three_independent_modes(string file, string hash)
     {
         Assert.Equal(hash, Convert.ToHexStringLower(SHA256.HashData(File.ReadAllBytes(FixturePathFor(file)))));
         var vector = LoadVector(file);
