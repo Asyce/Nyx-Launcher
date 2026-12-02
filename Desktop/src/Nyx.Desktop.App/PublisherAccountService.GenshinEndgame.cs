@@ -4,8 +4,8 @@ namespace Nyx_Desktop_App;
 
 public sealed partial class PublisherAccountService
 {
-    // Enabled only after receiver and integrated validation are complete.
-    public static bool GenshinEndgameAvailable => false;
+    // Both Abyss periods passed native capture, encrypted sync and viewer acceptance.
+    public static bool GenshinEndgameAvailable => true;
 
     public async Task<HoyoLabGenshinEndgameReadResult> RefreshGenshinEndgameAsync(
         string expectedSlotId,
