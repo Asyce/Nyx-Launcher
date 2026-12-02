@@ -13,3 +13,7 @@ instead of indexing or unwrapping attacker-controlled lengths.
 Pengo binds one network flow and KCP conversation at a time, and wipes retained
 key, seed, generator, and decrypted command state on replacement, reset, or drop
 as applicable.
+
+The manifest declares Nyx's existing Rust 1.86 minimum, so newer Clippy versions
+do not suggest APIs unavailable to that supported toolchain. Runtime parser and
+key-generation code are unchanged by this declaration.

@@ -23,3 +23,7 @@ The KCP and protobuf layers must first produce one complete command, so a
 truncated network message never reaches this matcher. Final validation remains
 outside the vendored parser and rejects duplicates, the other game's IDs,
 unknown completed IDs, invalid statuses, and a result with no completed rows.
+
+The manifest declares Nyx's existing Rust 1.86 minimum, so newer Clippy versions
+do not suggest APIs unavailable to that supported toolchain. Runtime parser and
+key-generation code are unchanged by this declaration.
