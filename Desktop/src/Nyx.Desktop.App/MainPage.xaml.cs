@@ -4230,6 +4230,7 @@ public sealed partial class MainPage : Page
             SelectedIndex = initialTabIndex,
             SelectionMode = ListViewSelectionMode.Single,
         };
+        AutomationProperties.SetName(tabs, "Settings sections");
         tabs.SelectionChanged += (_, _) =>
         {
             for (var index = 0; index < panelHost.Children.Count; index++)
@@ -4247,6 +4248,14 @@ public sealed partial class MainPage : Page
             IsItemClickEnabled = true,
         };
         AutomationProperties.SetName(settingsGameRail, "Settings games");
+        settingsGameRail.ContainerContentChanging += (_, args) =>
+        {
+            if (args.ItemContainer is not ListViewItem container) return;
+            if (args.InRecycleQueue)
+                container.ClearValue(AutomationProperties.NameProperty);
+            else if (args.Item is GameLauncherItem game)
+                AutomationProperties.SetName(container, $"{game.DisplayName} settings");
+        };
         ScrollViewer.SetHorizontalScrollBarVisibility(settingsGameRail, ScrollBarVisibility.Hidden);
         var settingsSwitchPromptText = new TextBlock
         {
