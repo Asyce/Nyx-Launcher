@@ -1,5 +1,48 @@
 # HoYo records native acceptance candidate
 
+## December 2 acceptance and integration update
+
+The outstanding browser, accessibility and profile-restoration checks passed.
+The exact hosted **1.8.0.24 / 7e50cf7706f6718e66ebf5433c4a6a71c1d89d13**
+package was reverified against all 406 sealed files and launched with the
+retained test state under the reviewed preservation operator. Its dynamic
+sync status was exposed to accessibility, including automatic sync ON and the
+actual saved time. The ordinary profile was kept separate throughout.
+
+A fresh encrypted test copy of the remembered HSR data was opened at the
+verified `https://pengo.gg/nyx/my-hoyo` origin. Forgotten Hall, Pure Fiction and
+Apocalyptic Shadow each displayed their current-when-captured and previous
+periods, separate base/Starward star totals, named schedules, source-local
+windows and stage records. Expanded previous Apocalyptic Shadow battle
+details showed both regular teams, scores, defeated-boss markers, buffs and
+the Starward team. The viewer correctly warned that these were old snapshots:
+this accepts display of the October capture, not a fresh December capture.
+
+The unavailable old test recovery code was handled by stopping only local
+test sync while retaining local snapshots and existing cloud copies, then
+generating a new isolated code under the existing explicit authorization.
+The code remained in the live tool session and was never written to source,
+reports or logs. HSR automatic sync was restored to ON. No cloud deletion,
+new game record, gameplay or repeat destructive acceptance was performed.
+
+Nyx closed normally. Both Restore and Verify passed, restoring all 1,181
+ordinary-profile files and their content/ACL seal while retaining the test
+profile. The decrypted browser window was no longer open after the desktop
+tool restarted. The earlier Genshin/ZZZ and actual HSR automatic-build upload
+acceptance remains valid for unchanged scope.
+
+The comments on the three availability gates now reflect those accepted
+scopes. The temporary `.24` workflow override is removed: ordinary CI uses
+the repository's development build identity and does not publish an update.
+Integration must also include the current protocol preparation and dependency
+security fixes, and pass the combined source checks and package verification.
+Stable publication still has its own exact-package install/update/rollback
+gates. The wider R1–R11 work remains incomplete.
+
+The dated sections below are historical. Their browser/tooling stop, parked
+profile and native-evidence warnings are superseded by this December update;
+their exact source/package identities and scope limits remain evidence.
+
 ## October 13 acceptance update
 
 The exact local **1.8.0.23 / 0e0bcd74e9ad079b4a7e5d583ebb381c145cce0e** package passed the repaired HSR native challenge capture after all 406 sealed files were reverified. The retained signed-in test state was reused inside a new preservation run, with the ordinary profile parked and sealed against its current contents. A normal challenge refresh at **01:52:40 UTC** remembered current and previous Forgotten Hall, Pure Fiction and Apocalyptic Shadow periods. The account remained connected. The sync dialog reported automatic sync on and a last-save time of **01:52 UTC**, with no manual sync after that capture.

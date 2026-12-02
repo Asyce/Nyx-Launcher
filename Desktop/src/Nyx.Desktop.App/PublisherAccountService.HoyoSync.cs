@@ -13,7 +13,7 @@ public sealed partial class PublisherAccountService
 
     public static bool GenshinManualSyncAvailable => true;
 
-    // Unmerged native-acceptance candidate; public availability still requires runtime evidence.
+    // Owned equipped Agents and both Shiyu periods passed integrated acceptance.
     public static bool ZzzManualSyncAvailable => true;
 
     public static bool IsHoyoLabManualSyncAvailable(string gameId) =>

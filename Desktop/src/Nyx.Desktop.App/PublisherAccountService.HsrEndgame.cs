@@ -4,7 +4,7 @@ namespace Nyx_Desktop_App;
 
 public sealed partial class PublisherAccountService
 {
-    // Unmerged native-acceptance candidate; public availability still requires runtime evidence.
+    // The three challenge families passed native capture, sync and viewer acceptance.
     public static bool HsrEndgameAvailable => true;
 
     public async Task<HoyoLabHsrEndgameReadResult> RefreshHsrEndgameAsync(
