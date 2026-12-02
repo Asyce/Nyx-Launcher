@@ -12,7 +12,7 @@ namespace Nyx.Desktop.Infrastructure.AccountStatus;
 /// </summary>
 public sealed class HoyoLabSyncStateStore
 {
-    public const int SchemaVersion = 6;
+    public const int SchemaVersion = 7;
     public const int MaximumPendingDeletions = 8;
     public const string HsrScope = "hsr";
     public const string GenshinScope = "gi";
@@ -727,6 +727,8 @@ public sealed class HoyoLabSyncStateStore
                         WriteNullableTimestamp(writer, "knownEndgameAt", deletion.KnownEndgameAt);
                     if (deletion.KnownArbitrationAt is not null)
                         WriteNullableTimestamp(writer, "knownArbitrationAt", deletion.KnownArbitrationAt);
+                    if (deletion.KnownCurrencyWarsAt is not null)
+                        WriteNullableTimestamp(writer, "knownCurrencyWarsAt", deletion.KnownCurrencyWarsAt);
                     WriteTimestamp(writer, "deletedAt", deletion.DeletedAt);
                     writer.WriteEndObject();
                 }
@@ -774,7 +776,7 @@ public sealed class HoyoLabSyncStateStore
                     ? !HasExactProperties(root, "schemaVersion", "currentCredential", "workerRevision", "pendingDeletions")
                     : schemaVersion is 2 or 3
                         ? !HasExactProperties(root, "schemaVersion", "currentCredential", "workerRevision", "pendingDeletions", "pendingRoleDeletions")
-                        : schemaVersion is not (4 or 5 or SchemaVersion)
+                        : schemaVersion is not (4 or 5 or 6 or SchemaVersion)
                             || !HasExactProperties(root, "schemaVersion", "currentCredential", "workerRevision", "automaticSync", "pendingDeletions", "pendingRoleDeletions"))
                 || !TryParseCredential(root.GetProperty("currentCredential"), out credential))
                 return false;
@@ -961,6 +963,7 @@ public sealed class HoyoLabSyncStateStore
                 var hasKnownEventsAt = item.TryGetProperty("knownEventsAt", out var knownEventsAtElement);
                 var hasKnownEndgameAt = item.TryGetProperty("knownEndgameAt", out var knownEndgameAtElement);
                 var hasKnownArbitrationAt = item.TryGetProperty("knownArbitrationAt", out var knownArbitrationAtElement);
+                var hasKnownCurrencyWarsAt = item.TryGetProperty("knownCurrencyWarsAt", out var knownCurrencyWarsAtElement);
                 var fields = new List<string>
                 {
                     "syncId", "token", "key", "binding", "operationId", "requestedAt",
@@ -974,12 +977,14 @@ public sealed class HoyoLabSyncStateStore
                     if (hasKnownEventsAt) fields.Add("knownEventsAt");
                     if (hasKnownEndgameAt) fields.Add("knownEndgameAt");
                     if (schemaVersion >= 6 && hasKnownArbitrationAt) fields.Add("knownArbitrationAt");
+                    if (schemaVersion >= 7 && hasKnownCurrencyWarsAt) fields.Add("knownCurrencyWarsAt");
                 }
                 DateTimeOffset? knownBuildsAt = null;
                 DateTimeOffset? knownExplorationAt = null;
                 DateTimeOffset? knownEventsAt = null;
                 DateTimeOffset? knownEndgameAt = null;
                 DateTimeOffset? knownArbitrationAt = null;
+                DateTimeOffset? knownCurrencyWarsAt = null;
                 if (!HasExactProperties(item, fields.ToArray())
                     || item.GetProperty("syncId").ValueKind != JsonValueKind.String
                     || item.GetProperty("syncId").GetString() is not { } syncId
@@ -1016,6 +1021,11 @@ public sealed class HoyoLabSyncStateStore
                     if (!TryParseTimestamp(knownArbitrationAtElement, out var parsedArbitrationAt)) return false;
                     knownArbitrationAt = parsedArbitrationAt;
                 }
+                if (hasKnownCurrencyWarsAt)
+                {
+                    if (!TryParseTimestamp(knownCurrencyWarsAtElement, out var parsedCurrencyWarsAt)) return false;
+                    knownCurrencyWarsAt = parsedCurrencyWarsAt;
+                }
                 var gameId = HsrScope;
                 if (schemaVersion >= 3)
                 {
@@ -1029,6 +1039,7 @@ public sealed class HoyoLabSyncStateStore
                 if (hasKnownExplorationAt && gameId != GenshinScope) return false;
                 if (hasKnownEndgameAt && !HoyoLabGameBundleRules.IsSupportedGame(gameId)) return false;
                 if (hasKnownArbitrationAt && gameId != HsrScope) return false;
+                if (hasKnownCurrencyWarsAt && gameId != HsrScope) return false;
                 if (hasKnownEventsAt && gameId is not (HsrScope or GenshinScope)) return false;
                 var binding = item.GetProperty("binding");
                 if (!HasExactProperties(binding, "roleId", "server")
@@ -1047,7 +1058,7 @@ public sealed class HoyoLabSyncStateStore
                     var deletion = new HoyoLabPendingRoleDeletion(syncId, token, key, exactBinding,
                         operationId, requestedAt, knownResourcesAt, knownAchievementsAt, deletedAt, gameId,
                         knownBuildsAt: knownBuildsAt, knownExplorationAt: knownExplorationAt, knownEventsAt: knownEventsAt,
-                        knownEndgameAt: knownEndgameAt, knownArbitrationAt: knownArbitrationAt);
+                        knownEndgameAt: knownEndgameAt, knownArbitrationAt: knownArbitrationAt, knownCurrencyWarsAt: knownCurrencyWarsAt);
                     parsed.Add(deletion);
                     parsedSecretObserver?.Invoke(deletion.Token);
                     parsedSecretObserver?.Invoke(deletion.Key);
@@ -1174,6 +1185,7 @@ public sealed class HoyoLabSyncStateStore
                 && PublisherAccountCatalog.IsValidRoleBinding(deletion.GameId, deletion.Binding)
                 && (deletion.GameId == HsrScope || deletion.KnownAchievementsAt is null)
                 && (deletion.GameId == HsrScope || deletion.KnownArbitrationAt is null)
+                && (deletion.GameId == HsrScope || deletion.KnownCurrencyWarsAt is null)
                 && (deletion.GameId != ZzzScope || deletion.KnownEventsAt is null)
                 && (deletion.GameId == GenshinScope || deletion.KnownExplorationAt is null)
                 && TryNormalizeOperationId(deletion.OperationId, out _)
@@ -1185,6 +1197,7 @@ public sealed class HoyoLabSyncStateStore
                 && IsValidObservation(deletion.KnownEventsAt, utcNow)
                 && IsValidObservation(deletion.KnownEndgameAt, utcNow)
                 && IsValidObservation(deletion.KnownArbitrationAt, utcNow)
+                && IsValidObservation(deletion.KnownCurrencyWarsAt, utcNow)
                 && IsValidObservation(deletion.DeletedAt, utcNow)
                 && (deletion.KnownResourcesAt is null || deletion.DeletedAt > deletion.KnownResourcesAt)
                 && (deletion.KnownAchievementsAt is null || deletion.DeletedAt > deletion.KnownAchievementsAt)
@@ -1192,7 +1205,8 @@ public sealed class HoyoLabSyncStateStore
                 && (deletion.KnownExplorationAt is null || deletion.DeletedAt > deletion.KnownExplorationAt)
                 && (deletion.KnownEventsAt is null || deletion.DeletedAt > deletion.KnownEventsAt)
                 && (deletion.KnownEndgameAt is null || deletion.DeletedAt > deletion.KnownEndgameAt)
-                && (deletion.KnownArbitrationAt is null || deletion.DeletedAt > deletion.KnownArbitrationAt);
+                && (deletion.KnownArbitrationAt is null || deletion.DeletedAt > deletion.KnownArbitrationAt)
+                && (deletion.KnownCurrencyWarsAt is null || deletion.DeletedAt > deletion.KnownCurrencyWarsAt);
         }
         catch (ObjectDisposedException)
         {
@@ -1263,6 +1277,7 @@ public sealed class HoyoLabSyncStateStore
                 && left.KnownEventsAt == right.KnownEventsAt
                 && left.KnownEndgameAt == right.KnownEndgameAt
                 && left.KnownArbitrationAt == right.KnownArbitrationAt
+                && left.KnownCurrencyWarsAt == right.KnownCurrencyWarsAt
                 && left.DeletedAt == right.DeletedAt
                 && left.Token.Span.SequenceEqual(right.Token.Span)
                 && left.Key.Span.SequenceEqual(right.Key.Span);
@@ -1630,7 +1645,8 @@ public sealed class HoyoLabPendingRoleDeletion : IDisposable
         DateTimeOffset? knownExplorationAt = null,
         DateTimeOffset? knownEventsAt = null,
         DateTimeOffset? knownEndgameAt = null,
-        DateTimeOffset? knownArbitrationAt = null)
+        DateTimeOffset? knownArbitrationAt = null,
+        DateTimeOffset? knownCurrencyWarsAt = null)
     {
         if (binding is null
             || binding.RoleId is null || binding.Server is null
@@ -1638,6 +1654,7 @@ public sealed class HoyoLabPendingRoleDeletion : IDisposable
             || !PublisherAccountCatalog.IsValidRoleBinding(gameId, binding)
             || gameId != HoyoLabGameBundleRules.GameId && knownAchievementsAt is not null
             || gameId != HoyoLabGameBundleRules.GameId && knownArbitrationAt is not null
+            || gameId != HoyoLabGameBundleRules.GameId && knownCurrencyWarsAt is not null
             || gameId != HoyoLabGameBundleRules.GenshinGameId && knownExplorationAt is not null
             || gameId is not (HoyoLabGameBundleRules.GameId or HoyoLabGameBundleRules.GenshinGameId)
                 && knownEventsAt is not null
@@ -1655,6 +1672,7 @@ public sealed class HoyoLabPendingRoleDeletion : IDisposable
         KnownEventsAt = knownEventsAt;
         KnownEndgameAt = knownEndgameAt;
         KnownArbitrationAt = knownArbitrationAt;
+        KnownCurrencyWarsAt = knownCurrencyWarsAt;
         DeletedAt = deletedAt;
     }
 
@@ -1672,13 +1690,14 @@ public sealed class HoyoLabPendingRoleDeletion : IDisposable
     public DateTimeOffset? KnownEventsAt { get; }
     public DateTimeOffset? KnownEndgameAt { get; }
     public DateTimeOffset? KnownArbitrationAt { get; }
+    public DateTimeOffset? KnownCurrencyWarsAt { get; }
     public DateTimeOffset DeletedAt { get; }
     public bool IsDisposed => credential.IsDisposed;
 
     public HoyoLabPendingRoleDeletion Clone() => new(SyncId, Token, Key, Binding, OperationId,
         RequestedAt, KnownResourcesAt, KnownAchievementsAt, DeletedAt, GameId,
         knownBuildsAt: KnownBuildsAt, knownExplorationAt: KnownExplorationAt, knownEventsAt: KnownEventsAt,
-        knownEndgameAt: KnownEndgameAt, knownArbitrationAt: KnownArbitrationAt);
+        knownEndgameAt: KnownEndgameAt, knownArbitrationAt: KnownArbitrationAt, knownCurrencyWarsAt: KnownCurrencyWarsAt);
 
     public void Dispose() => credential.Dispose();
 

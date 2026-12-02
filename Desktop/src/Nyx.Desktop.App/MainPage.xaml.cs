@@ -1564,7 +1564,9 @@ public sealed partial class MainPage : Page
         ToggleSwitch? rememberEndgame = null;
         Button? refreshEndgame = null;
         ToggleSwitch? rememberArbitration = null;
+        ToggleSwitch? rememberCurrencyWars = null;
         Button? refreshArbitration = null;
+        Button? refreshCurrencyWars = null;
         StackPanel? capabilityPanel = null;
         if (PublisherAccountService.IsHoyoLabManualSyncAvailable(gameId))
         {
@@ -1708,6 +1710,23 @@ public sealed partial class MainPage : Page
                     "Refresh Anomaly Arbitration records for the active HoYoLAB account");
                 capabilityPanel.Children.Add(rememberArbitration);
                 capabilityPanel.Children.Add(refreshArbitration);
+            }
+            if (gameId == "hsr" && PublisherAccountService.HsrCurrencyWarsAvailable)
+            {
+                rememberCurrencyWars = new ToggleSwitch
+                {
+                    Header = "Remember Currency Wars",
+                    IsEnabled = false,
+                    OnContent = "Remember",
+                    OffContent = "Do not remember",
+                };
+                AutomationProperties.SetName(rememberCurrencyWars, "Remember Currency Wars for the active HoYoLAB account");
+                AutomationProperties.SetHelpText(rememberCurrencyWars,
+                    "Copies the HoYoLAB Currency Wars summary and its ten most recent stage-clear records, including teams, equipment and exact damage totals.");
+                refreshCurrencyWars = CreateHoyoLabManagerButton("Refresh Currency Wars",
+                    "Refresh Currency Wars records for the active HoYoLAB account");
+                capabilityPanel.Children.Add(rememberCurrencyWars);
+                capabilityPanel.Children.Add(refreshCurrencyWars);
             }
             capabilityPanel.Children.Add(capabilityHelp);
         }
@@ -1859,6 +1878,10 @@ public sealed partial class MainPage : Page
                 rememberArbitration.IsEnabled = enabled && hasActiveRole;
             if (refreshArbitration is not null)
                 refreshArbitration.IsEnabled = enabled && hasActiveRole && gameBundle?.Consents.Arbitration == true;
+            if (rememberCurrencyWars is not null)
+                rememberCurrencyWars.IsEnabled = enabled && hasActiveRole;
+            if (refreshCurrencyWars is not null)
+                refreshCurrencyWars.IsEnabled = enabled && hasActiveRole && gameBundle?.Consents.CurrencyWars == true;
         }
 
         void ApplyCapabilityConsent(HoyoLabGameBundle? snapshot)
@@ -1887,6 +1910,8 @@ public sealed partial class MainPage : Page
                     rememberEndgame.IsOn = hasActiveRole && snapshot?.Consents.Endgame == true;
                 if (rememberArbitration is not null)
                     rememberArbitration.IsOn = hasActiveRole && snapshot?.Consents.Arbitration == true;
+                if (rememberCurrencyWars is not null)
+                    rememberCurrencyWars.IsOn = hasActiveRole && snapshot?.Consents.CurrencyWars == true;
             }
             finally
             {
@@ -2450,6 +2475,35 @@ public sealed partial class MainPage : Page
                         HoyoLabHsrArbitrationReadStatus.TooLarge => "This Arbitration copy exceeds Nyx's supported size. Your previous copy is kept.",
                         HoyoLabHsrArbitrationReadStatus.LocalStorageUnavailable => "Nyx could not save the Arbitration copy. Your previous copy is kept.",
                         _ => "Nyx cannot read these Arbitration records yet. Your previous copy is kept.",
+                    };
+                }, selectedSlotId);
+            };
+        }
+
+        if (rememberCurrencyWars is not null)
+            rememberCurrencyWars.Toggled += (_, _) =>
+                _ = SetCapabilityConsentAsync(rememberCurrencyWars, HoyoLabGameBundleRules.CurrencyWars);
+        if (refreshCurrencyWars is not null)
+        {
+            refreshCurrencyWars.Click += async (_, _) =>
+            {
+                var activeSlotId = publisherAccounts.HoyoLabAccounts.ActiveSlotId;
+                var binding = gameBundle?.SelectedRole;
+                if (activeSlotId is null || binding is null) return;
+                await RunManagerActionAsync(async cancellationToken =>
+                {
+                    managerStatus.Text = "Refreshing Currency Wars from HoYoLAB…";
+                    var result = await publisherAccounts.RefreshHsrCurrencyWarsAsync(activeSlotId, binding, cancellationToken);
+                    managerStatus.Text = result.Status switch
+                    {
+                        HoyoLabHsrCurrencyWarsReadStatus.Completed => "Remembered the Currency Wars summary and complete recent stage-clear window. Use Sync & My HoYo to share the copy.",
+                        HoyoLabHsrCurrencyWarsReadStatus.LoginRequired => "Sign in to HoYoLAB, then refresh again. Your previous copy is kept.",
+                        HoyoLabHsrCurrencyWarsReadStatus.NotEnabled => "Select an active Star Rail region and turn on Remember Currency Wars first.",
+                        HoyoLabHsrCurrencyWarsReadStatus.Canceled => "Refresh canceled. Your previous Currency Wars copy is kept.",
+                        HoyoLabHsrCurrencyWarsReadStatus.TimedOut => "Refresh timed out. Try again; your previous copy is kept.",
+                        HoyoLabHsrCurrencyWarsReadStatus.TooLarge => "This Currency Wars copy exceeds Nyx's supported size. Your previous copy is kept.",
+                        HoyoLabHsrCurrencyWarsReadStatus.LocalStorageUnavailable => "Nyx could not save the Currency Wars copy. Your previous copy is kept.",
+                        _ => "Nyx cannot read these Currency Wars records yet. Your previous copy is kept.",
                     };
                 }, selectedSlotId);
             };

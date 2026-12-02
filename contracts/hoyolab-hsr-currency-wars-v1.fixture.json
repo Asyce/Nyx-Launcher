@@ -1,0 +1,577 @@
+{
+  "synthetic": true,
+  "source": {
+    "grid_fight_brief": {
+      "division": {
+        "icon": "https://example.invalid/synthetic.png",
+        "level": "2",
+        "name_with_num": "Synthetic Division 3",
+        "name": "Synthetic Division",
+        "is_promotion": true,
+        "icon_with_bg": "https://example.invalid/synthetic.png"
+      },
+      "season_level": "80",
+      "weekly_score_cur": "13000",
+      "weekly_score_max": "10000",
+      "unlocked": true,
+      "has_played": true,
+      "handbook_progress": "3",
+      "trait_progress": "2",
+      "quest_cur": "5",
+      "quest_max": "12",
+      "history_season_list": [
+        {
+          "season_id": "1",
+          "season_level": "99",
+          "division_level": "3",
+          "division_name": "Earlier division",
+          "icon": "https://example.invalid/synthetic.png",
+          "icon_with_bg": "https://example.invalid/synthetic.png"
+        }
+      ]
+    },
+    "grid_fight_archive_list": [
+      {
+        "archive_type": "ArchiveTypeHard",
+        "brief": {
+          "archive_time": "2026-11-02 01:00:00",
+          "archive_time_ts": "1793577600",
+          "archive_rank": "GridFightArchiveRankSSS",
+          "remain_hp": "115",
+          "total_coin": "246",
+          "lineup_coin": "98",
+          "division": {
+            "icon": "https://example.invalid/synthetic.png",
+            "level": "2",
+            "name_with_num": "Synthetic Division 3",
+            "name": "Synthetic Division",
+            "is_promotion": true,
+            "icon_with_bg": "https://example.invalid/synthetic.png"
+          }
+        },
+        "lineup": {
+          "front_roles": [
+            {
+              "role_id": "101001",
+              "avatar_id": "1001",
+              "icon": "https://example.invalid/synthetic.png",
+              "star": "4",
+              "rarity": "7",
+              "is_trial": true,
+              "is_upgrade": true,
+              "equip_list": [
+                {
+                  "equip_id": "500001",
+                  "icon": "https://example.invalid/synthetic.png",
+                  "category": "",
+                  "name": "",
+                  "wiki_url": ""
+                },
+                {
+                  "equip_id": "500001",
+                  "icon": "https://example.invalid/synthetic.png",
+                  "category": "",
+                  "name": "",
+                  "wiki_url": ""
+                },
+                {
+                  "equip_id": "500001",
+                  "icon": "https://example.invalid/synthetic.png",
+                  "category": "",
+                  "name": "",
+                  "wiki_url": ""
+                },
+                {
+                  "equip_id": "500001",
+                  "icon": "https://example.invalid/synthetic.png",
+                  "category": "",
+                  "name": "",
+                  "wiki_url": ""
+                }
+              ],
+              "pos": "1",
+              "role_type": "ArchiveRoleTypeNormal",
+              "name": "Synthetic Trailblazer",
+              "is_projection": true,
+              "wiki_url": ""
+            }
+          ],
+          "back_roles": [
+            {
+              "role_id": "7",
+              "avatar_id": "0",
+              "icon": "https://example.invalid/synthetic.png",
+              "star": "0",
+              "rarity": "0",
+              "is_trial": false,
+              "is_upgrade": false,
+              "equip_list": [],
+              "pos": "2",
+              "role_type": "ArchiveRoleTypeNpc",
+              "name": "Clockwork visitor",
+              "is_projection": false,
+              "wiki_url": ""
+            }
+          ],
+          "portal_list": [
+            {
+              "portal_id": "301",
+              "icon": "https://example.invalid/synthetic.png",
+              "name": "Synthetic environment",
+              "wiki_url": ""
+            }
+          ],
+          "augment_list": [
+            {
+              "augment_id": "400001",
+              "icon": "https://example.invalid/synthetic.png",
+              "name": "Synthetic investment",
+              "quality": "3",
+              "wiki_url": ""
+            }
+          ],
+          "trait_list": [
+            {
+              "trait_id": "600001",
+              "icon": "https://example.invalid/synthetic.png",
+              "trait_count": "8",
+              "trait_name": "Synthetic bond",
+              "quality": "4",
+              "trait_type": "2",
+              "wiki_url": ""
+            }
+          ],
+          "damage_list": [
+            {
+              "damage_type": "DamageTypeRole",
+              "id": "101001",
+              "damage": "9007199254740993.12345678901"
+            },
+            {
+              "damage_type": "DamageTypeTrait",
+              "id": "600001",
+              "damage": "0.00000000001"
+            },
+            {
+              "damage_type": "DamageTypeRole",
+              "id": "7",
+              "damage": "0"
+            }
+          ],
+          "spot_light_list": [
+            {
+              "spot_light_id": "700001",
+              "role_id": "999001",
+              "icon": "https://example.invalid/synthetic.png",
+              "name": "Absent roster spotlight",
+              "desc": "Synthetic <color=#FFCC00>effect</color>; render as safe text.",
+              "role_icon": "https://example.invalid/synthetic.png"
+            }
+          ]
+        }
+      },
+      {
+        "archive_type": "ArchiveTypeNormal",
+        "brief": {
+          "archive_time": "2026-11-01 01:00:00",
+          "archive_time_ts": "1793491200",
+          "archive_rank": "GridFightArchiveRankA",
+          "remain_hp": "115",
+          "total_coin": "246",
+          "lineup_coin": "98",
+          "division": {
+            "icon": "https://example.invalid/synthetic.png",
+            "level": "2",
+            "name_with_num": "Synthetic Division 3",
+            "name": "Synthetic Division",
+            "is_promotion": true,
+            "icon_with_bg": "https://example.invalid/synthetic.png"
+          }
+        },
+        "lineup": {
+          "front_roles": [
+            {
+              "role_id": "101001",
+              "avatar_id": "1001",
+              "icon": "https://example.invalid/synthetic.png",
+              "star": "4",
+              "rarity": "7",
+              "is_trial": true,
+              "is_upgrade": true,
+              "equip_list": [
+                {
+                  "equip_id": "500001",
+                  "icon": "https://example.invalid/synthetic.png",
+                  "category": "",
+                  "name": "",
+                  "wiki_url": ""
+                },
+                {
+                  "equip_id": "500001",
+                  "icon": "https://example.invalid/synthetic.png",
+                  "category": "",
+                  "name": "",
+                  "wiki_url": ""
+                },
+                {
+                  "equip_id": "500001",
+                  "icon": "https://example.invalid/synthetic.png",
+                  "category": "",
+                  "name": "",
+                  "wiki_url": ""
+                },
+                {
+                  "equip_id": "500001",
+                  "icon": "https://example.invalid/synthetic.png",
+                  "category": "",
+                  "name": "",
+                  "wiki_url": ""
+                }
+              ],
+              "pos": "1",
+              "role_type": "ArchiveRoleTypeNormal",
+              "name": "Synthetic Trailblazer",
+              "is_projection": true,
+              "wiki_url": ""
+            }
+          ],
+          "back_roles": [
+            {
+              "role_id": "7",
+              "avatar_id": "0",
+              "icon": "https://example.invalid/synthetic.png",
+              "star": "0",
+              "rarity": "0",
+              "is_trial": false,
+              "is_upgrade": false,
+              "equip_list": [],
+              "pos": "2",
+              "role_type": "ArchiveRoleTypeNpc",
+              "name": "Clockwork visitor",
+              "is_projection": false,
+              "wiki_url": ""
+            }
+          ],
+          "portal_list": [
+            {
+              "portal_id": "301",
+              "icon": "https://example.invalid/synthetic.png",
+              "name": "Synthetic environment",
+              "wiki_url": ""
+            }
+          ],
+          "augment_list": [
+            {
+              "augment_id": "400001",
+              "icon": "https://example.invalid/synthetic.png",
+              "name": "Synthetic investment",
+              "quality": "3",
+              "wiki_url": ""
+            }
+          ],
+          "trait_list": [
+            {
+              "trait_id": "600001",
+              "icon": "https://example.invalid/synthetic.png",
+              "trait_count": "8",
+              "trait_name": "Synthetic bond",
+              "quality": "4",
+              "trait_type": "2",
+              "wiki_url": ""
+            }
+          ],
+          "damage_list": [
+            {
+              "damage_type": "DamageTypeRole",
+              "id": "101001",
+              "damage": "9007199254740993.12345678901"
+            },
+            {
+              "damage_type": "DamageTypeTrait",
+              "id": "600001",
+              "damage": "0.00000000001"
+            },
+            {
+              "damage_type": "DamageTypeRole",
+              "id": "7",
+              "damage": "0"
+            }
+          ],
+          "spot_light_list": [
+            {
+              "spot_light_id": "700001",
+              "role_id": "999001",
+              "icon": "https://example.invalid/synthetic.png",
+              "name": "Absent roster spotlight",
+              "desc": "Synthetic <color=#FFCC00>effect</color>; render as safe text.",
+              "role_icon": "https://example.invalid/synthetic.png"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "snapshot": {
+    "summary": {
+      "division": {
+        "level": "2",
+        "name": "Synthetic Division",
+        "nameWithNumber": "Synthetic Division 3",
+        "promotion": true
+      },
+      "seasonLevel": "80",
+      "weeklyScore": "13000",
+      "weeklyMaximum": "10000",
+      "unlocked": true,
+      "hasPlayed": true,
+      "handbookProgress": "3",
+      "traitProgress": "2",
+      "quests": "5",
+      "questMaximum": "12",
+      "pastSeasons": [
+        {
+          "id": "1",
+          "level": "99",
+          "divisionLevel": "3",
+          "divisionName": "Earlier division"
+        }
+      ]
+    },
+    "records": [
+      {
+        "type": "ArchiveTypeHard",
+        "brief": {
+          "sourceTime": "2026-11-02 01:00:00",
+          "unixSeconds": "1793577600",
+          "rank": "GridFightArchiveRankSSS",
+          "remainingHp": "115",
+          "totalCurrency": "246",
+          "lineupValue": "98",
+          "division": {
+            "level": "2",
+            "name": "Synthetic Division",
+            "nameWithNumber": "Synthetic Division 3",
+            "promotion": true
+          }
+        },
+        "lineup": {
+          "front": [
+            {
+              "id": "101001",
+              "avatarId": "1001",
+              "stars": "4",
+              "rarity": "7",
+              "trial": true,
+              "upgraded": true,
+              "equipment": [
+                {
+                  "id": "500001",
+                  "category": "",
+                  "name": ""
+                },
+                {
+                  "id": "500001",
+                  "category": "",
+                  "name": ""
+                },
+                {
+                  "id": "500001",
+                  "category": "",
+                  "name": ""
+                },
+                {
+                  "id": "500001",
+                  "category": "",
+                  "name": ""
+                }
+              ],
+              "position": "1",
+              "type": "ArchiveRoleTypeNormal",
+              "name": "Synthetic Trailblazer",
+              "projection": true
+            }
+          ],
+          "back": [
+            {
+              "id": "7",
+              "avatarId": "0",
+              "stars": "0",
+              "rarity": "0",
+              "trial": false,
+              "upgraded": false,
+              "equipment": [],
+              "position": "2",
+              "type": "ArchiveRoleTypeNpc",
+              "name": "Clockwork visitor",
+              "projection": false
+            }
+          ],
+          "portals": [
+            {
+              "id": "301",
+              "name": "Synthetic environment"
+            }
+          ],
+          "augments": [
+            {
+              "id": "400001",
+              "name": "Synthetic investment",
+              "quality": "3"
+            }
+          ],
+          "traits": [
+            {
+              "id": "600001",
+              "name": "Synthetic bond",
+              "count": "8",
+              "quality": "4",
+              "type": "2"
+            }
+          ],
+          "damage": [
+            {
+              "type": "DamageTypeRole",
+              "id": "101001",
+              "amount": "9007199254740993.12345678901"
+            },
+            {
+              "type": "DamageTypeTrait",
+              "id": "600001",
+              "amount": "0.00000000001"
+            },
+            {
+              "type": "DamageTypeRole",
+              "id": "7",
+              "amount": "0"
+            }
+          ],
+          "spotlights": [
+            {
+              "id": "700001",
+              "rosterId": "999001",
+              "name": "Absent roster spotlight",
+              "description": "Synthetic <color=#FFCC00>effect</color>; render as safe text."
+            }
+          ]
+        }
+      },
+      {
+        "type": "ArchiveTypeNormal",
+        "brief": {
+          "sourceTime": "2026-11-01 01:00:00",
+          "unixSeconds": "1793491200",
+          "rank": "GridFightArchiveRankA",
+          "remainingHp": "115",
+          "totalCurrency": "246",
+          "lineupValue": "98",
+          "division": {
+            "level": "2",
+            "name": "Synthetic Division",
+            "nameWithNumber": "Synthetic Division 3",
+            "promotion": true
+          }
+        },
+        "lineup": {
+          "front": [
+            {
+              "id": "101001",
+              "avatarId": "1001",
+              "stars": "4",
+              "rarity": "7",
+              "trial": true,
+              "upgraded": true,
+              "equipment": [
+                {
+                  "id": "500001",
+                  "category": "",
+                  "name": ""
+                },
+                {
+                  "id": "500001",
+                  "category": "",
+                  "name": ""
+                },
+                {
+                  "id": "500001",
+                  "category": "",
+                  "name": ""
+                },
+                {
+                  "id": "500001",
+                  "category": "",
+                  "name": ""
+                }
+              ],
+              "position": "1",
+              "type": "ArchiveRoleTypeNormal",
+              "name": "Synthetic Trailblazer",
+              "projection": true
+            }
+          ],
+          "back": [
+            {
+              "id": "7",
+              "avatarId": "0",
+              "stars": "0",
+              "rarity": "0",
+              "trial": false,
+              "upgraded": false,
+              "equipment": [],
+              "position": "2",
+              "type": "ArchiveRoleTypeNpc",
+              "name": "Clockwork visitor",
+              "projection": false
+            }
+          ],
+          "portals": [
+            {
+              "id": "301",
+              "name": "Synthetic environment"
+            }
+          ],
+          "augments": [
+            {
+              "id": "400001",
+              "name": "Synthetic investment",
+              "quality": "3"
+            }
+          ],
+          "traits": [
+            {
+              "id": "600001",
+              "name": "Synthetic bond",
+              "count": "8",
+              "quality": "4",
+              "type": "2"
+            }
+          ],
+          "damage": [
+            {
+              "type": "DamageTypeRole",
+              "id": "101001",
+              "amount": "9007199254740993.12345678901"
+            },
+            {
+              "type": "DamageTypeTrait",
+              "id": "600001",
+              "amount": "0.00000000001"
+            },
+            {
+              "type": "DamageTypeRole",
+              "id": "7",
+              "amount": "0"
+            }
+          ],
+          "spotlights": [
+            {
+              "id": "700001",
+              "rosterId": "999001",
+              "name": "Absent roster spotlight",
+              "description": "Synthetic <color=#FFCC00>effect</color>; render as safe text."
+            }
+          ]
+        }
+      }
+    ]
+  }
+}
