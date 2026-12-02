@@ -198,6 +198,28 @@ readers exercised with synthetic protobuf only. They are preparation for source
 qualification, with no live capture, full-bag claim or gear export. Exact pins,
 retained fields, limits and remaining evidence gates are in `PROVENANCE.md`.
 
+## Inventory transport observation prerequisite
+
+Both vendored game parsers expose `receive_packet_with_context` alongside the
+existing achievement-reader API. Command batches preserve the normalized flow,
+direction, KCP conversation, and a generation that changes on each accepted
+client handshake. A first observation in the middle of a connection is marked
+`observed_handshake = false`. Generations are scoped to one sniffer instance;
+an observer must also retain the enclosing capture's identity.
+
+Malformed commands are counted in `rejected_commands` instead of disappearing
+from an otherwise successful batch. Bound-flow KCP failures and conversation
+changes produce explicit rejection observations. Foreign flows and malformed
+outer network packets remain ignored by the existing connection parser.
+Disconnect clears session state, and subsequent traffic requires a fresh client
+handshake. The compatibility API retains its existing packet shapes and behavior.
+
+These are transport observations only. They do not authenticate an account,
+validate current HSR frame markers or token/key transitions, establish inventory
+completeness or valid emptiness, or enable gear export. The future bounded native
+observer still needs those checks and current mappings before a live session.
+No additional capture, account storage, export writer, or network request is added.
+
 ## Offline Genshin artifact map
 
 The checked-in `contracts/genshin-artifact-map-7.0-v1.json` is generated from
