@@ -20,7 +20,7 @@ public sealed class HoyoLabZzzBundleTests
         return document.RootElement.GetProperty("snapshot").Clone();
     }
 
-    internal static HoyoLabGameBundle Bundle(DateTimeOffset observedAt) => new(2, "zzz",
+    internal static HoyoLabGameBundle Bundle(DateTimeOffset observedAt) => new(HoyoLabGameBundleRules.SchemaVersion, "zzz",
         [new(new(Binding, "Synthetic Proxy", "Europe"),
             new(null, null, observedAt, null, null, observedAt, null, null), null, null,
             ZzzBuilds: Builds(), ZzzEndgame: Endgame())],

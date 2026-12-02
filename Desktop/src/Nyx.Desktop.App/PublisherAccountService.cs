@@ -270,6 +270,7 @@ public sealed partial class PublisherAccountService : IAsyncDisposable
             || enabled && gameId == "gi" && capability == HoyoLabGameBundleRules.Exploration && !GenshinExplorationAvailable
             || enabled && gameId == "gi" && capability == HoyoLabGameBundleRules.Endgame && !GenshinEndgameAvailable
             || enabled && gameId == "hsr" && capability == HoyoLabGameBundleRules.Endgame && !HsrEndgameAvailable
+            || enabled && gameId == "hsr" && capability == HoyoLabGameBundleRules.Arbitration && !HsrArbitrationAvailable
             || enabled && gameId == "gi" && capability == HoyoLabGameBundleRules.Events && !GenshinEventsAvailable
             || enabled && gameId == "hsr" && capability == HoyoLabGameBundleRules.Events && !HsrEventsAvailable
             || enabled && gameId == "hsr" && capability == HoyoLabGameBundleRules.Builds && !HsrBuildsAvailable

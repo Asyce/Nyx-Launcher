@@ -52,11 +52,17 @@
     <None Update="AccountStatus\Fixtures\hoyo-sync-gi-vector-v1.json"
           CopyToOutputDirectory="PreserveNewest"
           TargetPath="Fixtures\hoyo-sync-gi-vector-v1.json" />
+    <None Update="AccountStatus\Fixtures\hoyo-sync-*-v3.json"
+          CopyToOutputDirectory="PreserveNewest"
+          TargetPath="Fixtures\%(Filename)%(Extension)" />
     <None Include="..\..\..\contracts\hoyolab-genshin-abyss-v1.fixture.json"
           Link="Contracts\hoyolab-genshin-abyss-v1.fixture.json"
           CopyToOutputDirectory="PreserveNewest" />
     <None Include="..\..\..\contracts\hoyolab-hsr-challenges-v1.fixture.json"
           Link="Contracts\hoyolab-hsr-challenges-v1.fixture.json"
+          CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\..\contracts\hoyolab-hsr-arbitration-v1.fixture.json"
+          Link="Contracts\hoyolab-hsr-arbitration-v1.fixture.json"
           CopyToOutputDirectory="PreserveNewest" />
     <None Include="..\..\..\contracts\hoyolab-zzz-endgame-v1.fixture.json"
           Link="Contracts\hoyolab-zzz-endgame-v1.fixture.json"

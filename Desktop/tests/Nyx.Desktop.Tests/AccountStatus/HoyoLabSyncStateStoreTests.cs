@@ -44,7 +44,73 @@ public sealed class HoyoLabSyncStateStoreTests
         Assert.True(store.TrySetWorkerRevision(Now.AddMilliseconds(1)));
         using var promoted = Assert.IsType<HoyoLabSyncState>(store.TryLoad());
         Assert.Equal(source.AutomaticSync, promoted.AutomaticSync);
-        Assert.Equal(5, StateJson(promoted)["schemaVersion"]!.GetValue<int>());
+        Assert.Equal(HoyoLabSyncStateStore.SchemaVersion, StateJson(promoted)["schemaVersion"]!.GetValue<int>());
+    }
+
+    [Fact]
+    public void Arbitration_deletion_cutoff_is_protected_versioned_and_part_of_queue_identity()
+    {
+        using var root = new TemporaryRoot();
+        var store = CreateStore(root.Path);
+        using var credential = Credential(1);
+        using var deletion = new HoyoLabPendingRoleDeletion(credential.SyncId, credential.Token, credential.Key,
+            RoleBinding(1), "arbitration-cutoff", Now, null, null, Now,
+            knownArbitrationAt: Now.AddMinutes(-1));
+        using var clone = deletion.Clone();
+        Assert.Equal(deletion.KnownArbitrationAt, clone.KnownArbitrationAt);
+        Assert.True(store.TryEnqueuePendingRoleDeletion(deletion));
+        using var loaded = Assert.IsType<HoyoLabSyncState>(store.TryLoad());
+        Assert.Equal(deletion.KnownArbitrationAt, Assert.Single(loaded.PendingRoleDeletions).KnownArbitrationAt);
+        Assert.Equal(-1, File.ReadAllBytes(store.StatePath).AsSpan().IndexOf(Encoding.UTF8.GetBytes("knownArbitrationAt")));
+        using var changed = new HoyoLabPendingRoleDeletion(credential.SyncId, credential.Token, credential.Key,
+            RoleBinding(1), deletion.OperationId, Now, null, null, Now,
+            knownArbitrationAt: Now.AddMinutes(-2));
+        Assert.False(store.TryEnqueuePendingRoleDeletion(changed));
+
+        var json = StateJson(loaded);
+        Assert.Equal(6, json["schemaVersion"]!.GetValue<int>());
+        Assert.Equal(FormatTimestamp(Now.AddMinutes(-1)), json["pendingRoleDeletions"]![0]!["knownArbitrationAt"]!.GetValue<string>());
+        foreach (var invalid in new[] { "legacy-schema", "null", "newer-than-delete", "other-game" })
+        {
+            var malformed = json.DeepClone();
+            var item = malformed["pendingRoleDeletions"]![0]!;
+            if (invalid == "legacy-schema") malformed["schemaVersion"] = 5;
+            if (invalid == "null") item["knownArbitrationAt"] = null;
+            if (invalid == "newer-than-delete") item["knownArbitrationAt"] = FormatTimestamp(Now);
+            if (invalid == "other-game") { item["gameId"] = "gi"; item["binding"]!["server"] = "os_euro"; }
+            var bytes = Encoding.UTF8.GetBytes(malformed.ToJsonString());
+            try { Assert.False(HoyoLabSyncStateStore.TryParseState(bytes, Now, out _)); }
+            finally { CryptographicOperations.ZeroMemory(bytes); }
+        }
+    }
+
+    [Fact]
+    public void Schema_five_read_preserves_bytes_preferences_and_unknown_arbitration_cutoff()
+    {
+        using var root = new TemporaryRoot();
+        var store = CreateStore(root.Path);
+        using var credential = Credential(1);
+        using var deletion = new HoyoLabPendingRoleDeletion(credential.SyncId, credential.Token, credential.Key,
+            RoleBinding(1), "legacy-role", Now, null, null, Now, knownEndgameAt: Now.AddMinutes(-1));
+        using var source = new HoyoLabSyncState(credential, Now, [], [deletion],
+            automaticSync: new(true, true, Now.AddMinutes(-2), Now.AddMinutes(-1), true, Now.AddMinutes(-3)));
+        Assert.True(store.TrySetCurrentCredential(credential));
+        var json = StateJson(source);
+        json["schemaVersion"] = 5;
+        var plaintext = Encoding.UTF8.GetBytes(json.ToJsonString());
+        try { WriteProtectedFixture(store.StatePath, plaintext); }
+        finally { CryptographicOperations.ZeroMemory(plaintext); }
+        var before = File.ReadAllBytes(store.StatePath);
+        using var loaded = Assert.IsType<HoyoLabSyncState>(store.TryLoad());
+        Assert.Equal(source.AutomaticSync, loaded.AutomaticSync);
+        Assert.Equal(Now.AddMinutes(-1), Assert.Single(loaded.PendingRoleDeletions).KnownEndgameAt);
+        Assert.Null(Assert.Single(loaded.PendingRoleDeletions).KnownArbitrationAt);
+        Assert.Equal(before, File.ReadAllBytes(store.StatePath));
+        Assert.True(store.TrySetWorkerRevision(Now.AddMilliseconds(1)));
+        using var promoted = Assert.IsType<HoyoLabSyncState>(store.TryLoad());
+        Assert.Equal(6, StateJson(promoted)["schemaVersion"]!.GetValue<int>());
+        Assert.Null(Assert.Single(promoted.PendingRoleDeletions).KnownArbitrationAt);
+        Assert.Equal(source.AutomaticSync, promoted.AutomaticSync);
     }
 
     [Fact]

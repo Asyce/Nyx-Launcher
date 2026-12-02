@@ -13,6 +13,41 @@ public sealed class HoyoLabSyncCryptoTests
     private static readonly DateTimeOffset Now = new(2026, 8, 30, 12, 0, 0, TimeSpan.Zero);
     private static readonly Vector Fixture = LoadVector();
     private static readonly Vector GenshinFixture = LoadVector("hoyo-sync-gi-vector-v1.json");
+    private static readonly Vector CurrentFixture = LoadVector("hoyo-sync-hsr-vector-v3.json");
+    private static readonly Vector CurrentGenshinFixture = LoadVector("hoyo-sync-gi-vector-v3.json");
+
+    [Theory]
+    [InlineData("hoyo-sync-vector-v1.json", "hsr")]
+    [InlineData("hoyo-sync-gi-vector-v1.json", "gi")]
+    public void Frozen_legacy_ciphertexts_decrypt_and_migrate_without_changing_recovery_keys(string file, string game)
+    {
+        var vector = LoadVector(file);
+        Assert.True(HoyoLabSyncCrypto.TryDerive(vector.DisplayCode, out var derived));
+        using var secrets = Assert.IsType<HoyoLabSyncCrypto.DerivedSecrets>(derived);
+        var envelope = new HoyoLabSyncCrypto.Envelope(vector.Format, new("PBKDF2", "SHA-256", 150_000), vector.Iv, vector.Ciphertext);
+        Assert.True(HoyoLabSyncCrypto.TryDecryptBundle(secrets, envelope, Now, out var bundle, gameId: game));
+        Assert.Equal(3, bundle!.SchemaVersion);
+        Assert.False(bundle.Consents.Arbitration);
+        Assert.All(bundle.Roles, role => Assert.Null(role.HsrArbitration));
+        Assert.Equal(vector.KeyHex, Convert.ToHexStringLower(secrets.Key));
+    }
+
+    [Theory]
+    [InlineData("hoyo-sync-hsr-vector-v3.json", "37194b53314c4b9d7ac78aaefbd8eb38a88b03ac23eaa0db4a15b1831e6409ad")]
+    [InlineData("hoyo-sync-gi-vector-v3.json", "736d026463063fa095c7559c42dc71251ffb097d649193b968750c9ffa874b33")]
+    [InlineData("hoyo-sync-arbitration-vector-v3.json", "1a8167477b3f4445b4806726a3a3e45300960607b2a76df5bfec0530bb164067")]
+    public void Schema_three_matches_independent_WebCrypto_vectors_including_complete_arbitration(string file, string hash)
+    {
+        Assert.Equal(hash, Convert.ToHexStringLower(SHA256.HashData(File.ReadAllBytes(FixturePathFor(file)))));
+        var vector = LoadVector(file);
+        var bundle = ParseBundle(vector);
+        Assert.True(HoyoLabSyncCrypto.TryDerive(vector.DisplayCode, out var derived));
+        using var secrets = Assert.IsType<HoyoLabSyncCrypto.DerivedSecrets>(derived);
+        Assert.True(HoyoLabSyncCrypto.TryEncryptBundle(secrets, bundle, Now, Convert.FromBase64String(vector.Iv), out var envelope));
+        Assert.Equal(vector.Ciphertext, envelope!.Ciphertext);
+        Assert.True(HoyoLabSyncCrypto.TryDecryptBundle(secrets, envelope, Now, out var decrypted, gameId: bundle.GameId));
+        Assert.Equal(vector.Plaintext, Encoding.UTF8.GetString(HoyoLabGameBundleStore.SerializeBundle(decrypted!)));
+    }
 
     [Fact]
     public void Public_fixture_is_frozen_and_contains_only_fake_identifiers()
@@ -91,11 +126,11 @@ public sealed class HoyoLabSyncCryptoTests
             Assert.Equal("SHA-256", envelope.Kdf.Hash);
             Assert.Equal(150_000, envelope.Kdf.Iterations);
             Assert.Equal(Fixture.Iv, envelope.Iv);
-            Assert.Equal(Fixture.Ciphertext, envelope.Ciphertext);
+            Assert.Equal(CurrentFixture.Ciphertext, envelope.Ciphertext);
             var encryptedBytes = Convert.FromBase64String(envelope.Ciphertext);
             try
             {
-                Assert.Equal(Fixture.TagHex, Convert.ToHexStringLower(encryptedBytes[^16..]));
+                Assert.Equal(CurrentFixture.TagHex, Convert.ToHexStringLower(encryptedBytes[^16..]));
             }
             finally
             {
@@ -108,7 +143,7 @@ public sealed class HoyoLabSyncCryptoTests
             {
                 var serialized = Encoding.UTF8.GetString(json);
                 Assert.Equal(
-                    $"{{\"format\":\"{Fixture.Format}\",\"kdf\":{{\"name\":\"PBKDF2\",\"hash\":\"SHA-256\",\"iterations\":150000}},\"iv\":\"{Fixture.Iv}\",\"ciphertext\":\"{Fixture.Ciphertext}\"}}",
+                    $"{{\"format\":\"{Fixture.Format}\",\"kdf\":{{\"name\":\"PBKDF2\",\"hash\":\"SHA-256\",\"iterations\":150000}},\"iv\":\"{Fixture.Iv}\",\"ciphertext\":\"{CurrentFixture.Ciphertext}\"}}",
                     serialized);
                 Assert.DoesNotContain(Fixture.DisplayCode, serialized, StringComparison.Ordinal);
                 Assert.DoesNotContain(Fixture.CanonicalCode, serialized, StringComparison.Ordinal);
@@ -123,7 +158,7 @@ public sealed class HoyoLabSyncCryptoTests
                     Assert.IsType<HoyoLabGameBundle>(decrypted));
                 try
                 {
-                    Assert.Equal(Fixture.Plaintext, Encoding.UTF8.GetString(plaintext));
+                    Assert.Equal(CurrentFixture.Plaintext, Encoding.UTF8.GetString(plaintext));
                 }
                 finally
                 {
@@ -170,7 +205,7 @@ public sealed class HoyoLabSyncCryptoTests
                 iv,
                 out var encrypted));
             var envelope = Assert.IsType<HoyoLabSyncCrypto.Envelope>(encrypted);
-            Assert.Equal(GenshinFixture.Ciphertext, envelope.Ciphertext);
+            Assert.Equal(CurrentGenshinFixture.Ciphertext, envelope.Ciphertext);
             Assert.True(HoyoLabSyncCrypto.TryDecryptBundle(
                 secrets,
                 envelope,
@@ -312,7 +347,7 @@ public sealed class HoyoLabSyncCryptoTests
     }
 
     [Fact]
-    public void Decrypt_rejects_noncanonical_bundles_at_the_existing_HSR_v2_parser_boundary()
+    public void Decrypt_rejects_noncanonical_legacy_and_incomplete_new_bundles()
     {
         Assert.True(HoyoLabSyncCrypto.TryDerive(Fixture.DisplayCode, out var derived));
         using var secrets = Assert.IsType<HoyoLabSyncCrypto.DerivedSecrets>(derived);

@@ -8,7 +8,8 @@ public sealed record HoyoLabCapabilityConsentSet(
     bool Exploration,
     bool Endgame,
     bool Events,
-    bool Currency)
+    bool Currency,
+    bool Arbitration = false)
 {
     public override string ToString() => nameof(HoyoLabCapabilityConsentSet);
 
@@ -22,6 +23,7 @@ public sealed record HoyoLabCapabilityConsentSet(
         HoyoLabGameBundleRules.Endgame => Endgame,
         HoyoLabGameBundleRules.Events => Events,
         HoyoLabGameBundleRules.Currency => Currency,
+        HoyoLabGameBundleRules.Arbitration => Arbitration,
         _ => false,
     };
 }
@@ -34,7 +36,8 @@ public sealed record HoyoLabCapabilityObservations(
     DateTimeOffset? Exploration,
     DateTimeOffset? Endgame,
     DateTimeOffset? Events,
-    DateTimeOffset? Currency)
+    DateTimeOffset? Currency,
+    DateTimeOffset? Arbitration = null)
 {
     public override string ToString() => nameof(HoyoLabCapabilityObservations);
 }
@@ -52,7 +55,8 @@ public sealed record HoyoLabGameBundleRole(
     HoyoLabGenshinEndgameSnapshot? GenshinEndgame = null,
     HoyoLabHsrEndgameSnapshot? HsrEndgame = null,
     HoyoLabZzzBuildSnapshot? ZzzBuilds = null,
-    HoyoLabZzzEndgameSnapshot? ZzzEndgame = null)
+    HoyoLabZzzEndgameSnapshot? ZzzEndgame = null,
+    HoyoLabHsrArbitrationSnapshot? HsrArbitration = null)
 {
     public override string ToString() => nameof(HoyoLabGameBundleRole);
 }
@@ -86,11 +90,11 @@ public sealed record HoyoLabGameBundle(
 
 public static class HoyoLabGameBundleRules
 {
-    public const int SchemaVersion = 2;
+    public const int SchemaVersion = 3;
     public const int MaximumRoles = 8;
     // ponytail: bounded local history; raise 64 only if real role churn requires it.
     public const int MaximumRoleTombstones = 64;
-    public const int MaximumCapabilityTombstones = MaximumRoles * 8;
+    public const int MaximumCapabilityTombstones = MaximumRoles * 9;
     public const int MaximumAchievementIds = 10_000;
     public const long MaximumAchievementId = 9_007_199_254_740_991;
     public const string GameId = "hsr";
@@ -104,6 +108,7 @@ public static class HoyoLabGameBundleRules
     public const string Endgame = "endgame";
     public const string Events = "events";
     public const string Currency = "currency";
+    public const string Arbitration = "arbitration";
 
     public static IReadOnlyList<string> Capabilities { get; } = Array.AsReadOnly(
     [
@@ -115,6 +120,7 @@ public static class HoyoLabGameBundleRules
         Endgame,
         Events,
         Currency,
+        Arbitration,
     ]);
 
     public static bool IsValid(HoyoLabGameBundle? bundle, DateTimeOffset utcNow)
@@ -133,7 +139,7 @@ public static class HoyoLabGameBundleRules
             || bundle.GameId != GenshinGameId && bundle.Consents.Exploration
             || bundle.Consents.Currency)
             return false;
-        if (bundle.GameId != GameId && bundle.Consents.Achievements
+        if (bundle.GameId != GameId && (bundle.Consents.Achievements || bundle.Consents.Arbitration)
             || bundle.GameId == ZzzGameId && bundle.Consents.Events)
             return false;
 
@@ -213,6 +219,9 @@ public static class HoyoLabGameBundleRules
                 && (activeRole.GenshinEndgame is not null || activeRole.HsrEndgame is not null
                     || activeRole.ZzzEndgame is not null || activeRole.Observations.Endgame is not null))
                 return false;
+            if (tombstone.Capability == Arbitration
+                && (activeRole.HsrArbitration is not null || activeRole.Observations.Arbitration is not null))
+                return false;
             if (tombstone.Capability == Events
                 && (activeRole.GenshinEvents is not null
                     || activeRole.HsrEvents is not null
@@ -241,6 +250,7 @@ public static class HoyoLabGameBundleRules
                 ? null
                 : HoyoLabGenshinEventsRules.Normalize(role.GenshinEvents),
             HsrEndgame = role.HsrEndgame is null ? null : HoyoLabHsrEndgameRules.Normalize(role.HsrEndgame),
+            HsrArbitration = role.HsrArbitration is null ? null : HoyoLabHsrArbitrationRules.Normalize(role.HsrArbitration),
             ZzzBuilds = role.ZzzBuilds is null ? null : HoyoLabZzzBuildRules.Normalize(role.ZzzBuilds),
             ZzzEndgame = role.ZzzEndgame is null ? null : HoyoLabZzzEndgameRules.Normalize(role.ZzzEndgame),
             GenshinEndgame = role.GenshinEndgame is null
@@ -265,7 +275,7 @@ public static class HoyoLabGameBundleRules
             || gameId != ZzzGameId && capability == Events
             || capability == Endgame
             || (gameId == GenshinGameId && capability == Exploration)
-            || (gameId == GameId && capability == Achievements));
+            || (gameId == GameId && capability is Achievements or Arbitration));
 
     public static string ResourceName(string gameId) => gameId switch
     {
@@ -292,6 +302,7 @@ public static class HoyoLabGameBundleRules
             || !IsValidTimestamp(role.Observations.Events, utcNow)
             || role.Observations.Inventory is not null
             || !IsValidTimestamp(role.Observations.Endgame, utcNow)
+            || !IsValidTimestamp(role.Observations.Arbitration, utcNow)
             || role.Observations.Currency is not null)
             return false;
 
@@ -349,6 +360,13 @@ public static class HoyoLabGameBundleRules
                 || gameId == ZzzGameId && (role.GenshinEndgame is not null || role.HsrEndgame is not null || !HoyoLabZzzEndgameRules.IsValid(role.ZzzEndgame))) return false;
         }
         else if (role.GenshinEndgame is not null || role.HsrEndgame is not null || role.ZzzEndgame is not null) return false;
+
+        if (role.Observations.Arbitration is not null)
+        {
+            if (gameId != GameId || !consents.Arbitration || !HoyoLabHsrArbitrationRules.IsValid(role.HsrArbitration))
+                return false;
+        }
+        else if (role.HsrArbitration is not null) return false;
 
         if (role.Observations.Events is not null)
         {

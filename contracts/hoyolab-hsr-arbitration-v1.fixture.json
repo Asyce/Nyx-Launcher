@@ -1,0 +1,2239 @@
+{
+  "notice": "Entirely synthetic. No account response or private record identity.",
+  "source": [
+    {
+      "schedule": 1,
+      "data": {
+        "challenge_peak_records": [
+          {
+            "group": {
+              "group_id": 41,
+              "begin_time": {
+                "year": 2026,
+                "month": 11,
+                "day": 1,
+                "hour": 4,
+                "minute": 0
+              },
+              "end_time": {
+                "year": 2026,
+                "month": 12,
+                "day": 1,
+                "hour": 4,
+                "minute": 0
+              },
+              "status": "Running",
+              "name_mi18n": "Synthetic period",
+              "game_version": "4.7",
+              "theme_pic_path": "https://example.invalid/art.png"
+            },
+            "boss_info": {
+              "maze_id": 9001,
+              "name_mi18n": "Synthetic king",
+              "hard_mode_name_mi18n": "Synthetic hard king",
+              "icon": "https://example.invalid/art.png"
+            },
+            "mob_infos": [
+              {
+                "maze_id": 9101,
+                "name": "Knight 1",
+                "monster_name": "Synthetic enemy 1",
+                "monster_icon": "https://example.invalid/art.png"
+              },
+              {
+                "maze_id": 9102,
+                "name": "Knight 2",
+                "monster_name": "Synthetic enemy 2",
+                "monster_icon": "https://example.invalid/art.png"
+              },
+              {
+                "maze_id": 9103,
+                "name": "Knight 3",
+                "monster_name": "Synthetic enemy 3",
+                "monster_icon": "https://example.invalid/art.png"
+              }
+            ],
+            "has_challenge_record": true,
+            "battle_num": 17,
+            "boss_record": {
+              "maze_id": 9001,
+              "has_challenge_record": true,
+              "challenge_time": {
+                "year": 2026,
+                "month": 11,
+                "day": 12,
+                "hour": 19,
+                "minute": 27
+              },
+              "avatars": [
+                {
+                  "id": 1001,
+                  "level": 80,
+                  "icon": "https://example.invalid/art.png",
+                  "rarity": 5,
+                  "element": "Ice",
+                  "rank": 0,
+                  "is_return_assist": false
+                },
+                {
+                  "id": 1002,
+                  "level": 80,
+                  "icon": "https://example.invalid/art.png",
+                  "rarity": 5,
+                  "element": "Ice",
+                  "rank": 1,
+                  "is_return_assist": false
+                },
+                {
+                  "id": 1003,
+                  "level": 80,
+                  "icon": "https://example.invalid/art.png",
+                  "rarity": 5,
+                  "element": "Ice",
+                  "rank": 2,
+                  "is_return_assist": false
+                },
+                {
+                  "id": 1004,
+                  "level": 80,
+                  "icon": "https://example.invalid/art.png",
+                  "rarity": 5,
+                  "element": "Ice",
+                  "rank": 3,
+                  "is_return_assist": true
+                }
+              ],
+              "buff": {
+                "id": 8001,
+                "name_mi18n": "Synthetic blessing",
+                "desc_mi18n": "Synthetic effect.",
+                "icon": "https://example.invalid/art.png"
+              },
+              "hard_mode": true,
+              "round_num": 7,
+              "star_num": 3,
+              "finish_color_medal": true,
+              "challenge_peak_rank_icon_type": "SyntheticMedal",
+              "challenge_peak_rank_icon": "https://example.invalid/art.png",
+              "record_unique_key": ""
+            },
+            "mob_records": [
+              {
+                "maze_id": 9101,
+                "has_challenge_record": true,
+                "challenge_time": {
+                  "year": 2026,
+                  "month": 11,
+                  "day": 12,
+                  "hour": 19,
+                  "minute": 27
+                },
+                "avatars": [
+                  {
+                    "id": 1001,
+                    "level": 80,
+                    "icon": "https://example.invalid/art.png",
+                    "rarity": 5,
+                    "element": "Ice",
+                    "rank": 0,
+                    "is_return_assist": false
+                  },
+                  {
+                    "id": 1002,
+                    "level": 80,
+                    "icon": "https://example.invalid/art.png",
+                    "rarity": 5,
+                    "element": "Ice",
+                    "rank": 1,
+                    "is_return_assist": false
+                  },
+                  {
+                    "id": 1003,
+                    "level": 80,
+                    "icon": "https://example.invalid/art.png",
+                    "rarity": 5,
+                    "element": "Ice",
+                    "rank": 2,
+                    "is_return_assist": false
+                  },
+                  {
+                    "id": 1004,
+                    "level": 80,
+                    "icon": "https://example.invalid/art.png",
+                    "rarity": 5,
+                    "element": "Ice",
+                    "rank": 3,
+                    "is_return_assist": true
+                  }
+                ],
+                "round_num": 4,
+                "star_num": 3,
+                "is_fast": false
+              },
+              {
+                "maze_id": 9102,
+                "has_challenge_record": true,
+                "challenge_time": {
+                  "year": 2026,
+                  "month": 11,
+                  "day": 12,
+                  "hour": 19,
+                  "minute": 27
+                },
+                "avatars": [
+                  {
+                    "id": 1001,
+                    "level": 80,
+                    "icon": "https://example.invalid/art.png",
+                    "rarity": 5,
+                    "element": "Ice",
+                    "rank": 0,
+                    "is_return_assist": false
+                  },
+                  {
+                    "id": 1002,
+                    "level": 80,
+                    "icon": "https://example.invalid/art.png",
+                    "rarity": 5,
+                    "element": "Ice",
+                    "rank": 1,
+                    "is_return_assist": false
+                  },
+                  {
+                    "id": 1003,
+                    "level": 80,
+                    "icon": "https://example.invalid/art.png",
+                    "rarity": 5,
+                    "element": "Ice",
+                    "rank": 2,
+                    "is_return_assist": false
+                  },
+                  {
+                    "id": 1004,
+                    "level": 80,
+                    "icon": "https://example.invalid/art.png",
+                    "rarity": 5,
+                    "element": "Ice",
+                    "rank": 3,
+                    "is_return_assist": true
+                  }
+                ],
+                "round_num": 5,
+                "star_num": 3,
+                "is_fast": false
+              },
+              {
+                "maze_id": 9103,
+                "has_challenge_record": true,
+                "challenge_time": null,
+                "avatars": [],
+                "round_num": 0,
+                "star_num": 3,
+                "is_fast": true
+              }
+            ],
+            "boss_stars": 4,
+            "mob_stars": 11
+          }
+        ],
+        "has_more_boss_record": false,
+        "challenge_peak_best_record_brief": {
+          "total_battle_num": 53,
+          "mob_stars": 8,
+          "boss_stars": 2,
+          "challenge_peak_rank_icon_type": "SyntheticBest",
+          "challenge_peak_rank_icon": "https://example.invalid/art.png"
+        },
+        "role": {
+          "server": "prod_official_eur",
+          "nickname": "Synthetic",
+          "level": 70,
+          "role_id": "123456789"
+        }
+      }
+    },
+    {
+      "schedule": 2,
+      "data": {
+        "challenge_peak_records": [
+          {
+            "group": {
+              "group_id": 41,
+              "begin_time": {
+                "year": 2026,
+                "month": 11,
+                "day": 1,
+                "hour": 4,
+                "minute": 0
+              },
+              "end_time": {
+                "year": 2026,
+                "month": 12,
+                "day": 1,
+                "hour": 4,
+                "minute": 0
+              },
+              "status": "Running",
+              "name_mi18n": "Synthetic period",
+              "game_version": "4.7",
+              "theme_pic_path": "https://example.invalid/art.png"
+            },
+            "boss_info": {
+              "maze_id": 9001,
+              "name_mi18n": "Synthetic king",
+              "hard_mode_name_mi18n": "Synthetic hard king",
+              "icon": "https://example.invalid/art.png"
+            },
+            "mob_infos": [],
+            "has_challenge_record": true,
+            "battle_num": 17,
+            "boss_record": {
+              "maze_id": 9001,
+              "has_challenge_record": true,
+              "challenge_time": {
+                "year": 2026,
+                "month": 11,
+                "day": 12,
+                "hour": 19,
+                "minute": 27
+              },
+              "avatars": [
+                {
+                  "id": 1001,
+                  "level": 80,
+                  "icon": "https://example.invalid/art.png",
+                  "rarity": 5,
+                  "element": "Ice",
+                  "rank": 0,
+                  "is_return_assist": false
+                },
+                {
+                  "id": 1002,
+                  "level": 80,
+                  "icon": "https://example.invalid/art.png",
+                  "rarity": 5,
+                  "element": "Ice",
+                  "rank": 1,
+                  "is_return_assist": false
+                },
+                {
+                  "id": 1003,
+                  "level": 80,
+                  "icon": "https://example.invalid/art.png",
+                  "rarity": 5,
+                  "element": "Ice",
+                  "rank": 2,
+                  "is_return_assist": false
+                },
+                {
+                  "id": 1004,
+                  "level": 80,
+                  "icon": "https://example.invalid/art.png",
+                  "rarity": 5,
+                  "element": "Ice",
+                  "rank": 3,
+                  "is_return_assist": true
+                }
+              ],
+              "buff": {
+                "id": 8001,
+                "name_mi18n": "Synthetic blessing",
+                "desc_mi18n": "Synthetic effect.",
+                "icon": "https://example.invalid/art.png"
+              },
+              "hard_mode": true,
+              "round_num": 7,
+              "star_num": 3,
+              "finish_color_medal": true,
+              "challenge_peak_rank_icon_type": "SyntheticMedal",
+              "challenge_peak_rank_icon": "https://example.invalid/art.png",
+              "record_unique_key": "synthetic-clearance-A"
+            },
+            "mob_records": [],
+            "boss_stars": 4,
+            "mob_stars": 11
+          },
+          {
+            "group": {
+              "group_id": 41,
+              "begin_time": {
+                "year": 2026,
+                "month": 11,
+                "day": 1,
+                "hour": 4,
+                "minute": 0
+              },
+              "end_time": {
+                "year": 2026,
+                "month": 12,
+                "day": 1,
+                "hour": 4,
+                "minute": 0
+              },
+              "status": "Running",
+              "name_mi18n": "Synthetic period",
+              "game_version": "4.7",
+              "theme_pic_path": "https://example.invalid/art.png"
+            },
+            "boss_info": {
+              "maze_id": 9001,
+              "name_mi18n": "Synthetic king",
+              "hard_mode_name_mi18n": "Synthetic hard king",
+              "icon": "https://example.invalid/art.png"
+            },
+            "mob_infos": [],
+            "has_challenge_record": true,
+            "battle_num": 17,
+            "boss_record": {
+              "maze_id": 9001,
+              "has_challenge_record": true,
+              "challenge_time": {
+                "year": 2026,
+                "month": 11,
+                "day": 12,
+                "hour": 19,
+                "minute": 27
+              },
+              "avatars": [
+                {
+                  "id": 1001,
+                  "level": 80,
+                  "icon": "https://example.invalid/art.png",
+                  "rarity": 5,
+                  "element": "Ice",
+                  "rank": 0,
+                  "is_return_assist": false
+                },
+                {
+                  "id": 1002,
+                  "level": 80,
+                  "icon": "https://example.invalid/art.png",
+                  "rarity": 5,
+                  "element": "Ice",
+                  "rank": 1,
+                  "is_return_assist": false
+                },
+                {
+                  "id": 1003,
+                  "level": 80,
+                  "icon": "https://example.invalid/art.png",
+                  "rarity": 5,
+                  "element": "Ice",
+                  "rank": 2,
+                  "is_return_assist": false
+                },
+                {
+                  "id": 1004,
+                  "level": 80,
+                  "icon": "https://example.invalid/art.png",
+                  "rarity": 5,
+                  "element": "Ice",
+                  "rank": 3,
+                  "is_return_assist": true
+                }
+              ],
+              "buff": {
+                "id": 8001,
+                "name_mi18n": "Synthetic blessing",
+                "desc_mi18n": "Synthetic effect.",
+                "icon": "https://example.invalid/art.png"
+              },
+              "hard_mode": true,
+              "round_num": 7,
+              "star_num": 3,
+              "finish_color_medal": true,
+              "challenge_peak_rank_icon_type": "SyntheticMedal",
+              "challenge_peak_rank_icon": "https://example.invalid/art.png",
+              "record_unique_key": "synthetic-clearance-B"
+            },
+            "mob_records": [],
+            "boss_stars": 4,
+            "mob_stars": 11
+          }
+        ],
+        "has_more_boss_record": true,
+        "challenge_peak_best_record_brief": {
+          "total_battle_num": 53,
+          "mob_stars": 8,
+          "boss_stars": 2,
+          "challenge_peak_rank_icon_type": "SyntheticBest",
+          "challenge_peak_rank_icon": "https://example.invalid/art.png"
+        },
+        "role": {
+          "server": "prod_official_eur",
+          "nickname": "Synthetic",
+          "level": 70,
+          "role_id": "123456789"
+        }
+      }
+    },
+    {
+      "schedule": 3,
+      "data": {
+        "challenge_peak_records": [
+          {
+            "group": {
+              "group_id": 41,
+              "begin_time": {
+                "year": 2026,
+                "month": 11,
+                "day": 1,
+                "hour": 4,
+                "minute": 0
+              },
+              "end_time": {
+                "year": 2026,
+                "month": 12,
+                "day": 1,
+                "hour": 4,
+                "minute": 0
+              },
+              "status": "Running",
+              "name_mi18n": "Synthetic period",
+              "game_version": "4.7",
+              "theme_pic_path": "https://example.invalid/art.png"
+            },
+            "boss_info": {
+              "maze_id": 9001,
+              "name_mi18n": "Synthetic king",
+              "hard_mode_name_mi18n": "Synthetic hard king",
+              "icon": "https://example.invalid/art.png"
+            },
+            "mob_infos": [
+              {
+                "maze_id": 9101,
+                "name": "Knight 1",
+                "monster_name": "Synthetic enemy 1",
+                "monster_icon": "https://example.invalid/art.png"
+              },
+              {
+                "maze_id": 9102,
+                "name": "Knight 2",
+                "monster_name": "Synthetic enemy 2",
+                "monster_icon": "https://example.invalid/art.png"
+              },
+              {
+                "maze_id": 9103,
+                "name": "Knight 3",
+                "monster_name": "Synthetic enemy 3",
+                "monster_icon": "https://example.invalid/art.png"
+              }
+            ],
+            "has_challenge_record": true,
+            "battle_num": 17,
+            "boss_record": {
+              "maze_id": 9001,
+              "has_challenge_record": true,
+              "challenge_time": {
+                "year": 2026,
+                "month": 11,
+                "day": 12,
+                "hour": 19,
+                "minute": 27
+              },
+              "avatars": [
+                {
+                  "id": 1001,
+                  "level": 80,
+                  "icon": "https://example.invalid/art.png",
+                  "rarity": 5,
+                  "element": "Ice",
+                  "rank": 0,
+                  "is_return_assist": false
+                },
+                {
+                  "id": 1002,
+                  "level": 80,
+                  "icon": "https://example.invalid/art.png",
+                  "rarity": 5,
+                  "element": "Ice",
+                  "rank": 1,
+                  "is_return_assist": false
+                },
+                {
+                  "id": 1003,
+                  "level": 80,
+                  "icon": "https://example.invalid/art.png",
+                  "rarity": 5,
+                  "element": "Ice",
+                  "rank": 2,
+                  "is_return_assist": false
+                },
+                {
+                  "id": 1004,
+                  "level": 80,
+                  "icon": "https://example.invalid/art.png",
+                  "rarity": 5,
+                  "element": "Ice",
+                  "rank": 3,
+                  "is_return_assist": true
+                }
+              ],
+              "buff": {
+                "id": 8001,
+                "name_mi18n": "Synthetic blessing",
+                "desc_mi18n": "Synthetic effect.",
+                "icon": "https://example.invalid/art.png"
+              },
+              "hard_mode": true,
+              "round_num": 7,
+              "star_num": 3,
+              "finish_color_medal": true,
+              "challenge_peak_rank_icon_type": "SyntheticMedal",
+              "challenge_peak_rank_icon": "https://example.invalid/art.png",
+              "record_unique_key": ""
+            },
+            "mob_records": [
+              {
+                "maze_id": 9101,
+                "has_challenge_record": true,
+                "challenge_time": {
+                  "year": 2026,
+                  "month": 11,
+                  "day": 12,
+                  "hour": 19,
+                  "minute": 27
+                },
+                "avatars": [
+                  {
+                    "id": 1001,
+                    "level": 80,
+                    "icon": "https://example.invalid/art.png",
+                    "rarity": 5,
+                    "element": "Ice",
+                    "rank": 0,
+                    "is_return_assist": false
+                  },
+                  {
+                    "id": 1002,
+                    "level": 80,
+                    "icon": "https://example.invalid/art.png",
+                    "rarity": 5,
+                    "element": "Ice",
+                    "rank": 1,
+                    "is_return_assist": false
+                  },
+                  {
+                    "id": 1003,
+                    "level": 80,
+                    "icon": "https://example.invalid/art.png",
+                    "rarity": 5,
+                    "element": "Ice",
+                    "rank": 2,
+                    "is_return_assist": false
+                  },
+                  {
+                    "id": 1004,
+                    "level": 80,
+                    "icon": "https://example.invalid/art.png",
+                    "rarity": 5,
+                    "element": "Ice",
+                    "rank": 3,
+                    "is_return_assist": true
+                  }
+                ],
+                "round_num": 4,
+                "star_num": 3,
+                "is_fast": false
+              },
+              {
+                "maze_id": 9102,
+                "has_challenge_record": true,
+                "challenge_time": {
+                  "year": 2026,
+                  "month": 11,
+                  "day": 12,
+                  "hour": 19,
+                  "minute": 27
+                },
+                "avatars": [
+                  {
+                    "id": 1001,
+                    "level": 80,
+                    "icon": "https://example.invalid/art.png",
+                    "rarity": 5,
+                    "element": "Ice",
+                    "rank": 0,
+                    "is_return_assist": false
+                  },
+                  {
+                    "id": 1002,
+                    "level": 80,
+                    "icon": "https://example.invalid/art.png",
+                    "rarity": 5,
+                    "element": "Ice",
+                    "rank": 1,
+                    "is_return_assist": false
+                  },
+                  {
+                    "id": 1003,
+                    "level": 80,
+                    "icon": "https://example.invalid/art.png",
+                    "rarity": 5,
+                    "element": "Ice",
+                    "rank": 2,
+                    "is_return_assist": false
+                  },
+                  {
+                    "id": 1004,
+                    "level": 80,
+                    "icon": "https://example.invalid/art.png",
+                    "rarity": 5,
+                    "element": "Ice",
+                    "rank": 3,
+                    "is_return_assist": true
+                  }
+                ],
+                "round_num": 5,
+                "star_num": 3,
+                "is_fast": false
+              },
+              {
+                "maze_id": 9103,
+                "has_challenge_record": true,
+                "challenge_time": null,
+                "avatars": [],
+                "round_num": 0,
+                "star_num": 3,
+                "is_fast": true
+              }
+            ],
+            "boss_stars": 4,
+            "mob_stars": 11
+          },
+          {
+            "group": {
+              "group_id": 40,
+              "begin_time": {
+                "year": 2026,
+                "month": 11,
+                "day": 1,
+                "hour": 4,
+                "minute": 0
+              },
+              "end_time": {
+                "year": 2026,
+                "month": 12,
+                "day": 1,
+                "hour": 4,
+                "minute": 0
+              },
+              "status": "Running",
+              "name_mi18n": "Synthetic period",
+              "game_version": "4.7",
+              "theme_pic_path": "https://example.invalid/art.png"
+            },
+            "boss_info": {
+              "maze_id": 9001,
+              "name_mi18n": "Synthetic king",
+              "hard_mode_name_mi18n": "Synthetic hard king",
+              "icon": "https://example.invalid/art.png"
+            },
+            "mob_infos": [
+              {
+                "maze_id": 9101,
+                "name": "Knight 1",
+                "monster_name": "Synthetic enemy 1",
+                "monster_icon": "https://example.invalid/art.png"
+              },
+              {
+                "maze_id": 9102,
+                "name": "Knight 2",
+                "monster_name": "Synthetic enemy 2",
+                "monster_icon": "https://example.invalid/art.png"
+              },
+              {
+                "maze_id": 9103,
+                "name": "Knight 3",
+                "monster_name": "Synthetic enemy 3",
+                "monster_icon": "https://example.invalid/art.png"
+              }
+            ],
+            "has_challenge_record": true,
+            "battle_num": 17,
+            "boss_record": {
+              "maze_id": 9001,
+              "has_challenge_record": true,
+              "challenge_time": {
+                "year": 2026,
+                "month": 11,
+                "day": 12,
+                "hour": 19,
+                "minute": 27
+              },
+              "avatars": [
+                {
+                  "id": 1001,
+                  "level": 80,
+                  "icon": "https://example.invalid/art.png",
+                  "rarity": 5,
+                  "element": "Ice",
+                  "rank": 0,
+                  "is_return_assist": false
+                },
+                {
+                  "id": 1002,
+                  "level": 80,
+                  "icon": "https://example.invalid/art.png",
+                  "rarity": 5,
+                  "element": "Ice",
+                  "rank": 1,
+                  "is_return_assist": false
+                },
+                {
+                  "id": 1003,
+                  "level": 80,
+                  "icon": "https://example.invalid/art.png",
+                  "rarity": 5,
+                  "element": "Ice",
+                  "rank": 2,
+                  "is_return_assist": false
+                },
+                {
+                  "id": 1004,
+                  "level": 80,
+                  "icon": "https://example.invalid/art.png",
+                  "rarity": 5,
+                  "element": "Ice",
+                  "rank": 3,
+                  "is_return_assist": true
+                }
+              ],
+              "buff": {
+                "id": 8001,
+                "name_mi18n": "Synthetic blessing",
+                "desc_mi18n": "Synthetic effect.",
+                "icon": "https://example.invalid/art.png"
+              },
+              "hard_mode": true,
+              "round_num": 7,
+              "star_num": 3,
+              "finish_color_medal": true,
+              "challenge_peak_rank_icon_type": "SyntheticMedal",
+              "challenge_peak_rank_icon": "https://example.invalid/art.png",
+              "record_unique_key": ""
+            },
+            "mob_records": [
+              {
+                "maze_id": 9101,
+                "has_challenge_record": true,
+                "challenge_time": {
+                  "year": 2026,
+                  "month": 11,
+                  "day": 12,
+                  "hour": 19,
+                  "minute": 27
+                },
+                "avatars": [
+                  {
+                    "id": 1001,
+                    "level": 80,
+                    "icon": "https://example.invalid/art.png",
+                    "rarity": 5,
+                    "element": "Ice",
+                    "rank": 0,
+                    "is_return_assist": false
+                  },
+                  {
+                    "id": 1002,
+                    "level": 80,
+                    "icon": "https://example.invalid/art.png",
+                    "rarity": 5,
+                    "element": "Ice",
+                    "rank": 1,
+                    "is_return_assist": false
+                  },
+                  {
+                    "id": 1003,
+                    "level": 80,
+                    "icon": "https://example.invalid/art.png",
+                    "rarity": 5,
+                    "element": "Ice",
+                    "rank": 2,
+                    "is_return_assist": false
+                  },
+                  {
+                    "id": 1004,
+                    "level": 80,
+                    "icon": "https://example.invalid/art.png",
+                    "rarity": 5,
+                    "element": "Ice",
+                    "rank": 3,
+                    "is_return_assist": true
+                  }
+                ],
+                "round_num": 4,
+                "star_num": 3,
+                "is_fast": false
+              },
+              {
+                "maze_id": 9102,
+                "has_challenge_record": true,
+                "challenge_time": {
+                  "year": 2026,
+                  "month": 11,
+                  "day": 12,
+                  "hour": 19,
+                  "minute": 27
+                },
+                "avatars": [
+                  {
+                    "id": 1001,
+                    "level": 80,
+                    "icon": "https://example.invalid/art.png",
+                    "rarity": 5,
+                    "element": "Ice",
+                    "rank": 0,
+                    "is_return_assist": false
+                  },
+                  {
+                    "id": 1002,
+                    "level": 80,
+                    "icon": "https://example.invalid/art.png",
+                    "rarity": 5,
+                    "element": "Ice",
+                    "rank": 1,
+                    "is_return_assist": false
+                  },
+                  {
+                    "id": 1003,
+                    "level": 80,
+                    "icon": "https://example.invalid/art.png",
+                    "rarity": 5,
+                    "element": "Ice",
+                    "rank": 2,
+                    "is_return_assist": false
+                  },
+                  {
+                    "id": 1004,
+                    "level": 80,
+                    "icon": "https://example.invalid/art.png",
+                    "rarity": 5,
+                    "element": "Ice",
+                    "rank": 3,
+                    "is_return_assist": true
+                  }
+                ],
+                "round_num": 5,
+                "star_num": 3,
+                "is_fast": false
+              },
+              {
+                "maze_id": 9103,
+                "has_challenge_record": true,
+                "challenge_time": null,
+                "avatars": [],
+                "round_num": 0,
+                "star_num": 3,
+                "is_fast": true
+              }
+            ],
+            "boss_stars": 4,
+            "mob_stars": 11
+          },
+          {
+            "group": {
+              "group_id": 39,
+              "begin_time": {
+                "year": 2026,
+                "month": 11,
+                "day": 1,
+                "hour": 4,
+                "minute": 0
+              },
+              "end_time": {
+                "year": 2026,
+                "month": 12,
+                "day": 1,
+                "hour": 4,
+                "minute": 0
+              },
+              "status": "Running",
+              "name_mi18n": "Synthetic period",
+              "game_version": "4.7",
+              "theme_pic_path": "https://example.invalid/art.png"
+            },
+            "boss_info": {
+              "maze_id": 9001,
+              "name_mi18n": "Synthetic king",
+              "hard_mode_name_mi18n": "Synthetic hard king",
+              "icon": "https://example.invalid/art.png"
+            },
+            "mob_infos": [
+              {
+                "maze_id": 9101,
+                "name": "Knight 1",
+                "monster_name": "Synthetic enemy 1",
+                "monster_icon": "https://example.invalid/art.png"
+              },
+              {
+                "maze_id": 9102,
+                "name": "Knight 2",
+                "monster_name": "Synthetic enemy 2",
+                "monster_icon": "https://example.invalid/art.png"
+              },
+              {
+                "maze_id": 9103,
+                "name": "Knight 3",
+                "monster_name": "Synthetic enemy 3",
+                "monster_icon": "https://example.invalid/art.png"
+              }
+            ],
+            "has_challenge_record": true,
+            "battle_num": 17,
+            "boss_record": {
+              "maze_id": 9001,
+              "has_challenge_record": true,
+              "challenge_time": {
+                "year": 2026,
+                "month": 11,
+                "day": 12,
+                "hour": 19,
+                "minute": 27
+              },
+              "avatars": [
+                {
+                  "id": 1001,
+                  "level": 80,
+                  "icon": "https://example.invalid/art.png",
+                  "rarity": 5,
+                  "element": "Ice",
+                  "rank": 0,
+                  "is_return_assist": false
+                },
+                {
+                  "id": 1002,
+                  "level": 80,
+                  "icon": "https://example.invalid/art.png",
+                  "rarity": 5,
+                  "element": "Ice",
+                  "rank": 1,
+                  "is_return_assist": false
+                },
+                {
+                  "id": 1003,
+                  "level": 80,
+                  "icon": "https://example.invalid/art.png",
+                  "rarity": 5,
+                  "element": "Ice",
+                  "rank": 2,
+                  "is_return_assist": false
+                },
+                {
+                  "id": 1004,
+                  "level": 80,
+                  "icon": "https://example.invalid/art.png",
+                  "rarity": 5,
+                  "element": "Ice",
+                  "rank": 3,
+                  "is_return_assist": true
+                }
+              ],
+              "buff": {
+                "id": 8001,
+                "name_mi18n": "Synthetic blessing",
+                "desc_mi18n": "Synthetic effect.",
+                "icon": "https://example.invalid/art.png"
+              },
+              "hard_mode": true,
+              "round_num": 7,
+              "star_num": 3,
+              "finish_color_medal": true,
+              "challenge_peak_rank_icon_type": "SyntheticMedal",
+              "challenge_peak_rank_icon": "https://example.invalid/art.png",
+              "record_unique_key": ""
+            },
+            "mob_records": [
+              {
+                "maze_id": 9101,
+                "has_challenge_record": true,
+                "challenge_time": {
+                  "year": 2026,
+                  "month": 11,
+                  "day": 12,
+                  "hour": 19,
+                  "minute": 27
+                },
+                "avatars": [
+                  {
+                    "id": 1001,
+                    "level": 80,
+                    "icon": "https://example.invalid/art.png",
+                    "rarity": 5,
+                    "element": "Ice",
+                    "rank": 0,
+                    "is_return_assist": false
+                  },
+                  {
+                    "id": 1002,
+                    "level": 80,
+                    "icon": "https://example.invalid/art.png",
+                    "rarity": 5,
+                    "element": "Ice",
+                    "rank": 1,
+                    "is_return_assist": false
+                  },
+                  {
+                    "id": 1003,
+                    "level": 80,
+                    "icon": "https://example.invalid/art.png",
+                    "rarity": 5,
+                    "element": "Ice",
+                    "rank": 2,
+                    "is_return_assist": false
+                  },
+                  {
+                    "id": 1004,
+                    "level": 80,
+                    "icon": "https://example.invalid/art.png",
+                    "rarity": 5,
+                    "element": "Ice",
+                    "rank": 3,
+                    "is_return_assist": true
+                  }
+                ],
+                "round_num": 4,
+                "star_num": 3,
+                "is_fast": false
+              },
+              {
+                "maze_id": 9102,
+                "has_challenge_record": true,
+                "challenge_time": {
+                  "year": 2026,
+                  "month": 11,
+                  "day": 12,
+                  "hour": 19,
+                  "minute": 27
+                },
+                "avatars": [
+                  {
+                    "id": 1001,
+                    "level": 80,
+                    "icon": "https://example.invalid/art.png",
+                    "rarity": 5,
+                    "element": "Ice",
+                    "rank": 0,
+                    "is_return_assist": false
+                  },
+                  {
+                    "id": 1002,
+                    "level": 80,
+                    "icon": "https://example.invalid/art.png",
+                    "rarity": 5,
+                    "element": "Ice",
+                    "rank": 1,
+                    "is_return_assist": false
+                  },
+                  {
+                    "id": 1003,
+                    "level": 80,
+                    "icon": "https://example.invalid/art.png",
+                    "rarity": 5,
+                    "element": "Ice",
+                    "rank": 2,
+                    "is_return_assist": false
+                  },
+                  {
+                    "id": 1004,
+                    "level": 80,
+                    "icon": "https://example.invalid/art.png",
+                    "rarity": 5,
+                    "element": "Ice",
+                    "rank": 3,
+                    "is_return_assist": true
+                  }
+                ],
+                "round_num": 5,
+                "star_num": 3,
+                "is_fast": false
+              },
+              {
+                "maze_id": 9103,
+                "has_challenge_record": true,
+                "challenge_time": null,
+                "avatars": [],
+                "round_num": 0,
+                "star_num": 3,
+                "is_fast": true
+              }
+            ],
+            "boss_stars": 4,
+            "mob_stars": 11
+          }
+        ],
+        "has_more_boss_record": false,
+        "challenge_peak_best_record_brief": {
+          "total_battle_num": 53,
+          "mob_stars": 8,
+          "boss_stars": 2,
+          "challenge_peak_rank_icon_type": "SyntheticBest",
+          "challenge_peak_rank_icon": "https://example.invalid/art.png"
+        },
+        "role": {
+          "server": "prod_official_eur",
+          "nickname": "Synthetic",
+          "level": 70,
+          "role_id": "123456789"
+        }
+      }
+    }
+  ],
+  "snapshot": {
+    "overview": {
+      "records": [
+        {
+          "group": {
+            "id": 41,
+            "start": {
+              "year": 2026,
+              "month": 11,
+              "day": 1,
+              "hour": 4,
+              "minute": 0
+            },
+            "end": {
+              "year": 2026,
+              "month": 12,
+              "day": 1,
+              "hour": 4,
+              "minute": 0
+            },
+            "status": "Running",
+            "name": "Synthetic period",
+            "gameVersion": "4.7"
+          },
+          "boss": {
+            "id": 9001,
+            "name": "Synthetic king",
+            "hardModeName": "Synthetic hard king"
+          },
+          "knights": [
+            {
+              "id": 9101,
+              "name": "Knight 1",
+              "monsterName": "Synthetic enemy 1"
+            },
+            {
+              "id": 9102,
+              "name": "Knight 2",
+              "monsterName": "Synthetic enemy 2"
+            },
+            {
+              "id": 9103,
+              "name": "Knight 3",
+              "monsterName": "Synthetic enemy 3"
+            }
+          ],
+          "hasRecord": true,
+          "battles": 17,
+          "bossRecord": {
+            "id": 9001,
+            "hasRecord": true,
+            "time": {
+              "year": 2026,
+              "month": 11,
+              "day": 12,
+              "hour": 19,
+              "minute": 27
+            },
+            "avatars": [
+              {
+                "id": 1001,
+                "level": 80,
+                "rarity": 5,
+                "element": "Ice",
+                "rank": 0,
+                "returnAssist": false
+              },
+              {
+                "id": 1002,
+                "level": 80,
+                "rarity": 5,
+                "element": "Ice",
+                "rank": 1,
+                "returnAssist": false
+              },
+              {
+                "id": 1003,
+                "level": 80,
+                "rarity": 5,
+                "element": "Ice",
+                "rank": 2,
+                "returnAssist": false
+              },
+              {
+                "id": 1004,
+                "level": 80,
+                "rarity": 5,
+                "element": "Ice",
+                "rank": 3,
+                "returnAssist": true
+              }
+            ],
+            "buff": {
+              "id": 8001,
+              "name": "Synthetic blessing",
+              "description": "Synthetic effect."
+            },
+            "hardMode": true,
+            "rounds": 7,
+            "stars": 3,
+            "colorMedal": true,
+            "medalType": "SyntheticMedal",
+            "recordKey": ""
+          },
+          "knightRecords": [
+            {
+              "id": 9101,
+              "hasRecord": true,
+              "time": {
+                "year": 2026,
+                "month": 11,
+                "day": 12,
+                "hour": 19,
+                "minute": 27
+              },
+              "avatars": [
+                {
+                  "id": 1001,
+                  "level": 80,
+                  "rarity": 5,
+                  "element": "Ice",
+                  "rank": 0,
+                  "returnAssist": false
+                },
+                {
+                  "id": 1002,
+                  "level": 80,
+                  "rarity": 5,
+                  "element": "Ice",
+                  "rank": 1,
+                  "returnAssist": false
+                },
+                {
+                  "id": 1003,
+                  "level": 80,
+                  "rarity": 5,
+                  "element": "Ice",
+                  "rank": 2,
+                  "returnAssist": false
+                },
+                {
+                  "id": 1004,
+                  "level": 80,
+                  "rarity": 5,
+                  "element": "Ice",
+                  "rank": 3,
+                  "returnAssist": true
+                }
+              ],
+              "rounds": 4,
+              "stars": 3,
+              "fast": false
+            },
+            {
+              "id": 9102,
+              "hasRecord": true,
+              "time": {
+                "year": 2026,
+                "month": 11,
+                "day": 12,
+                "hour": 19,
+                "minute": 27
+              },
+              "avatars": [
+                {
+                  "id": 1001,
+                  "level": 80,
+                  "rarity": 5,
+                  "element": "Ice",
+                  "rank": 0,
+                  "returnAssist": false
+                },
+                {
+                  "id": 1002,
+                  "level": 80,
+                  "rarity": 5,
+                  "element": "Ice",
+                  "rank": 1,
+                  "returnAssist": false
+                },
+                {
+                  "id": 1003,
+                  "level": 80,
+                  "rarity": 5,
+                  "element": "Ice",
+                  "rank": 2,
+                  "returnAssist": false
+                },
+                {
+                  "id": 1004,
+                  "level": 80,
+                  "rarity": 5,
+                  "element": "Ice",
+                  "rank": 3,
+                  "returnAssist": true
+                }
+              ],
+              "rounds": 5,
+              "stars": 3,
+              "fast": false
+            },
+            {
+              "id": 9103,
+              "hasRecord": true,
+              "time": null,
+              "avatars": [],
+              "rounds": 0,
+              "stars": 3,
+              "fast": true
+            }
+          ],
+          "bossStars": 4,
+          "knightStars": 11
+        }
+      ],
+      "hasMoreBossRecords": false,
+      "best": {
+        "battles": 53,
+        "knightStars": 8,
+        "bossStars": 2,
+        "medalType": "SyntheticBest"
+      }
+    },
+    "bossClearances": {
+      "records": [
+        {
+          "group": {
+            "id": 41,
+            "start": {
+              "year": 2026,
+              "month": 11,
+              "day": 1,
+              "hour": 4,
+              "minute": 0
+            },
+            "end": {
+              "year": 2026,
+              "month": 12,
+              "day": 1,
+              "hour": 4,
+              "minute": 0
+            },
+            "status": "Running",
+            "name": "Synthetic period",
+            "gameVersion": "4.7"
+          },
+          "boss": {
+            "id": 9001,
+            "name": "Synthetic king",
+            "hardModeName": "Synthetic hard king"
+          },
+          "knights": [],
+          "hasRecord": true,
+          "battles": 17,
+          "bossRecord": {
+            "id": 9001,
+            "hasRecord": true,
+            "time": {
+              "year": 2026,
+              "month": 11,
+              "day": 12,
+              "hour": 19,
+              "minute": 27
+            },
+            "avatars": [
+              {
+                "id": 1001,
+                "level": 80,
+                "rarity": 5,
+                "element": "Ice",
+                "rank": 0,
+                "returnAssist": false
+              },
+              {
+                "id": 1002,
+                "level": 80,
+                "rarity": 5,
+                "element": "Ice",
+                "rank": 1,
+                "returnAssist": false
+              },
+              {
+                "id": 1003,
+                "level": 80,
+                "rarity": 5,
+                "element": "Ice",
+                "rank": 2,
+                "returnAssist": false
+              },
+              {
+                "id": 1004,
+                "level": 80,
+                "rarity": 5,
+                "element": "Ice",
+                "rank": 3,
+                "returnAssist": true
+              }
+            ],
+            "buff": {
+              "id": 8001,
+              "name": "Synthetic blessing",
+              "description": "Synthetic effect."
+            },
+            "hardMode": true,
+            "rounds": 7,
+            "stars": 3,
+            "colorMedal": true,
+            "medalType": "SyntheticMedal",
+            "recordKey": "synthetic-clearance-A"
+          },
+          "knightRecords": [],
+          "bossStars": 4,
+          "knightStars": 11
+        },
+        {
+          "group": {
+            "id": 41,
+            "start": {
+              "year": 2026,
+              "month": 11,
+              "day": 1,
+              "hour": 4,
+              "minute": 0
+            },
+            "end": {
+              "year": 2026,
+              "month": 12,
+              "day": 1,
+              "hour": 4,
+              "minute": 0
+            },
+            "status": "Running",
+            "name": "Synthetic period",
+            "gameVersion": "4.7"
+          },
+          "boss": {
+            "id": 9001,
+            "name": "Synthetic king",
+            "hardModeName": "Synthetic hard king"
+          },
+          "knights": [],
+          "hasRecord": true,
+          "battles": 17,
+          "bossRecord": {
+            "id": 9001,
+            "hasRecord": true,
+            "time": {
+              "year": 2026,
+              "month": 11,
+              "day": 12,
+              "hour": 19,
+              "minute": 27
+            },
+            "avatars": [
+              {
+                "id": 1001,
+                "level": 80,
+                "rarity": 5,
+                "element": "Ice",
+                "rank": 0,
+                "returnAssist": false
+              },
+              {
+                "id": 1002,
+                "level": 80,
+                "rarity": 5,
+                "element": "Ice",
+                "rank": 1,
+                "returnAssist": false
+              },
+              {
+                "id": 1003,
+                "level": 80,
+                "rarity": 5,
+                "element": "Ice",
+                "rank": 2,
+                "returnAssist": false
+              },
+              {
+                "id": 1004,
+                "level": 80,
+                "rarity": 5,
+                "element": "Ice",
+                "rank": 3,
+                "returnAssist": true
+              }
+            ],
+            "buff": {
+              "id": 8001,
+              "name": "Synthetic blessing",
+              "description": "Synthetic effect."
+            },
+            "hardMode": true,
+            "rounds": 7,
+            "stars": 3,
+            "colorMedal": true,
+            "medalType": "SyntheticMedal",
+            "recordKey": "synthetic-clearance-B"
+          },
+          "knightRecords": [],
+          "bossStars": 4,
+          "knightStars": 11
+        }
+      ],
+      "hasMoreBossRecords": true,
+      "best": {
+        "battles": 53,
+        "knightStars": 8,
+        "bossStars": 2,
+        "medalType": "SyntheticBest"
+      }
+    },
+    "recentPeriods": {
+      "records": [
+        {
+          "group": {
+            "id": 41,
+            "start": {
+              "year": 2026,
+              "month": 11,
+              "day": 1,
+              "hour": 4,
+              "minute": 0
+            },
+            "end": {
+              "year": 2026,
+              "month": 12,
+              "day": 1,
+              "hour": 4,
+              "minute": 0
+            },
+            "status": "Running",
+            "name": "Synthetic period",
+            "gameVersion": "4.7"
+          },
+          "boss": {
+            "id": 9001,
+            "name": "Synthetic king",
+            "hardModeName": "Synthetic hard king"
+          },
+          "knights": [
+            {
+              "id": 9101,
+              "name": "Knight 1",
+              "monsterName": "Synthetic enemy 1"
+            },
+            {
+              "id": 9102,
+              "name": "Knight 2",
+              "monsterName": "Synthetic enemy 2"
+            },
+            {
+              "id": 9103,
+              "name": "Knight 3",
+              "monsterName": "Synthetic enemy 3"
+            }
+          ],
+          "hasRecord": true,
+          "battles": 17,
+          "bossRecord": {
+            "id": 9001,
+            "hasRecord": true,
+            "time": {
+              "year": 2026,
+              "month": 11,
+              "day": 12,
+              "hour": 19,
+              "minute": 27
+            },
+            "avatars": [
+              {
+                "id": 1001,
+                "level": 80,
+                "rarity": 5,
+                "element": "Ice",
+                "rank": 0,
+                "returnAssist": false
+              },
+              {
+                "id": 1002,
+                "level": 80,
+                "rarity": 5,
+                "element": "Ice",
+                "rank": 1,
+                "returnAssist": false
+              },
+              {
+                "id": 1003,
+                "level": 80,
+                "rarity": 5,
+                "element": "Ice",
+                "rank": 2,
+                "returnAssist": false
+              },
+              {
+                "id": 1004,
+                "level": 80,
+                "rarity": 5,
+                "element": "Ice",
+                "rank": 3,
+                "returnAssist": true
+              }
+            ],
+            "buff": {
+              "id": 8001,
+              "name": "Synthetic blessing",
+              "description": "Synthetic effect."
+            },
+            "hardMode": true,
+            "rounds": 7,
+            "stars": 3,
+            "colorMedal": true,
+            "medalType": "SyntheticMedal",
+            "recordKey": ""
+          },
+          "knightRecords": [
+            {
+              "id": 9101,
+              "hasRecord": true,
+              "time": {
+                "year": 2026,
+                "month": 11,
+                "day": 12,
+                "hour": 19,
+                "minute": 27
+              },
+              "avatars": [
+                {
+                  "id": 1001,
+                  "level": 80,
+                  "rarity": 5,
+                  "element": "Ice",
+                  "rank": 0,
+                  "returnAssist": false
+                },
+                {
+                  "id": 1002,
+                  "level": 80,
+                  "rarity": 5,
+                  "element": "Ice",
+                  "rank": 1,
+                  "returnAssist": false
+                },
+                {
+                  "id": 1003,
+                  "level": 80,
+                  "rarity": 5,
+                  "element": "Ice",
+                  "rank": 2,
+                  "returnAssist": false
+                },
+                {
+                  "id": 1004,
+                  "level": 80,
+                  "rarity": 5,
+                  "element": "Ice",
+                  "rank": 3,
+                  "returnAssist": true
+                }
+              ],
+              "rounds": 4,
+              "stars": 3,
+              "fast": false
+            },
+            {
+              "id": 9102,
+              "hasRecord": true,
+              "time": {
+                "year": 2026,
+                "month": 11,
+                "day": 12,
+                "hour": 19,
+                "minute": 27
+              },
+              "avatars": [
+                {
+                  "id": 1001,
+                  "level": 80,
+                  "rarity": 5,
+                  "element": "Ice",
+                  "rank": 0,
+                  "returnAssist": false
+                },
+                {
+                  "id": 1002,
+                  "level": 80,
+                  "rarity": 5,
+                  "element": "Ice",
+                  "rank": 1,
+                  "returnAssist": false
+                },
+                {
+                  "id": 1003,
+                  "level": 80,
+                  "rarity": 5,
+                  "element": "Ice",
+                  "rank": 2,
+                  "returnAssist": false
+                },
+                {
+                  "id": 1004,
+                  "level": 80,
+                  "rarity": 5,
+                  "element": "Ice",
+                  "rank": 3,
+                  "returnAssist": true
+                }
+              ],
+              "rounds": 5,
+              "stars": 3,
+              "fast": false
+            },
+            {
+              "id": 9103,
+              "hasRecord": true,
+              "time": null,
+              "avatars": [],
+              "rounds": 0,
+              "stars": 3,
+              "fast": true
+            }
+          ],
+          "bossStars": 4,
+          "knightStars": 11
+        },
+        {
+          "group": {
+            "id": 40,
+            "start": {
+              "year": 2026,
+              "month": 11,
+              "day": 1,
+              "hour": 4,
+              "minute": 0
+            },
+            "end": {
+              "year": 2026,
+              "month": 12,
+              "day": 1,
+              "hour": 4,
+              "minute": 0
+            },
+            "status": "Running",
+            "name": "Synthetic period",
+            "gameVersion": "4.7"
+          },
+          "boss": {
+            "id": 9001,
+            "name": "Synthetic king",
+            "hardModeName": "Synthetic hard king"
+          },
+          "knights": [
+            {
+              "id": 9101,
+              "name": "Knight 1",
+              "monsterName": "Synthetic enemy 1"
+            },
+            {
+              "id": 9102,
+              "name": "Knight 2",
+              "monsterName": "Synthetic enemy 2"
+            },
+            {
+              "id": 9103,
+              "name": "Knight 3",
+              "monsterName": "Synthetic enemy 3"
+            }
+          ],
+          "hasRecord": true,
+          "battles": 17,
+          "bossRecord": {
+            "id": 9001,
+            "hasRecord": true,
+            "time": {
+              "year": 2026,
+              "month": 11,
+              "day": 12,
+              "hour": 19,
+              "minute": 27
+            },
+            "avatars": [
+              {
+                "id": 1001,
+                "level": 80,
+                "rarity": 5,
+                "element": "Ice",
+                "rank": 0,
+                "returnAssist": false
+              },
+              {
+                "id": 1002,
+                "level": 80,
+                "rarity": 5,
+                "element": "Ice",
+                "rank": 1,
+                "returnAssist": false
+              },
+              {
+                "id": 1003,
+                "level": 80,
+                "rarity": 5,
+                "element": "Ice",
+                "rank": 2,
+                "returnAssist": false
+              },
+              {
+                "id": 1004,
+                "level": 80,
+                "rarity": 5,
+                "element": "Ice",
+                "rank": 3,
+                "returnAssist": true
+              }
+            ],
+            "buff": {
+              "id": 8001,
+              "name": "Synthetic blessing",
+              "description": "Synthetic effect."
+            },
+            "hardMode": true,
+            "rounds": 7,
+            "stars": 3,
+            "colorMedal": true,
+            "medalType": "SyntheticMedal",
+            "recordKey": ""
+          },
+          "knightRecords": [
+            {
+              "id": 9101,
+              "hasRecord": true,
+              "time": {
+                "year": 2026,
+                "month": 11,
+                "day": 12,
+                "hour": 19,
+                "minute": 27
+              },
+              "avatars": [
+                {
+                  "id": 1001,
+                  "level": 80,
+                  "rarity": 5,
+                  "element": "Ice",
+                  "rank": 0,
+                  "returnAssist": false
+                },
+                {
+                  "id": 1002,
+                  "level": 80,
+                  "rarity": 5,
+                  "element": "Ice",
+                  "rank": 1,
+                  "returnAssist": false
+                },
+                {
+                  "id": 1003,
+                  "level": 80,
+                  "rarity": 5,
+                  "element": "Ice",
+                  "rank": 2,
+                  "returnAssist": false
+                },
+                {
+                  "id": 1004,
+                  "level": 80,
+                  "rarity": 5,
+                  "element": "Ice",
+                  "rank": 3,
+                  "returnAssist": true
+                }
+              ],
+              "rounds": 4,
+              "stars": 3,
+              "fast": false
+            },
+            {
+              "id": 9102,
+              "hasRecord": true,
+              "time": {
+                "year": 2026,
+                "month": 11,
+                "day": 12,
+                "hour": 19,
+                "minute": 27
+              },
+              "avatars": [
+                {
+                  "id": 1001,
+                  "level": 80,
+                  "rarity": 5,
+                  "element": "Ice",
+                  "rank": 0,
+                  "returnAssist": false
+                },
+                {
+                  "id": 1002,
+                  "level": 80,
+                  "rarity": 5,
+                  "element": "Ice",
+                  "rank": 1,
+                  "returnAssist": false
+                },
+                {
+                  "id": 1003,
+                  "level": 80,
+                  "rarity": 5,
+                  "element": "Ice",
+                  "rank": 2,
+                  "returnAssist": false
+                },
+                {
+                  "id": 1004,
+                  "level": 80,
+                  "rarity": 5,
+                  "element": "Ice",
+                  "rank": 3,
+                  "returnAssist": true
+                }
+              ],
+              "rounds": 5,
+              "stars": 3,
+              "fast": false
+            },
+            {
+              "id": 9103,
+              "hasRecord": true,
+              "time": null,
+              "avatars": [],
+              "rounds": 0,
+              "stars": 3,
+              "fast": true
+            }
+          ],
+          "bossStars": 4,
+          "knightStars": 11
+        },
+        {
+          "group": {
+            "id": 39,
+            "start": {
+              "year": 2026,
+              "month": 11,
+              "day": 1,
+              "hour": 4,
+              "minute": 0
+            },
+            "end": {
+              "year": 2026,
+              "month": 12,
+              "day": 1,
+              "hour": 4,
+              "minute": 0
+            },
+            "status": "Running",
+            "name": "Synthetic period",
+            "gameVersion": "4.7"
+          },
+          "boss": {
+            "id": 9001,
+            "name": "Synthetic king",
+            "hardModeName": "Synthetic hard king"
+          },
+          "knights": [
+            {
+              "id": 9101,
+              "name": "Knight 1",
+              "monsterName": "Synthetic enemy 1"
+            },
+            {
+              "id": 9102,
+              "name": "Knight 2",
+              "monsterName": "Synthetic enemy 2"
+            },
+            {
+              "id": 9103,
+              "name": "Knight 3",
+              "monsterName": "Synthetic enemy 3"
+            }
+          ],
+          "hasRecord": true,
+          "battles": 17,
+          "bossRecord": {
+            "id": 9001,
+            "hasRecord": true,
+            "time": {
+              "year": 2026,
+              "month": 11,
+              "day": 12,
+              "hour": 19,
+              "minute": 27
+            },
+            "avatars": [
+              {
+                "id": 1001,
+                "level": 80,
+                "rarity": 5,
+                "element": "Ice",
+                "rank": 0,
+                "returnAssist": false
+              },
+              {
+                "id": 1002,
+                "level": 80,
+                "rarity": 5,
+                "element": "Ice",
+                "rank": 1,
+                "returnAssist": false
+              },
+              {
+                "id": 1003,
+                "level": 80,
+                "rarity": 5,
+                "element": "Ice",
+                "rank": 2,
+                "returnAssist": false
+              },
+              {
+                "id": 1004,
+                "level": 80,
+                "rarity": 5,
+                "element": "Ice",
+                "rank": 3,
+                "returnAssist": true
+              }
+            ],
+            "buff": {
+              "id": 8001,
+              "name": "Synthetic blessing",
+              "description": "Synthetic effect."
+            },
+            "hardMode": true,
+            "rounds": 7,
+            "stars": 3,
+            "colorMedal": true,
+            "medalType": "SyntheticMedal",
+            "recordKey": ""
+          },
+          "knightRecords": [
+            {
+              "id": 9101,
+              "hasRecord": true,
+              "time": {
+                "year": 2026,
+                "month": 11,
+                "day": 12,
+                "hour": 19,
+                "minute": 27
+              },
+              "avatars": [
+                {
+                  "id": 1001,
+                  "level": 80,
+                  "rarity": 5,
+                  "element": "Ice",
+                  "rank": 0,
+                  "returnAssist": false
+                },
+                {
+                  "id": 1002,
+                  "level": 80,
+                  "rarity": 5,
+                  "element": "Ice",
+                  "rank": 1,
+                  "returnAssist": false
+                },
+                {
+                  "id": 1003,
+                  "level": 80,
+                  "rarity": 5,
+                  "element": "Ice",
+                  "rank": 2,
+                  "returnAssist": false
+                },
+                {
+                  "id": 1004,
+                  "level": 80,
+                  "rarity": 5,
+                  "element": "Ice",
+                  "rank": 3,
+                  "returnAssist": true
+                }
+              ],
+              "rounds": 4,
+              "stars": 3,
+              "fast": false
+            },
+            {
+              "id": 9102,
+              "hasRecord": true,
+              "time": {
+                "year": 2026,
+                "month": 11,
+                "day": 12,
+                "hour": 19,
+                "minute": 27
+              },
+              "avatars": [
+                {
+                  "id": 1001,
+                  "level": 80,
+                  "rarity": 5,
+                  "element": "Ice",
+                  "rank": 0,
+                  "returnAssist": false
+                },
+                {
+                  "id": 1002,
+                  "level": 80,
+                  "rarity": 5,
+                  "element": "Ice",
+                  "rank": 1,
+                  "returnAssist": false
+                },
+                {
+                  "id": 1003,
+                  "level": 80,
+                  "rarity": 5,
+                  "element": "Ice",
+                  "rank": 2,
+                  "returnAssist": false
+                },
+                {
+                  "id": 1004,
+                  "level": 80,
+                  "rarity": 5,
+                  "element": "Ice",
+                  "rank": 3,
+                  "returnAssist": true
+                }
+              ],
+              "rounds": 5,
+              "stars": 3,
+              "fast": false
+            },
+            {
+              "id": 9103,
+              "hasRecord": true,
+              "time": null,
+              "avatars": [],
+              "rounds": 0,
+              "stars": 3,
+              "fast": true
+            }
+          ],
+          "bossStars": 4,
+          "knightStars": 11
+        }
+      ],
+      "hasMoreBossRecords": false,
+      "best": {
+        "battles": 53,
+        "knightStars": 8,
+        "bossStars": 2,
+        "medalType": "SyntheticBest"
+      }
+    }
+  }
+}

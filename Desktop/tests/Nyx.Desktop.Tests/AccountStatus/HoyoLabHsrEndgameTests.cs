@@ -20,7 +20,7 @@ public sealed class HoyoLabHsrEndgameTests
     internal static HoyoLabGameBundle Bundle(DateTimeOffset observedAt, PublisherRoleBinding? binding = null)
     {
         var selected = binding ?? Binding;
-        return new(2, "hsr", [new(new(selected, "Synthetic Trailblazer", "Europe"),
+        return new(HoyoLabGameBundleRules.SchemaVersion, "hsr", [new(new(selected, "Synthetic Trailblazer", "Europe"),
             new(null, null, null, null, null, observedAt, null, null), null, null,
             HsrEndgame: Snapshot())], selected, new(false, false, false, false, false, true, false, false), [], []);
     }
