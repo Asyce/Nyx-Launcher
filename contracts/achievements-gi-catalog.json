@@ -1,21 +1,21 @@
 {
   "schemaVersion": 1,
   "game": "gi",
-  "catalogVersion": "7.0",
-  "releasedVersion": "7.0",
-  "generatedAt": "2026-08-26T22:41:42.395Z",
-  "dataTimestamp": "2026-08-12T03:34:09.000Z",
+  "catalogVersion": "7.2",
+  "releasedVersion": "7.2",
+  "generatedAt": "2026-11-11T03:21:43.633Z",
+  "dataTimestamp": "2026-11-04T01:58:49.000Z",
   "source": {
     "name": "Paimon.moe achievement data",
     "repository": "https://github.com/MadeBaruna/paimon-moe",
-    "dataUrl": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/4a4a87452b8ea929553e4a72532cbc838a741e0c/src/data/achievement/en.json",
+    "dataUrl": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/4b873a6decad0384665084c69e9927a9fa266555/src/data/achievement/en.json",
     "license": "MIT",
     "licenseUrl": "https://github.com/MadeBaruna/paimon-moe/blob/main/LICENSE",
-    "commit": "4a4a87452b8ea929553e4a72532cbc838a741e0c"
+    "commit": "4b873a6decad0384665084c69e9927a9fa266555"
   },
-  "categoryCount": 73,
-  "achievementCount": 1844,
-  "count": 1844,
+  "categoryCount": 75,
+  "achievementCount": 1909,
+  "count": 1909,
   "categories": [
     {
       "id": "gi-0",
@@ -118,8 +118,8 @@
       },
       "icon": {
         "kind": "image",
-        "path": "/assets/achievements/gi/categories/718c3ef22613eaf5ea6ff8bf796ab0973f602a7b60c5eca190efb803bae40f59.webp",
-        "sourceKey": "UI_AchievementIcon_A001_Part5"
+        "path": "/assets/achievements/gi/categories/b5dee404823c8a611ab3002b609c5cce40e4a3a09a9de9c3ed319f4220440e65.png",
+        "sourceKey": "Achievement Mortal Travails Series V.png"
       }
     },
     {
@@ -988,8 +988,8 @@
       },
       "icon": {
         "kind": "image",
-        "path": "/assets/achievements/gi/categories/33f5553626677e821de9d3f3043d826ea80a0deaebe58c28d4b100de9806ba19.webp",
-        "sourceKey": "UI_AchievementIcon_A020"
+        "path": "/assets/achievements/gi/categories/c531c2227f46073c12c3ead48873560d255b8be6e9367c016b36a6f7fb8ab694.png",
+        "sourceKey": "Achievement Repertoire of Myriad Melodies.png"
       }
     },
     {
@@ -1098,10 +1098,25 @@
       }
     },
     {
+      "id": "gi-73",
+      "sourceId": "73",
+      "name": "Snezhnaya: Sacred City of Ice and Pale Star (II)",
+      "sortOrder": 73,
+      "symbol": {
+        "kind": "monogram",
+        "value": "SS"
+      },
+      "icon": {
+        "kind": "image",
+        "path": "/assets/achievements/gi/categories/f76c046691385888bad7692d96eff04d3eb87291f5d17d1541b77bf7a3e80ef3.webp",
+        "sourceKey": "UI_AchievementIcon_A026_Part2"
+      }
+    },
+    {
       "id": "gi-70",
       "sourceId": "70",
-      "name": "Land of Surging Shadows",
-      "sortOrder": 73,
+      "name": "Land of Surging Shadows (I)",
+      "sortOrder": 74,
       "symbol": {
         "kind": "monogram",
         "value": "LS"
@@ -1110,6 +1125,21 @@
         "kind": "image",
         "path": "/assets/achievements/gi/categories/33b37898d6f5531d2bcf124368e132a1ea695ddc2650be77e35bcc6a31763cda.webp",
         "sourceKey": "UI_AchievementIcon_A027"
+      }
+    },
+    {
+      "id": "gi-74",
+      "sourceId": "74",
+      "name": "Land of Surging Shadows (II)",
+      "sortOrder": 75,
+      "symbol": {
+        "kind": "monogram",
+        "value": "LS"
+      },
+      "icon": {
+        "kind": "image",
+        "path": "/assets/achievements/gi/categories/6082d107335e874f0d9528e8224b59051a6af28f12b8c050a0743f288274533a.webp",
+        "sourceKey": "UI_AchievementIcon_A027_Part2"
       }
     }
   ],
@@ -7759,6 +7789,215 @@
       "sortOrder": 591
     },
     {
+      "id": "81732",
+      "categoryId": "gi-0",
+      "name": "Winter Night's Letter",
+      "description": "Complete \"Secret Tsarist Assignment: Part I.\"",
+      "reward": 5,
+      "version": "7.1",
+      "stage": 1,
+      "stageCount": 1,
+      "sortOrder": 592
+    },
+    {
+      "id": "81733",
+      "categoryId": "gi-0",
+      "name": "Las Palabras Andantes",
+      "description": "Record tales of times gone by from eastern Snezhnaya in your Field Notes.",
+      "reward": 5,
+      "version": "7.2",
+      "stage": 1,
+      "stageCount": 1,
+      "sortOrder": 593
+    },
+    {
+      "id": "81734",
+      "categoryId": "gi-0",
+      "name": "A Crack Rings Through the Kristall",
+      "description": "Record the full story of the events in Novokitezhgrad in your Field Notes.",
+      "reward": 5,
+      "version": "7.2",
+      "stage": 1,
+      "stageCount": 1,
+      "sortOrder": 594
+    },
+    {
+      "id": "81735",
+      "categoryId": "gi-0",
+      "name": "Gold Miner",
+      "description": "Destroy a rock surrounding a Kristall deposit for the first time.",
+      "reward": 5,
+      "version": "7.2",
+      "stage": 1,
+      "stageCount": 1,
+      "sortOrder": 595
+    },
+    {
+      "id": "81736",
+      "categoryId": "gi-0",
+      "name": "Putting Holes in the Planet",
+      "description": "Destroy a truly staggering number of rocks surrounding Kristall deposits.",
+      "reward": 5,
+      "version": "7.2",
+      "stage": 1,
+      "stageCount": 1,
+      "sortOrder": 596
+    },
+    {
+      "id": "81738",
+      "categoryId": "gi-0",
+      "name": "Mjollnir?",
+      "description": "Hurl a Prime Ice Construct: Pickaxe to smash a distant rock.",
+      "reward": 5,
+      "version": "7.2",
+      "stage": 1,
+      "stageCount": 1,
+      "sortOrder": 597
+    },
+    {
+      "id": "81739",
+      "categoryId": "gi-0",
+      "name": "Who Needs a Magic Wand...?",
+      "description": "Take control of a Rapid-Fire Autocannon for the first time.",
+      "reward": 5,
+      "version": "7.2",
+      "stage": 1,
+      "stageCount": 1,
+      "sortOrder": 598
+    },
+    {
+      "id": "81740",
+      "categoryId": "gi-0",
+      "name": "Two Heroes of the Old City",
+      "description": "Defeat the two corrupted guardians of Old Kitezhgrad.",
+      "reward": 5,
+      "version": "7.2",
+      "stage": 1,
+      "stageCount": 1,
+      "sortOrder": 599
+    },
+    {
+      "id": "81741",
+      "categoryId": "gi-0",
+      "name": "A Faded Shadow in the Ice",
+      "description": "Perhaps the way everything was reshaped had a prototype all along...",
+      "reward": 5,
+      "version": "7.2",
+      "stage": 1,
+      "stageCount": 1,
+      "sortOrder": 600
+    },
+    {
+      "id": "81742",
+      "categoryId": "gi-0",
+      "name": "The Legendary Commute",
+      "description": "Make your way through downtown Novokitezhgrad at breakneck speed.",
+      "reward": 5,
+      "version": "7.2",
+      "stage": 1,
+      "stageCount": 1,
+      "sortOrder": 601
+    },
+    {
+      "id": "81743",
+      "categoryId": "gi-0",
+      "name": "Tales of Pearls Beneath the Dust",
+      "description": "Sell every consignment item unearthed during your excavations...",
+      "reward": 5,
+      "version": "7.2",
+      "stage": 1,
+      "stageCount": 1,
+      "sortOrder": 602
+    },
+    {
+      "id": "81744",
+      "categoryId": "gi-0",
+      "name": "No Secrets Left in Shadow",
+      "description": "Discover and illuminate every secret message left behind by the ancient fae.",
+      "reward": 5,
+      "version": "7.2",
+      "stage": 1,
+      "stageCount": 1,
+      "sortOrder": 603
+    },
+    {
+      "id": "81745",
+      "categoryId": "gi-0",
+      "name": "Where Kristall Runs Like Water",
+      "description": "Reach Novokitezhgrad, the metropolis of fae and Kristall.",
+      "reward": 5,
+      "version": "7.2",
+      "stage": 1,
+      "stageCount": 1,
+      "sortOrder": 604
+    },
+    {
+      "id": "81746",
+      "categoryId": "gi-0",
+      "name": "So the Waters Were Healed Unto This Day",
+      "description": "Restore the underground water supply beneath Novokitezhgrad.",
+      "reward": 5,
+      "version": "7.2",
+      "stage": 1,
+      "stageCount": 1,
+      "sortOrder": 605
+    },
+    {
+      "id": "81747",
+      "categoryId": "gi-0",
+      "name": "Virtua Cop...?",
+      "description": "Escape the Shadow Realm aboard a minecart.",
+      "reward": 5,
+      "version": "7.2",
+      "stage": 1,
+      "stageCount": 1,
+      "sortOrder": 606
+    },
+    {
+      "id": "81749",
+      "categoryId": "gi-0",
+      "name": "As Calamity Melts Away Like Black Snow",
+      "description": "Purge the Blightkristall from both rifts across the icefield.",
+      "reward": 5,
+      "version": "7.2",
+      "stage": 1,
+      "stageCount": 1,
+      "sortOrder": 607
+    },
+    {
+      "id": "81753",
+      "categoryId": "gi-0",
+      "name": "The Hall Where Death Is Mirrored",
+      "description": "Reach the depths beneath the fallen bones of the great beast, within the wing-shaped peaks.",
+      "reward": 5,
+      "version": "7.2",
+      "stage": 1,
+      "stageCount": 1,
+      "sortOrder": 608
+    },
+    {
+      "id": "81755",
+      "categoryId": "gi-0",
+      "name": "The Envoy Has Arrived",
+      "description": "Complete \"Secret Tsarist Assignment: Part II.\"",
+      "reward": 5,
+      "version": "7.2",
+      "stage": 1,
+      "stageCount": 1,
+      "sortOrder": 609
+    },
+    {
+      "id": "81756",
+      "categoryId": "gi-0",
+      "name": "When the Iron Tree Blooms",
+      "description": "Help the crystal tree grow in a place where sunlight never reaches.",
+      "reward": 5,
+      "version": "7.2",
+      "stage": 1,
+      "stageCount": 1,
+      "sortOrder": 610
+    },
+    {
       "id": "82008",
       "categoryId": "gi-0",
       "name": "Juggernaut",
@@ -7767,7 +8006,7 @@
       "version": "1.0",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 592
+      "sortOrder": 611
     },
     {
       "id": "82009",
@@ -7778,7 +8017,7 @@
       "version": "1.0",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 593
+      "sortOrder": 612
     },
     {
       "id": "82010",
@@ -7789,7 +8028,7 @@
       "version": "1.0",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 594
+      "sortOrder": 613
     },
     {
       "id": "82012",
@@ -7800,7 +8039,7 @@
       "version": "1.0",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 595
+      "sortOrder": 614
     },
     {
       "id": "82013",
@@ -7811,7 +8050,7 @@
       "version": "1.0",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 596
+      "sortOrder": 615
     },
     {
       "id": "82014",
@@ -7822,7 +8061,7 @@
       "version": "1.0",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 597
+      "sortOrder": 616
     },
     {
       "id": "82015",
@@ -7833,7 +8072,7 @@
       "version": "1.0",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 598
+      "sortOrder": 617
     },
     {
       "id": "82017",
@@ -7844,7 +8083,7 @@
       "version": "1.0",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 599
+      "sortOrder": 618
     },
     {
       "id": "82040",
@@ -7855,7 +8094,7 @@
       "version": "1.0",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 600
+      "sortOrder": 619
     },
     {
       "id": "82041",
@@ -7866,7 +8105,7 @@
       "version": "1.0",
       "stage": 1,
       "stageCount": 3,
-      "sortOrder": 601
+      "sortOrder": 620
     },
     {
       "id": "82042",
@@ -7877,7 +8116,7 @@
       "version": "1.0",
       "stage": 2,
       "stageCount": 3,
-      "sortOrder": 601
+      "sortOrder": 620
     },
     {
       "id": "82043",
@@ -7888,7 +8127,7 @@
       "version": "1.0",
       "stage": 3,
       "stageCount": 3,
-      "sortOrder": 601
+      "sortOrder": 620
     },
     {
       "id": "82052",
@@ -7899,7 +8138,7 @@
       "version": "1.0",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 602
+      "sortOrder": 621
     },
     {
       "id": "82063",
@@ -7910,7 +8149,7 @@
       "version": "1.0",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 603
+      "sortOrder": 622
     },
     {
       "id": "82064",
@@ -7921,7 +8160,7 @@
       "version": "1.0",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 604
+      "sortOrder": 623
     },
     {
       "id": "82065",
@@ -7932,7 +8171,7 @@
       "version": "1.0",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 605
+      "sortOrder": 624
     },
     {
       "id": "82074",
@@ -7943,7 +8182,7 @@
       "version": "1.3",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 606
+      "sortOrder": 625
     },
     {
       "id": "82075",
@@ -7954,7 +8193,7 @@
       "version": "1.3",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 607
+      "sortOrder": 626
     },
     {
       "id": "82076",
@@ -7965,7 +8204,7 @@
       "version": "1.3",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 608
+      "sortOrder": 627
     },
     {
       "id": "82077",
@@ -7976,7 +8215,7 @@
       "version": "1.3",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 609
+      "sortOrder": 628
     },
     {
       "id": "82078",
@@ -7987,7 +8226,7 @@
       "version": "1.3",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 610
+      "sortOrder": 629
     },
     {
       "id": "82079",
@@ -7998,7 +8237,7 @@
       "version": "1.3",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 611
+      "sortOrder": 630
     },
     {
       "id": "82080",
@@ -8009,7 +8248,7 @@
       "version": "1.3",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 612
+      "sortOrder": 631
     },
     {
       "id": "82081",
@@ -8020,7 +8259,7 @@
       "version": "1.3",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 613
+      "sortOrder": 632
     },
     {
       "id": "82082",
@@ -8031,7 +8270,7 @@
       "version": "1.3",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 614
+      "sortOrder": 633
     },
     {
       "id": "82083",
@@ -8042,7 +8281,7 @@
       "version": "1.3",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 615
+      "sortOrder": 634
     },
     {
       "id": "82084",
@@ -8053,7 +8292,7 @@
       "version": "1.3",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 616
+      "sortOrder": 635
     },
     {
       "id": "82085",
@@ -8064,7 +8303,7 @@
       "version": "1.3",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 617
+      "sortOrder": 636
     },
     {
       "id": "82086",
@@ -8075,7 +8314,7 @@
       "version": "1.3",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 618
+      "sortOrder": 637
     },
     {
       "id": "82087",
@@ -8086,7 +8325,7 @@
       "version": "1.3",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 619
+      "sortOrder": 638
     },
     {
       "id": "82088",
@@ -8097,7 +8336,7 @@
       "version": "1.5",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 620
+      "sortOrder": 639
     },
     {
       "id": "82089",
@@ -8108,7 +8347,7 @@
       "version": "1.5",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 621
+      "sortOrder": 640
     },
     {
       "id": "82090",
@@ -8119,7 +8358,7 @@
       "version": "1.5",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 622
+      "sortOrder": 641
     },
     {
       "id": "82099",
@@ -8130,7 +8369,7 @@
       "version": "2.0",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 623
+      "sortOrder": 642
     },
     {
       "id": "82100",
@@ -8141,7 +8380,7 @@
       "version": "2.0",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 624
+      "sortOrder": 643
     },
     {
       "id": "82101",
@@ -8152,7 +8391,7 @@
       "version": "2.0",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 625
+      "sortOrder": 644
     },
     {
       "id": "82102",
@@ -8163,7 +8402,7 @@
       "version": "2.0",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 626
+      "sortOrder": 645
     },
     {
       "id": "82103",
@@ -8174,7 +8413,7 @@
       "version": "2.0",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 627
+      "sortOrder": 646
     },
     {
       "id": "82104",
@@ -8185,7 +8424,7 @@
       "version": "2.0",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 628
+      "sortOrder": 647
     },
     {
       "id": "82105",
@@ -8196,7 +8435,7 @@
       "version": "2.0",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 629
+      "sortOrder": 648
     },
     {
       "id": "82106",
@@ -8207,7 +8446,7 @@
       "version": "2.0",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 630
+      "sortOrder": 649
     },
     {
       "id": "82107",
@@ -8218,7 +8457,7 @@
       "version": "2.0",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 631
+      "sortOrder": 650
     },
     {
       "id": "82108",
@@ -8229,7 +8468,7 @@
       "version": "2.0",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 632
+      "sortOrder": 651
     },
     {
       "id": "82110",
@@ -8240,7 +8479,7 @@
       "version": "2.1",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 633
+      "sortOrder": 652
     },
     {
       "id": "82111",
@@ -8251,7 +8490,7 @@
       "version": "2.1",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 634
+      "sortOrder": 653
     },
     {
       "id": "82112",
@@ -8262,7 +8501,7 @@
       "version": "2.1",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 635
+      "sortOrder": 654
     },
     {
       "id": "82113",
@@ -8273,7 +8512,7 @@
       "version": "2.1",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 636
+      "sortOrder": 655
     },
     {
       "id": "82114",
@@ -8284,7 +8523,7 @@
       "version": "2.1",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 637
+      "sortOrder": 656
     },
     {
       "id": "82121",
@@ -8295,7 +8534,7 @@
       "version": "2.5",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 638
+      "sortOrder": 657
     },
     {
       "id": "82122",
@@ -8306,7 +8545,7 @@
       "version": "2.5",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 639
+      "sortOrder": 658
     },
     {
       "id": "82123",
@@ -8317,7 +8556,7 @@
       "version": "2.5",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 640
+      "sortOrder": 659
     },
     {
       "id": "82124",
@@ -8328,7 +8567,7 @@
       "version": "2.5",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 641
+      "sortOrder": 660
     },
     {
       "id": "82125",
@@ -8339,7 +8578,7 @@
       "version": "2.5",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 642
+      "sortOrder": 661
     },
     {
       "id": "82127",
@@ -8350,7 +8589,7 @@
       "version": "2.6",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 643
+      "sortOrder": 662
     },
     {
       "id": "82129",
@@ -8361,7 +8600,7 @@
       "version": "3.0",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 644
+      "sortOrder": 663
     },
     {
       "id": "82130",
@@ -8372,7 +8611,7 @@
       "version": "3.0",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 645
+      "sortOrder": 664
     },
     {
       "id": "82131",
@@ -8383,7 +8622,7 @@
       "version": "3.0",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 646
+      "sortOrder": 665
     },
     {
       "id": "82132",
@@ -8394,7 +8633,7 @@
       "version": "3.0",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 647
+      "sortOrder": 666
     },
     {
       "id": "82133",
@@ -8405,7 +8644,7 @@
       "version": "3.0",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 648
+      "sortOrder": 667
     },
     {
       "id": "82142",
@@ -8416,7 +8655,7 @@
       "version": "3.1",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 649
+      "sortOrder": 668
     },
     {
       "id": "82143",
@@ -8427,7 +8666,7 @@
       "version": "3.1",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 650
+      "sortOrder": 669
     },
     {
       "id": "82144",
@@ -8438,7 +8677,7 @@
       "version": "3.1",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 651
+      "sortOrder": 670
     },
     {
       "id": "82145",
@@ -8449,7 +8688,7 @@
       "version": "3.1",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 652
+      "sortOrder": 671
     },
     {
       "id": "82155",
@@ -8460,7 +8699,7 @@
       "version": "3.2",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 653
+      "sortOrder": 672
     },
     {
       "id": "82156",
@@ -8471,7 +8710,7 @@
       "version": "3.2",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 654
+      "sortOrder": 673
     },
     {
       "id": "82157",
@@ -8482,7 +8721,7 @@
       "version": "3.2",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 655
+      "sortOrder": 674
     },
     {
       "id": "82158",
@@ -8493,7 +8732,7 @@
       "version": "3.2",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 656
+      "sortOrder": 675
     },
     {
       "id": "82160",
@@ -8504,7 +8743,7 @@
       "version": "3.4",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 657
+      "sortOrder": 676
     },
     {
       "id": "82168",
@@ -8515,7 +8754,7 @@
       "version": "3.6",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 658
+      "sortOrder": 677
     },
     {
       "id": "82175",
@@ -8526,7 +8765,7 @@
       "version": "4.0",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 659
+      "sortOrder": 678
     },
     {
       "id": "82176",
@@ -8537,7 +8776,7 @@
       "version": "4.0",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 660
+      "sortOrder": 679
     },
     {
       "id": "82177",
@@ -8548,7 +8787,7 @@
       "version": "4.0",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 661
+      "sortOrder": 680
     },
     {
       "id": "82178",
@@ -8559,7 +8798,7 @@
       "version": "4.0",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 662
+      "sortOrder": 681
     },
     {
       "id": "82180",
@@ -8570,7 +8809,7 @@
       "version": "4.0",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 663
+      "sortOrder": 682
     },
     {
       "id": "82179",
@@ -8581,7 +8820,7 @@
       "version": "4.0",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 664
+      "sortOrder": 683
     },
     {
       "id": "82187",
@@ -8592,7 +8831,7 @@
       "version": "4.2",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 665
+      "sortOrder": 684
     },
     {
       "id": "82188",
@@ -8603,7 +8842,7 @@
       "version": "4.2",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 666
+      "sortOrder": 685
     },
     {
       "id": "82189",
@@ -8614,7 +8853,7 @@
       "version": "4.4",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 667
+      "sortOrder": 686
     },
     {
       "id": "82190",
@@ -8625,7 +8864,7 @@
       "version": "4.6",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 668
+      "sortOrder": 687
     },
     {
       "id": "82191",
@@ -8636,7 +8875,7 @@
       "version": "4.6",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 669
+      "sortOrder": 688
     },
     {
       "id": "82192",
@@ -8647,7 +8886,7 @@
       "version": "4.6",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 670
+      "sortOrder": 689
     },
     {
       "id": "82250",
@@ -8658,7 +8897,7 @@
       "version": "5.0",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 671
+      "sortOrder": 690
     },
     {
       "id": "82251",
@@ -8669,7 +8908,7 @@
       "version": "5.0",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 672
+      "sortOrder": 691
     },
     {
       "id": "82252",
@@ -8680,7 +8919,7 @@
       "version": "5.1",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 673
+      "sortOrder": 692
     },
     {
       "id": "82253",
@@ -8691,7 +8930,7 @@
       "version": "5.2",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 674
+      "sortOrder": 693
     },
     {
       "id": "82294",
@@ -8702,7 +8941,7 @@
       "version": "5.5",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 675
+      "sortOrder": 694
     },
     {
       "id": "82295",
@@ -8713,7 +8952,7 @@
       "version": "5.5",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 676
+      "sortOrder": 695
     },
     {
       "id": "82296",
@@ -8724,7 +8963,7 @@
       "version": "5.6",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 677
+      "sortOrder": 696
     },
     {
       "id": "82297",
@@ -8735,7 +8974,7 @@
       "version": "5.6",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 678
+      "sortOrder": 697
     },
     {
       "id": "82298",
@@ -8746,7 +8985,7 @@
       "version": "6.0",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 679
+      "sortOrder": 698
     },
     {
       "id": "82299",
@@ -8757,7 +8996,7 @@
       "version": "6.0",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 680
+      "sortOrder": 699
     },
     {
       "id": "82300",
@@ -8768,7 +9007,7 @@
       "version": "6.0",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 681
+      "sortOrder": 700
     },
     {
       "id": "82301",
@@ -8779,7 +9018,7 @@
       "version": "6.0",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 682
+      "sortOrder": 701
     },
     {
       "id": "82302",
@@ -8790,7 +9029,7 @@
       "version": "6.1",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 683
+      "sortOrder": 702
     },
     {
       "id": "82303",
@@ -8801,7 +9040,7 @@
       "version": "6.2",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 684
+      "sortOrder": 703
     },
     {
       "id": "82304",
@@ -8812,7 +9051,7 @@
       "version": "6.3",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 685
+      "sortOrder": 704
     },
     {
       "id": "82305",
@@ -8823,7 +9062,7 @@
       "version": "6.3",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 686
+      "sortOrder": 705
     },
     {
       "id": "82306",
@@ -8834,7 +9073,7 @@
       "version": "6.3",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 687
+      "sortOrder": 706
     },
     {
       "id": "82307",
@@ -8845,7 +9084,7 @@
       "version": "6.4",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 688
+      "sortOrder": 707
     },
     {
       "id": "82308",
@@ -8856,7 +9095,7 @@
       "version": "6.5",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 689
+      "sortOrder": 708
     },
     {
       "id": "82309",
@@ -8867,7 +9106,7 @@
       "version": "6.6",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 690
+      "sortOrder": 709
     },
     {
       "id": "82310",
@@ -8878,7 +9117,7 @@
       "version": "7.0",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 691
+      "sortOrder": 710
     },
     {
       "id": "82311",
@@ -8889,7 +9128,29 @@
       "version": "7.0",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 692
+      "sortOrder": 711
+    },
+    {
+      "id": "82312",
+      "categoryId": "gi-0",
+      "name": "\"Passion Ablaze\"",
+      "description": "Break Guardian Blade of Drifting Snow's \"Ice Coffin\" using only Pyro attacks.",
+      "reward": 5,
+      "version": "7.1",
+      "stage": 1,
+      "stageCount": 1,
+      "sortOrder": 712
+    },
+    {
+      "id": "82313",
+      "categoryId": "gi-0",
+      "name": "While the Drink Is Still Warm...",
+      "description": "Defeat the Wavebinder while it is in its Valiant state...",
+      "reward": 5,
+      "version": "7.2",
+      "stage": 1,
+      "stageCount": 1,
+      "sortOrder": 713
     },
     {
       "id": "84000",
@@ -8900,7 +9161,7 @@
       "version": "1.0",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 693
+      "sortOrder": 714
     },
     {
       "id": "84001",
@@ -8911,7 +9172,7 @@
       "version": "1.0",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 694
+      "sortOrder": 715
     },
     {
       "id": "84002",
@@ -8922,7 +9183,7 @@
       "version": "1.0",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 695
+      "sortOrder": 716
     },
     {
       "id": "84003",
@@ -8933,7 +9194,7 @@
       "version": "1.0",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 696
+      "sortOrder": 717
     },
     {
       "id": "84004",
@@ -8944,7 +9205,7 @@
       "version": "1.0",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 697
+      "sortOrder": 718
     },
     {
       "id": "84005",
@@ -8955,7 +9216,7 @@
       "version": "1.0",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 698
+      "sortOrder": 719
     },
     {
       "id": "84006",
@@ -8966,7 +9227,7 @@
       "version": "1.0",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 699
+      "sortOrder": 720
     },
     {
       "id": "84007",
@@ -8977,7 +9238,7 @@
       "version": "1.0",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 700
+      "sortOrder": 721
     },
     {
       "id": "84008",
@@ -8988,7 +9249,7 @@
       "version": "1.0",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 701
+      "sortOrder": 722
     },
     {
       "id": "84009",
@@ -8999,7 +9260,7 @@
       "version": "1.0",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 702
+      "sortOrder": 723
     },
     {
       "id": "84010",
@@ -9010,7 +9271,7 @@
       "version": "1.0",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 703
+      "sortOrder": 724
     },
     {
       "id": "84011",
@@ -9021,7 +9282,7 @@
       "version": "1.0",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 704
+      "sortOrder": 725
     },
     {
       "id": "84012",
@@ -9032,7 +9293,7 @@
       "version": "1.0",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 705
+      "sortOrder": 726
     },
     {
       "id": "84013",
@@ -9043,7 +9304,7 @@
       "version": "1.0",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 706
+      "sortOrder": 727
     },
     {
       "id": "84014",
@@ -9054,7 +9315,7 @@
       "version": "1.0",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 707
+      "sortOrder": 728
     },
     {
       "id": "84015",
@@ -9065,7 +9326,7 @@
       "version": "1.0",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 708
+      "sortOrder": 729
     },
     {
       "id": "84016",
@@ -9076,7 +9337,7 @@
       "version": "1.0",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 709
+      "sortOrder": 730
     },
     {
       "id": "84017",
@@ -9087,7 +9348,7 @@
       "version": "1.0",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 710
+      "sortOrder": 731
     },
     {
       "id": "84018",
@@ -9098,7 +9359,7 @@
       "version": "1.1",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 711
+      "sortOrder": 732
     },
     {
       "id": "84019",
@@ -9109,7 +9370,7 @@
       "version": "1.1",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 712
+      "sortOrder": 733
     },
     {
       "id": "84020",
@@ -9120,7 +9381,7 @@
       "version": "1.1",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 713
+      "sortOrder": 734
     },
     {
       "id": "84021",
@@ -9131,7 +9392,7 @@
       "version": "1.1",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 714
+      "sortOrder": 735
     },
     {
       "id": "84022",
@@ -9142,7 +9403,7 @@
       "version": "1.1",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 715
+      "sortOrder": 736
     },
     {
       "id": "84023",
@@ -9153,7 +9414,7 @@
       "version": "1.1",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 716
+      "sortOrder": 737
     },
     {
       "id": "84024",
@@ -9164,7 +9425,7 @@
       "version": "1.1",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 717
+      "sortOrder": 738
     },
     {
       "id": "84508",
@@ -9175,7 +9436,7 @@
       "version": "1.0",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 718
+      "sortOrder": 739
     },
     {
       "id": "84509",
@@ -9186,7 +9447,7 @@
       "version": "1.0",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 719
+      "sortOrder": 740
     },
     {
       "id": "84510",
@@ -9197,7 +9458,7 @@
       "version": "1.0",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 720
+      "sortOrder": 741
     },
     {
       "id": "84512",
@@ -9208,7 +9469,7 @@
       "version": "1.0",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 721
+      "sortOrder": 742
     },
     {
       "id": "84513",
@@ -9219,7 +9480,7 @@
       "version": "1.0",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 722
+      "sortOrder": 743
     },
     {
       "id": "84514",
@@ -9230,7 +9491,7 @@
       "version": "1.0",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 723
+      "sortOrder": 744
     },
     {
       "id": "84515",
@@ -9241,7 +9502,7 @@
       "version": "1.0",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 724
+      "sortOrder": 745
     },
     {
       "id": "84516",
@@ -9252,7 +9513,7 @@
       "version": "1.0",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 725
+      "sortOrder": 746
     },
     {
       "id": "84518",
@@ -9263,7 +9524,7 @@
       "version": "1.0",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 726
+      "sortOrder": 747
     },
     {
       "id": "84519",
@@ -9274,7 +9535,7 @@
       "version": "1.0",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 727
+      "sortOrder": 748
     },
     {
       "id": "84520",
@@ -9285,7 +9546,7 @@
       "version": "1.0",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 728
+      "sortOrder": 749
     },
     {
       "id": "84522",
@@ -9296,7 +9557,7 @@
       "version": "1.0",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 729
+      "sortOrder": 750
     },
     {
       "id": "84523",
@@ -9307,7 +9568,7 @@
       "version": "1.0",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 730
+      "sortOrder": 751
     },
     {
       "id": "84524",
@@ -9318,7 +9579,7 @@
       "version": "1.0",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 731
+      "sortOrder": 752
     },
     {
       "id": "84525",
@@ -9329,7 +9590,7 @@
       "version": "1.0",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 732
+      "sortOrder": 753
     },
     {
       "id": "84526",
@@ -9340,7 +9601,7 @@
       "version": "1.0",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 733
+      "sortOrder": 754
     },
     {
       "id": "84527",
@@ -9351,7 +9612,7 @@
       "version": "1.0",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 734
+      "sortOrder": 755
     },
     {
       "id": "84528",
@@ -9362,7 +9623,7 @@
       "version": "2.0",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 735
+      "sortOrder": 756
     },
     {
       "id": "84529",
@@ -9373,7 +9634,7 @@
       "version": "2.0",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 736
+      "sortOrder": 757
     },
     {
       "id": "84530",
@@ -9384,7 +9645,7 @@
       "version": "2.0",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 737
+      "sortOrder": 758
     },
     {
       "id": "84531",
@@ -9395,7 +9656,7 @@
       "version": "2.0",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 738
+      "sortOrder": 759
     },
     {
       "id": "84532",
@@ -9406,7 +9667,7 @@
       "version": "2.0",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 739
+      "sortOrder": 760
     },
     {
       "id": "84533",
@@ -9417,7 +9678,7 @@
       "version": "2.0",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 740
+      "sortOrder": 761
     },
     {
       "id": "84534",
@@ -9428,7 +9689,7 @@
       "version": "2.0",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 741
+      "sortOrder": 762
     },
     {
       "id": "84535",
@@ -9439,7 +9700,7 @@
       "version": "2.0",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 742
+      "sortOrder": 763
     },
     {
       "id": "84536",
@@ -9450,7 +9711,7 @@
       "version": "2.0",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 743
+      "sortOrder": 764
     },
     {
       "id": "84537",
@@ -9461,7 +9722,7 @@
       "version": "2.0",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 744
+      "sortOrder": 765
     },
     {
       "id": "84538",
@@ -9472,7 +9733,7 @@
       "version": "2.0",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 745
+      "sortOrder": 766
     },
     {
       "id": "84539",
@@ -9483,7 +9744,7 @@
       "version": "2.0",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 746
+      "sortOrder": 767
     },
     {
       "id": "84540",
@@ -9494,7 +9755,7 @@
       "version": "2.0",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 747
+      "sortOrder": 768
     },
     {
       "id": "84541",
@@ -9505,7 +9766,7 @@
       "version": "2.1",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 748
+      "sortOrder": 769
     },
     {
       "id": "84542",
@@ -9516,7 +9777,7 @@
       "version": "2.1",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 749
+      "sortOrder": 770
     },
     {
       "id": "84543",
@@ -9527,7 +9788,7 @@
       "version": "3.0",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 750
+      "sortOrder": 771
     },
     {
       "id": "84544",
@@ -9538,7 +9799,7 @@
       "version": "3.0",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 751
+      "sortOrder": 772
     },
     {
       "id": "84545",
@@ -9549,7 +9810,7 @@
       "version": "3.0",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 752
+      "sortOrder": 773
     },
     {
       "id": "84546",
@@ -9560,7 +9821,7 @@
       "version": "3.0",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 753
+      "sortOrder": 774
     },
     {
       "id": "84547",
@@ -9571,7 +9832,7 @@
       "version": "3.0",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 754
+      "sortOrder": 775
     },
     {
       "id": "84548",
@@ -9582,7 +9843,7 @@
       "version": "3.0",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 755
+      "sortOrder": 776
     },
     {
       "id": "84549",
@@ -9593,7 +9854,7 @@
       "version": "3.0",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 756
+      "sortOrder": 777
     },
     {
       "id": "84550",
@@ -9604,7 +9865,7 @@
       "version": "3.0",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 757
+      "sortOrder": 778
     },
     {
       "id": "84551",
@@ -9615,7 +9876,7 @@
       "version": "3.0",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 758
+      "sortOrder": 779
     },
     {
       "id": "84552",
@@ -9626,7 +9887,7 @@
       "version": "3.0",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 759
+      "sortOrder": 780
     },
     {
       "id": "84553",
@@ -9637,7 +9898,7 @@
       "version": "3.0",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 760
+      "sortOrder": 781
     },
     {
       "id": "84554",
@@ -9648,7 +9909,7 @@
       "version": "3.0",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 761
+      "sortOrder": 782
     },
     {
       "id": "84555",
@@ -9659,7 +9920,7 @@
       "version": "3.0",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 762
+      "sortOrder": 783
     },
     {
       "id": "84556",
@@ -9670,7 +9931,7 @@
       "version": "3.0",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 763
+      "sortOrder": 784
     },
     {
       "id": "84557",
@@ -9681,7 +9942,7 @@
       "version": "3.0",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 764
+      "sortOrder": 785
     },
     {
       "id": "84558",
@@ -9692,7 +9953,7 @@
       "version": "3.0",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 765
+      "sortOrder": 786
     },
     {
       "id": "84559",
@@ -9703,7 +9964,7 @@
       "version": "3.0",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 766
+      "sortOrder": 787
     },
     {
       "id": "84560",
@@ -9714,7 +9975,7 @@
       "version": "3.0",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 767
+      "sortOrder": 788
     },
     {
       "id": "84561",
@@ -9725,7 +9986,7 @@
       "version": "3.1",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 768
+      "sortOrder": 789
     },
     {
       "id": "84562",
@@ -9736,7 +9997,7 @@
       "version": "3.1",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 769
+      "sortOrder": 790
     },
     {
       "id": "84563",
@@ -9747,7 +10008,7 @@
       "version": "3.1",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 770
+      "sortOrder": 791
     },
     {
       "id": "84564",
@@ -9758,7 +10019,7 @@
       "version": "3.3",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 771
+      "sortOrder": 792
     },
     {
       "id": "84565",
@@ -9769,7 +10030,7 @@
       "version": "3.3",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 772
+      "sortOrder": 793
     },
     {
       "id": "84566",
@@ -9780,7 +10041,7 @@
       "version": "4.0",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 773
+      "sortOrder": 794
     },
     {
       "id": "84567",
@@ -9791,7 +10052,7 @@
       "version": "4.0",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 774
+      "sortOrder": 795
     },
     {
       "id": "84568",
@@ -9802,7 +10063,7 @@
       "version": "4.0",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 775
+      "sortOrder": 796
     },
     {
       "id": "84569",
@@ -9813,7 +10074,7 @@
       "version": "4.0",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 776
+      "sortOrder": 797
     },
     {
       "id": "84570",
@@ -9824,7 +10085,7 @@
       "version": "4.0",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 777
+      "sortOrder": 798
     },
     {
       "id": "84571",
@@ -9835,7 +10096,7 @@
       "version": "4.1",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 778
+      "sortOrder": 799
     },
     {
       "id": "84572",
@@ -9846,7 +10107,7 @@
       "version": "4.4",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 779
+      "sortOrder": 800
     },
     {
       "id": "84573",
@@ -9857,7 +10118,7 @@
       "version": "4.4",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 780
+      "sortOrder": 801
     },
     {
       "id": "84574",
@@ -9868,7 +10129,7 @@
       "version": "4.6",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 781
+      "sortOrder": 802
     },
     {
       "id": "84575",
@@ -9879,7 +10140,7 @@
       "version": "5.0",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 782
+      "sortOrder": 803
     },
     {
       "id": "84576",
@@ -9890,7 +10151,7 @@
       "version": "5.0",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 783
+      "sortOrder": 804
     },
     {
       "id": "84578",
@@ -9901,7 +10162,7 @@
       "version": "5.0",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 784
+      "sortOrder": 805
     },
     {
       "id": "84579",
@@ -9912,7 +10173,7 @@
       "version": "5.0",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 785
+      "sortOrder": 806
     },
     {
       "id": "84580",
@@ -9923,7 +10184,7 @@
       "version": "5.0",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 786
+      "sortOrder": 807
     },
     {
       "id": "84581",
@@ -9934,7 +10195,7 @@
       "version": "5.0",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 787
+      "sortOrder": 808
     },
     {
       "id": "84582",
@@ -9945,7 +10206,7 @@
       "version": "5.0",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 788
+      "sortOrder": 809
     },
     {
       "id": "84583",
@@ -9956,7 +10217,7 @@
       "version": "5.0",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 789
+      "sortOrder": 810
     },
     {
       "id": "84584",
@@ -9967,7 +10228,7 @@
       "version": "7.0",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 790
+      "sortOrder": 811
     },
     {
       "id": "85000",
@@ -9978,7 +10239,7 @@
       "version": "1.0",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 791
+      "sortOrder": 812
     },
     {
       "id": "85001",
@@ -9989,7 +10250,7 @@
       "version": "1.0",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 792
+      "sortOrder": 813
     },
     {
       "id": "85002",
@@ -10000,7 +10261,7 @@
       "version": "1.0",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 793
+      "sortOrder": 814
     },
     {
       "id": "85003",
@@ -10011,7 +10272,7 @@
       "version": "1.0",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 794
+      "sortOrder": 815
     },
     {
       "id": "85004",
@@ -10022,7 +10283,7 @@
       "version": "1.0",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 795
+      "sortOrder": 816
     },
     {
       "id": "85005",
@@ -10033,7 +10294,7 @@
       "version": "1.0",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 796
+      "sortOrder": 817
     },
     {
       "id": "85006",
@@ -10044,7 +10305,7 @@
       "version": "1.0",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 797
+      "sortOrder": 818
     },
     {
       "id": "84025",
@@ -10055,7 +10316,7 @@
       "version": "1.3",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 798
+      "sortOrder": 819
     },
     {
       "id": "84029",
@@ -10066,7 +10327,7 @@
       "version": "1.4",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 799
+      "sortOrder": 820
     },
     {
       "id": "84030",
@@ -10077,7 +10338,7 @@
       "version": "1.4",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 800
+      "sortOrder": 821
     },
     {
       "id": "84031",
@@ -10088,7 +10349,7 @@
       "version": "1.4",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 801
+      "sortOrder": 822
     },
     {
       "id": "84032",
@@ -10099,7 +10360,7 @@
       "version": "1.4",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 802
+      "sortOrder": 823
     },
     {
       "id": "84033",
@@ -10110,7 +10371,7 @@
       "version": "1.4",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 803
+      "sortOrder": 824
     },
     {
       "id": "84034",
@@ -10121,7 +10382,7 @@
       "version": "1.6",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 804
+      "sortOrder": 825
     },
     {
       "id": "84035",
@@ -10132,7 +10393,7 @@
       "version": "1.6",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 805
+      "sortOrder": 826
     },
     {
       "id": "84036",
@@ -10143,7 +10404,7 @@
       "version": "1.6",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 806
+      "sortOrder": 827
     },
     {
       "id": "84037",
@@ -10154,7 +10415,7 @@
       "version": "2.0",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 807
+      "sortOrder": 828
     },
     {
       "id": "84038",
@@ -10165,7 +10426,7 @@
       "version": "2.0",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 808
+      "sortOrder": 829
     },
     {
       "id": "84039",
@@ -10176,7 +10437,7 @@
       "version": "2.0",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 809
+      "sortOrder": 830
     },
     {
       "id": "84040",
@@ -10187,7 +10448,7 @@
       "version": "2.0",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 810
+      "sortOrder": 831
     },
     {
       "id": "84041",
@@ -10198,7 +10459,7 @@
       "version": "2.0",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 811
+      "sortOrder": 832
     },
     {
       "id": "84042",
@@ -10209,7 +10470,7 @@
       "version": "2.0",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 812
+      "sortOrder": 833
     },
     {
       "id": "84043",
@@ -10220,7 +10481,7 @@
       "version": "2.0",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 813
+      "sortOrder": 834
     },
     {
       "id": "84044",
@@ -10231,7 +10492,7 @@
       "version": "2.1",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 814
+      "sortOrder": 835
     },
     {
       "id": "84045",
@@ -10242,7 +10503,7 @@
       "version": "2.1",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 815
+      "sortOrder": 836
     },
     {
       "id": "84046",
@@ -10253,7 +10514,7 @@
       "version": "2.1",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 816
+      "sortOrder": 837
     },
     {
       "id": "84047",
@@ -10264,7 +10525,7 @@
       "version": "2.1",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 817
+      "sortOrder": 838
     },
     {
       "id": "84048",
@@ -10275,7 +10536,7 @@
       "version": "2.1",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 818
+      "sortOrder": 839
     },
     {
       "id": "84049",
@@ -10286,7 +10547,7 @@
       "version": "2.1",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 819
+      "sortOrder": 840
     },
     {
       "id": "84050",
@@ -10297,7 +10558,7 @@
       "version": "2.1",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 820
+      "sortOrder": 841
     },
     {
       "id": "84051",
@@ -10308,7 +10569,7 @@
       "version": "2.1",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 821
+      "sortOrder": 842
     },
     {
       "id": "84052",
@@ -10319,7 +10580,7 @@
       "version": "2.1",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 822
+      "sortOrder": 843
     },
     {
       "id": "84053",
@@ -10330,7 +10591,7 @@
       "version": "2.4",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 823
+      "sortOrder": 844
     },
     {
       "id": "84054",
@@ -10341,7 +10602,7 @@
       "version": "2.4",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 824
+      "sortOrder": 845
     },
     {
       "id": "84055",
@@ -10352,7 +10613,7 @@
       "version": "2.4",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 825
+      "sortOrder": 846
     },
     {
       "id": "84056",
@@ -10363,7 +10624,7 @@
       "version": "2.4",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 826
+      "sortOrder": 847
     },
     {
       "id": "84057",
@@ -10374,7 +10635,7 @@
       "version": "2.4",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 827
+      "sortOrder": 848
     },
     {
       "id": "84058",
@@ -10385,7 +10646,7 @@
       "version": "2.4",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 828
+      "sortOrder": 849
     },
     {
       "id": "84059",
@@ -10396,7 +10657,7 @@
       "version": "2.4",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 829
+      "sortOrder": 850
     },
     {
       "id": "84060",
@@ -10407,7 +10668,7 @@
       "version": "2.6",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 830
+      "sortOrder": 851
     },
     {
       "id": "84061",
@@ -10418,7 +10679,7 @@
       "version": "2.6",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 831
+      "sortOrder": 852
     },
     {
       "id": "84062",
@@ -10429,7 +10690,7 @@
       "version": "2.6",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 832
+      "sortOrder": 853
     },
     {
       "id": "84063",
@@ -10440,7 +10701,7 @@
       "version": "2.6",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 833
+      "sortOrder": 854
     },
     {
       "id": "84064",
@@ -10451,7 +10712,7 @@
       "version": "2.7",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 834
+      "sortOrder": 855
     },
     {
       "id": "84065",
@@ -10462,7 +10723,7 @@
       "version": "2.7",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 835
+      "sortOrder": 856
     },
     {
       "id": "84066",
@@ -10473,7 +10734,7 @@
       "version": "2.7",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 836
+      "sortOrder": 857
     },
     {
       "id": "84067",
@@ -10484,7 +10745,7 @@
       "version": "3.0",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 837
+      "sortOrder": 858
     },
     {
       "id": "84068",
@@ -10495,7 +10756,7 @@
       "version": "3.0",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 838
+      "sortOrder": 859
     },
     {
       "id": "84069",
@@ -10506,7 +10767,7 @@
       "version": "3.0",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 839
+      "sortOrder": 860
     },
     {
       "id": "84070",
@@ -10517,7 +10778,7 @@
       "version": "3.0",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 840
+      "sortOrder": 861
     },
     {
       "id": "84071",
@@ -10528,7 +10789,7 @@
       "version": "3.0",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 841
+      "sortOrder": 862
     },
     {
       "id": "84072",
@@ -10539,7 +10800,7 @@
       "version": "3.0",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 842
+      "sortOrder": 863
     },
     {
       "id": "84073",
@@ -10550,7 +10811,7 @@
       "version": "3.0",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 843
+      "sortOrder": 864
     },
     {
       "id": "84074",
@@ -10561,7 +10822,7 @@
       "version": "3.0",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 844
+      "sortOrder": 865
     },
     {
       "id": "84075",
@@ -10572,7 +10833,7 @@
       "version": "3.1",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 845
+      "sortOrder": 866
     },
     {
       "id": "84076",
@@ -10583,7 +10844,7 @@
       "version": "3.1",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 846
+      "sortOrder": 867
     },
     {
       "id": "84077",
@@ -10594,7 +10855,7 @@
       "version": "3.1",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 847
+      "sortOrder": 868
     },
     {
       "id": "84078",
@@ -10605,7 +10866,7 @@
       "version": "3.1",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 848
+      "sortOrder": 869
     },
     {
       "id": "84079",
@@ -10616,7 +10877,7 @@
       "version": "3.1",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 849
+      "sortOrder": 870
     },
     {
       "id": "84080",
@@ -10627,7 +10888,7 @@
       "version": "3.1",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 850
+      "sortOrder": 871
     },
     {
       "id": "84081",
@@ -10638,7 +10899,7 @@
       "version": "3.1",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 851
+      "sortOrder": 872
     },
     {
       "id": "84082",
@@ -10649,7 +10910,7 @@
       "version": "3.2",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 852
+      "sortOrder": 873
     },
     {
       "id": "84083",
@@ -10660,7 +10921,7 @@
       "version": "3.2",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 853
+      "sortOrder": 874
     },
     {
       "id": "84084",
@@ -10671,7 +10932,7 @@
       "version": "3.2",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 854
+      "sortOrder": 875
     },
     {
       "id": "84085",
@@ -10682,7 +10943,7 @@
       "version": "3.2",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 855
+      "sortOrder": 876
     },
     {
       "id": "84086",
@@ -10693,7 +10954,7 @@
       "version": "3.2",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 856
+      "sortOrder": 877
     },
     {
       "id": "84087",
@@ -10704,7 +10965,7 @@
       "version": "3.3",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 857
+      "sortOrder": 878
     },
     {
       "id": "84088",
@@ -10715,7 +10976,7 @@
       "version": "3.3",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 858
+      "sortOrder": 879
     },
     {
       "id": "84089",
@@ -10726,7 +10987,7 @@
       "version": "3.3",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 859
+      "sortOrder": 880
     },
     {
       "id": "84090",
@@ -10737,7 +10998,7 @@
       "version": "3.3",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 860
+      "sortOrder": 881
     },
     {
       "id": "84091",
@@ -10748,7 +11009,7 @@
       "version": "3.3",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 861
+      "sortOrder": 882
     },
     {
       "id": "84092",
@@ -10759,7 +11020,7 @@
       "version": "3.5",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 862
+      "sortOrder": 883
     },
     {
       "id": "84093",
@@ -10770,7 +11031,7 @@
       "version": "3.5",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 863
+      "sortOrder": 884
     },
     {
       "id": "84094",
@@ -10781,7 +11042,7 @@
       "version": "3.5",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 864
+      "sortOrder": 885
     },
     {
       "id": "84095",
@@ -10792,7 +11053,7 @@
       "version": "3.5",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 865
+      "sortOrder": 886
     },
     {
       "id": "84096",
@@ -10803,7 +11064,7 @@
       "version": "4.0",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 866
+      "sortOrder": 887
     },
     {
       "id": "84097",
@@ -10814,7 +11075,7 @@
       "version": "4.0",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 867
+      "sortOrder": 888
     },
     {
       "id": "84098",
@@ -10825,7 +11086,7 @@
       "version": "4.0",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 868
+      "sortOrder": 889
     },
     {
       "id": "84099",
@@ -10836,7 +11097,7 @@
       "version": "4.0",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 869
+      "sortOrder": 890
     },
     {
       "id": "84300",
@@ -10847,7 +11108,7 @@
       "version": "4.0",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 870
+      "sortOrder": 891
     },
     {
       "id": "84301",
@@ -10858,7 +11119,7 @@
       "version": "4.0",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 871
+      "sortOrder": 892
     },
     {
       "id": "84302",
@@ -10869,7 +11130,7 @@
       "version": "4.0",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 872
+      "sortOrder": 893
     },
     {
       "id": "84303",
@@ -10880,7 +11141,7 @@
       "version": "4.0",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 873
+      "sortOrder": 894
     },
     {
       "id": "84304",
@@ -10891,7 +11152,7 @@
       "version": "4.1",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 874
+      "sortOrder": 895
     },
     {
       "id": "84305",
@@ -10902,7 +11163,7 @@
       "version": "4.1",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 875
+      "sortOrder": 896
     },
     {
       "id": "84306",
@@ -10913,7 +11174,7 @@
       "version": "4.1",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 876
+      "sortOrder": 897
     },
     {
       "id": "84307",
@@ -10924,7 +11185,7 @@
       "version": "4.1",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 877
+      "sortOrder": 898
     },
     {
       "id": "84308",
@@ -10935,7 +11196,7 @@
       "version": "4.1",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 878
+      "sortOrder": 899
     },
     {
       "id": "84309",
@@ -10946,7 +11207,7 @@
       "version": "4.1",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 879
+      "sortOrder": 900
     },
     {
       "id": "84310",
@@ -10957,7 +11218,7 @@
       "version": "4.1",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 880
+      "sortOrder": 901
     },
     {
       "id": "84311",
@@ -10968,7 +11229,7 @@
       "version": "4.1",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 881
+      "sortOrder": 902
     },
     {
       "id": "84312",
@@ -10979,7 +11240,7 @@
       "version": "4.2",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 882
+      "sortOrder": 903
     },
     {
       "id": "84313",
@@ -10990,7 +11251,7 @@
       "version": "4.2",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 883
+      "sortOrder": 904
     },
     {
       "id": "84314",
@@ -11001,7 +11262,7 @@
       "version": "4.2",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 884
+      "sortOrder": 905
     },
     {
       "id": "84315",
@@ -11012,7 +11273,7 @@
       "version": "4.2",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 885
+      "sortOrder": 906
     },
     {
       "id": "84316",
@@ -11023,7 +11284,7 @@
       "version": "4.2",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 886
+      "sortOrder": 907
     },
     {
       "id": "84317",
@@ -11034,7 +11295,7 @@
       "version": "4.7",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 887
+      "sortOrder": 908
     },
     {
       "id": "84318",
@@ -11045,7 +11306,7 @@
       "version": "4.7",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 888
+      "sortOrder": 909
     },
     {
       "id": "84319",
@@ -11056,7 +11317,7 @@
       "version": "4.7",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 889
+      "sortOrder": 910
     },
     {
       "id": "84320",
@@ -11067,7 +11328,7 @@
       "version": "4.7",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 890
+      "sortOrder": 911
     },
     {
       "id": "84321",
@@ -11078,7 +11339,7 @@
       "version": "5.0",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 891
+      "sortOrder": 912
     },
     {
       "id": "84322",
@@ -11089,7 +11350,7 @@
       "version": "5.0",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 892
+      "sortOrder": 913
     },
     {
       "id": "84323",
@@ -11100,7 +11361,7 @@
       "version": "5.0",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 893
+      "sortOrder": 914
     },
     {
       "id": "84325",
@@ -11111,7 +11372,7 @@
       "version": "5.0",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 894
+      "sortOrder": 915
     },
     {
       "id": "84324",
@@ -11122,7 +11383,7 @@
       "version": "5.0",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 895
+      "sortOrder": 916
     },
     {
       "id": "84326",
@@ -11133,7 +11394,7 @@
       "version": "5.0",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 896
+      "sortOrder": 917
     },
     {
       "id": "84327",
@@ -11144,7 +11405,7 @@
       "version": "5.0",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 897
+      "sortOrder": 918
     },
     {
       "id": "84328",
@@ -11155,7 +11416,7 @@
       "version": "5.5",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 898
+      "sortOrder": 919
     },
     {
       "id": "84329",
@@ -11166,7 +11427,7 @@
       "version": "5.1",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 899
+      "sortOrder": 920
     },
     {
       "id": "84330",
@@ -11177,7 +11438,7 @@
       "version": "5.1",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 900
+      "sortOrder": 921
     },
     {
       "id": "84331",
@@ -11188,7 +11449,7 @@
       "version": "5.1",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 901
+      "sortOrder": 922
     },
     {
       "id": "84332",
@@ -11199,7 +11460,7 @@
       "version": "5.1",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 902
+      "sortOrder": 923
     },
     {
       "id": "84333",
@@ -11210,7 +11471,7 @@
       "version": "5.1",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 903
+      "sortOrder": 924
     },
     {
       "id": "84334",
@@ -11221,7 +11482,7 @@
       "version": "5.1",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 904
+      "sortOrder": 925
     },
     {
       "id": "84335",
@@ -11232,7 +11493,7 @@
       "version": "5.2",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 905
+      "sortOrder": 926
     },
     {
       "id": "84336",
@@ -11243,7 +11504,7 @@
       "version": "5.2",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 906
+      "sortOrder": 927
     },
     {
       "id": "84337",
@@ -11254,7 +11515,7 @@
       "version": "5.3",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 907
+      "sortOrder": 928
     },
     {
       "id": "84338",
@@ -11265,7 +11526,7 @@
       "version": "5.3",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 908
+      "sortOrder": 929
     },
     {
       "id": "84339",
@@ -11276,7 +11537,7 @@
       "version": "5.3",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 909
+      "sortOrder": 930
     },
     {
       "id": "84340",
@@ -11287,7 +11548,7 @@
       "version": "5.3",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 910
+      "sortOrder": 931
     },
     {
       "id": "84341",
@@ -11298,7 +11559,7 @@
       "version": "5.3",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 911
+      "sortOrder": 932
     },
     {
       "id": "84342",
@@ -11309,7 +11570,7 @@
       "version": "5.6",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 912
+      "sortOrder": 933
     },
     {
       "id": "84343",
@@ -11320,7 +11581,7 @@
       "version": "5.6",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 913
+      "sortOrder": 934
     },
     {
       "id": "84344",
@@ -11331,7 +11592,7 @@
       "version": "5.6",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 914
+      "sortOrder": 935
     },
     {
       "id": "84345",
@@ -11342,7 +11603,7 @@
       "version": "5.7",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 915
+      "sortOrder": 936
     },
     {
       "id": "84346",
@@ -11353,7 +11614,7 @@
       "version": "5.7",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 916
+      "sortOrder": 937
     },
     {
       "id": "84347",
@@ -11364,7 +11625,7 @@
       "version": "5.7",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 917
+      "sortOrder": 938
     },
     {
       "id": "84348",
@@ -11375,7 +11636,7 @@
       "version": "5.8",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 918
+      "sortOrder": 939
     },
     {
       "id": "84349",
@@ -11386,7 +11647,7 @@
       "version": "5.8",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 919
+      "sortOrder": 940
     },
     {
       "id": "84350",
@@ -11397,7 +11658,7 @@
       "version": "5.8",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 920
+      "sortOrder": 941
     },
     {
       "id": "84351",
@@ -11408,7 +11669,7 @@
       "version": "6.0",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 921
+      "sortOrder": 942
     },
     {
       "id": "84352",
@@ -11419,7 +11680,7 @@
       "version": "6.0",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 922
+      "sortOrder": 943
     },
     {
       "id": "84353",
@@ -11430,7 +11691,7 @@
       "version": "6.0",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 923
+      "sortOrder": 944
     },
     {
       "id": "84354",
@@ -11441,7 +11702,7 @@
       "version": "6.0",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 924
+      "sortOrder": 945
     },
     {
       "id": "84355",
@@ -11452,7 +11713,7 @@
       "version": "6.0",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 925
+      "sortOrder": 946
     },
     {
       "id": "84356",
@@ -11463,7 +11724,7 @@
       "version": "6.0",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 926
+      "sortOrder": 947
     },
     {
       "id": "84357",
@@ -11474,7 +11735,7 @@
       "version": "6.0",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 927
+      "sortOrder": 948
     },
     {
       "id": "84358",
@@ -11485,7 +11746,7 @@
       "version": "6.0",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 928
+      "sortOrder": 949
     },
     {
       "id": "84359",
@@ -11496,7 +11757,7 @@
       "version": "6.1",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 929
+      "sortOrder": 950
     },
     {
       "id": "84360",
@@ -11507,7 +11768,7 @@
       "version": "6.1",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 930
+      "sortOrder": 951
     },
     {
       "id": "84361",
@@ -11518,7 +11779,7 @@
       "version": "6.1",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 931
+      "sortOrder": 952
     },
     {
       "id": "84362",
@@ -11529,7 +11790,7 @@
       "version": "6.1",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 932
+      "sortOrder": 953
     },
     {
       "id": "84363",
@@ -11540,7 +11801,7 @@
       "version": "6.1",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 933
+      "sortOrder": 954
     },
     {
       "id": "84364",
@@ -11551,7 +11812,7 @@
       "version": "6.1",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 934
+      "sortOrder": 955
     },
     {
       "id": "84365",
@@ -11562,7 +11823,7 @@
       "version": "6.1",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 935
+      "sortOrder": 956
     },
     {
       "id": "84370",
@@ -11573,7 +11834,7 @@
       "version": "6.2",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 936
+      "sortOrder": 957
     },
     {
       "id": "84371",
@@ -11584,7 +11845,7 @@
       "version": "6.2",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 937
+      "sortOrder": 958
     },
     {
       "id": "84372",
@@ -11595,7 +11856,7 @@
       "version": "6.2",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 938
+      "sortOrder": 959
     },
     {
       "id": "84373",
@@ -11606,7 +11867,7 @@
       "version": "6.2",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 939
+      "sortOrder": 960
     },
     {
       "id": "84366",
@@ -11617,7 +11878,7 @@
       "version": "6.2",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 940
+      "sortOrder": 961
     },
     {
       "id": "84374",
@@ -11628,7 +11889,7 @@
       "version": "6.3",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 941
+      "sortOrder": 962
     },
     {
       "id": "84367",
@@ -11639,7 +11900,7 @@
       "version": "6.2",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 942
+      "sortOrder": 963
     },
     {
       "id": "84375",
@@ -11650,7 +11911,7 @@
       "version": "6.3",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 943
+      "sortOrder": 964
     },
     {
       "id": "84368",
@@ -11661,7 +11922,7 @@
       "version": "6.2",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 944
+      "sortOrder": 965
     },
     {
       "id": "84376",
@@ -11672,7 +11933,7 @@
       "version": "6.3",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 945
+      "sortOrder": 966
     },
     {
       "id": "84369",
@@ -11683,7 +11944,7 @@
       "version": "6.2",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 946
+      "sortOrder": 967
     },
     {
       "id": "84377",
@@ -11694,7 +11955,7 @@
       "version": "6.3",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 947
+      "sortOrder": 968
     },
     {
       "id": "84378",
@@ -11705,7 +11966,7 @@
       "version": "6.3",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 948
+      "sortOrder": 969
     },
     {
       "id": "84379",
@@ -11716,7 +11977,7 @@
       "version": "6.3",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 949
+      "sortOrder": 970
     },
     {
       "id": "84380",
@@ -11727,7 +11988,7 @@
       "version": "6.3",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 950
+      "sortOrder": 971
     },
     {
       "id": "84381",
@@ -11738,7 +11999,7 @@
       "version": "6.3",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 951
+      "sortOrder": 972
     },
     {
       "id": "84382",
@@ -11749,7 +12010,7 @@
       "version": "6.6",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 952
+      "sortOrder": 973
     },
     {
       "id": "84383",
@@ -11760,7 +12021,7 @@
       "version": "6.6",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 953
+      "sortOrder": 974
     },
     {
       "id": "84384",
@@ -11771,7 +12032,7 @@
       "version": "6.6",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 954
+      "sortOrder": 975
     },
     {
       "id": "84385",
@@ -11782,7 +12043,7 @@
       "version": "6.6",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 955
+      "sortOrder": 976
     },
     {
       "id": "84386",
@@ -11793,7 +12054,7 @@
       "version": "6.6",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 956
+      "sortOrder": 977
     },
     {
       "id": "84387",
@@ -11804,7 +12065,7 @@
       "version": "6.6",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 957
+      "sortOrder": 978
     },
     {
       "id": "84388",
@@ -11815,7 +12076,7 @@
       "version": "6.6",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 958
+      "sortOrder": 979
     },
     {
       "id": "84389",
@@ -11826,7 +12087,7 @@
       "version": "6.6",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 959
+      "sortOrder": 980
     },
     {
       "id": "84390",
@@ -11837,7 +12098,7 @@
       "version": "6.6",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 960
+      "sortOrder": 981
     },
     {
       "id": "84391",
@@ -11848,7 +12109,7 @@
       "version": "7.0",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 961
+      "sortOrder": 982
     },
     {
       "id": "84392",
@@ -11859,7 +12120,7 @@
       "version": "7.0",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 962
+      "sortOrder": 983
     },
     {
       "id": "84393",
@@ -11870,7 +12131,7 @@
       "version": "7.0",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 963
+      "sortOrder": 984
     },
     {
       "id": "84394",
@@ -11881,7 +12142,7 @@
       "version": "7.0",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 964
+      "sortOrder": 985
     },
     {
       "id": "84395",
@@ -11892,7 +12153,7 @@
       "version": "7.0",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 965
+      "sortOrder": 986
     },
     {
       "id": "84396",
@@ -11903,7 +12164,7 @@
       "version": "7.0",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 966
+      "sortOrder": 987
     },
     {
       "id": "84397",
@@ -11914,7 +12175,7 @@
       "version": "7.0",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 967
+      "sortOrder": 988
     },
     {
       "id": "84398",
@@ -11925,7 +12186,194 @@
       "version": "7.0",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 968
+      "sortOrder": 989
+    },
+    {
+      "id": "84399",
+      "categoryId": "gi-0",
+      "name": "The Deciding Factor",
+      "description": "Challenge Danica to the most entertaining \"Mora Game.\"",
+      "reward": 5,
+      "version": "7.1",
+      "stage": 1,
+      "stageCount": 1,
+      "sortOrder": 990
+    },
+    {
+      "id": "84400",
+      "categoryId": "gi-0",
+      "name": "The Seven",
+      "description": "Make the acquaintance of all seven... or eight gods who rule over Teyvat's mortal realm.",
+      "reward": 5,
+      "version": "7.1",
+      "stage": 1,
+      "stageCount": 1,
+      "sortOrder": 991
+    },
+    {
+      "id": "84401",
+      "categoryId": "gi-0",
+      "name": "What Is Born Must Perish",
+      "description": "Defeat the monster created by the Ruler of Life.",
+      "reward": 5,
+      "version": "7.1",
+      "stage": 1,
+      "stageCount": 1,
+      "sortOrder": 992
+    },
+    {
+      "id": "84402",
+      "categoryId": "gi-0",
+      "name": "White Night, Like a Dream Upon Waking",
+      "description": "Complete \"White Night, Like a Dream Upon Waking.\"",
+      "reward": 10,
+      "version": "7.1",
+      "stage": 1,
+      "stageCount": 1,
+      "sortOrder": 993
+    },
+    {
+      "id": "84403",
+      "categoryId": "gi-0",
+      "name": "Nine Days and Nine Nights Beneath the Tree",
+      "description": "Within The Jester's memories, encounter Hroptatyr before he became \"The Wise.\"",
+      "reward": 5,
+      "version": "7.1",
+      "stage": 1,
+      "stageCount": 1,
+      "sortOrder": 994
+    },
+    {
+      "id": "84404",
+      "categoryId": "gi-0",
+      "name": "Tea for Four",
+      "description": "Enjoy a rare moment of relaxation before the decisive battle begins...",
+      "reward": 5,
+      "version": "7.1",
+      "stage": 1,
+      "stageCount": 1,
+      "sortOrder": 995
+    },
+    {
+      "id": "84405",
+      "categoryId": "gi-0",
+      "name": "And With the End, Destruction",
+      "description": "Defeat Ronova, the \"Ruler of Death.\"",
+      "reward": 5,
+      "version": "7.1",
+      "stage": 1,
+      "stageCount": 1,
+      "sortOrder": 996
+    },
+    {
+      "id": "84406",
+      "categoryId": "gi-0",
+      "name": "A Rekviem for the Underworld",
+      "description": "Complete \"A Rekviem for the Underworld.\"",
+      "reward": 10,
+      "version": "7.1",
+      "stage": 1,
+      "stageCount": 1,
+      "sortOrder": 997
+    },
+    {
+      "id": "84407",
+      "categoryId": "gi-0",
+      "name": "Dies Irae",
+      "description": "Investigate the disturbances caused by the Nail of Retribution",
+      "reward": 5,
+      "version": "7.2",
+      "stage": 1,
+      "stageCount": 1,
+      "sortOrder": 998
+    },
+    {
+      "id": "84408",
+      "categoryId": "gi-0",
+      "name": "The Reason for Being Here",
+      "description": "Obtain the necessary information from the \"Variable-Response Query Terminal.\"",
+      "reward": 5,
+      "version": "7.2",
+      "stage": 1,
+      "stageCount": 1,
+      "sortOrder": 999
+    },
+    {
+      "id": "84409",
+      "categoryId": "gi-0",
+      "name": "Hour of Ruin",
+      "description": "Complete the \"Hour of Ruin.\"",
+      "reward": 10,
+      "version": "7.2",
+      "stage": 1,
+      "stageCount": 1,
+      "sortOrder": 1000
+    },
+    {
+      "id": "84410",
+      "categoryId": "gi-0",
+      "name": "The Breeze That Blows Toward Freedom",
+      "description": "Complete the \"Trial of Usurpation\" on the subject of \"Freedom.\"",
+      "reward": 5,
+      "version": "7.2",
+      "stage": 1,
+      "stageCount": 1,
+      "sortOrder": 1001
+    },
+    {
+      "id": "84411",
+      "categoryId": "gi-0",
+      "name": "The Will That Sustains Eternity",
+      "description": "Complete the \"Trial of Usurpation\" on the subject of \"Eternity.\"",
+      "reward": 5,
+      "version": "7.2",
+      "stage": 1,
+      "stageCount": 1,
+      "sortOrder": 1002
+    },
+    {
+      "id": "84412",
+      "categoryId": "gi-0",
+      "name": "\"Wisdom\" Has No Answer",
+      "description": "Complete the \"Trial of Usurpation\" on the subject of \"Wisdom.\"",
+      "reward": 5,
+      "version": "7.2",
+      "stage": 1,
+      "stageCount": 1,
+      "sortOrder": 1003
+    },
+    {
+      "id": "84413",
+      "categoryId": "gi-0",
+      "name": "A Treasure Forged by Victory",
+      "description": "Complete the \"Trial of Usurpation\" on the subject of \"War.\"",
+      "reward": 5,
+      "version": "7.2",
+      "stage": 1,
+      "stageCount": 1,
+      "sortOrder": 1004
+    },
+    {
+      "id": "84414",
+      "categoryId": "gi-0",
+      "name": "A Curse Not Born of Love",
+      "description": "Complete the \"Trial of Usurpation\" on the subject of \"Love.\"",
+      "reward": 5,
+      "version": "7.2",
+      "stage": 1,
+      "stageCount": 1,
+      "sortOrder": 1005
+    },
+    {
+      "id": "84415",
+      "categoryId": "gi-0",
+      "name": "A Yesterday Sent From Beyond",
+      "description": "Complete \"A Yesterday Sent From Beyond.\"",
+      "reward": 10,
+      "version": "7.2",
+      "stage": 1,
+      "stageCount": 1,
+      "sortOrder": 1006
     },
     {
       "id": "84155",
@@ -11936,7 +12384,51 @@
       "version": "6.0",
       "stage": 1,
       "stageCount": 1,
-      "sortOrder": 969
+      "sortOrder": 1007
+    },
+    {
+      "id": "86115",
+      "categoryId": "gi-0",
+      "name": "The Pied Piper",
+      "description": "Ya-ho. Ya-ho. Ya-ho. Ya-ho...",
+      "reward": 5,
+      "version": "7.2",
+      "stage": 1,
+      "stageCount": 1,
+      "sortOrder": 1008
+    },
+    {
+      "id": "86116",
+      "categoryId": "gi-0",
+      "name": "Mimir's Well",
+      "description": "Take whatever you desire, so long as you can pay the price...",
+      "reward": 5,
+      "version": "7.2",
+      "stage": 1,
+      "stageCount": 1,
+      "sortOrder": 1009
+    },
+    {
+      "id": "86117",
+      "categoryId": "gi-0",
+      "name": "The King of Roshambo",
+      "description": "Claim the final victory in a game of rock-paper-scissors.",
+      "reward": 5,
+      "version": "7.2",
+      "stage": 1,
+      "stageCount": 1,
+      "sortOrder": 1010
+    },
+    {
+      "id": "86118",
+      "categoryId": "gi-0",
+      "name": "What Was Found, Returned",
+      "description": "Return to each person what rightfully belongs to them.",
+      "reward": 5,
+      "version": "7.2",
+      "stage": 1,
+      "stageCount": 1,
+      "sortOrder": 1011
     },
     {
       "id": "84026",
@@ -21234,6 +21726,182 @@
       "sortOrder": 14
     },
     {
+      "id": "86092",
+      "categoryId": "gi-73",
+      "name": "Continental Explorer: Snow Blanketed Nation (II)",
+      "description": "Light up the maps of Novokitezhgrad and Wingspan Peak in Snezhnaya.",
+      "reward": 5,
+      "version": "7.2",
+      "stage": 1,
+      "stageCount": 1,
+      "sortOrder": 0
+    },
+    {
+      "id": "86093",
+      "categoryId": "gi-73",
+      "name": "Across the Icebound Snowscape (II)",
+      "description": "Unlock all Teleport Waypoints in Novokitezhgrad and Wingspan Peak within the Snezhnaya region.",
+      "reward": 5,
+      "version": "7.2",
+      "stage": 1,
+      "stageCount": 1,
+      "sortOrder": 1
+    },
+    {
+      "id": "86094",
+      "categoryId": "gi-73",
+      "name": "Sanctuary Pilgrim: Snow Blanketed Nation (II)",
+      "description": "Unlock all the Shrines of Depths in the following areas in Snezhnaya: Novokitezhgrad and Wingspan Peak.",
+      "reward": 10,
+      "version": "7.2",
+      "stage": 1,
+      "stageCount": 1,
+      "sortOrder": 2
+    },
+    {
+      "id": "86095",
+      "categoryId": "gi-73",
+      "name": "Bounty of the Shadow Realm: Snow Blanketed Nation (II)",
+      "description": "Unlock all Shadow Realm treasure vaults in Novokitezhgrad and Wingspan Peak in the Snezhnaya region.",
+      "reward": 10,
+      "version": "7.2",
+      "stage": 1,
+      "stageCount": 1,
+      "sortOrder": 3
+    },
+    {
+      "id": "86096",
+      "categoryId": "gi-73",
+      "name": "The Tundra Will Guide You Home (II)",
+      "description": "Follow 4 Seelie in Novokitezhgrad and Wingspan Peak to their Seelie Courts.",
+      "reward": 5,
+      "version": "7.2",
+      "stage": 1,
+      "stageCount": 3,
+      "sortOrder": 4
+    },
+    {
+      "id": "86097",
+      "categoryId": "gi-73",
+      "name": "The Tundra Will Guide You Home (II)",
+      "description": "Follow 9 Seelie in Novokitezhgrad and Wingspan Peak to their Seelie Courts.",
+      "reward": 10,
+      "version": "7.2",
+      "stage": 2,
+      "stageCount": 3,
+      "sortOrder": 4
+    },
+    {
+      "id": "86098",
+      "categoryId": "gi-73",
+      "name": "The Tundra Will Guide You Home (II)",
+      "description": "Follow 18 Seelie in Novokitezhgrad and Wingspan Peak to their Seelie Courts.",
+      "reward": 20,
+      "version": "7.2",
+      "stage": 3,
+      "stageCount": 3,
+      "sortOrder": 4
+    },
+    {
+      "id": "86099",
+      "categoryId": "gi-73",
+      "name": "Glacial Treasure Hunter (II)",
+      "description": "Open 45 chests in Novokitezhgrad and Wingspan Peak.",
+      "reward": 5,
+      "version": "7.2",
+      "stage": 1,
+      "stageCount": 3,
+      "sortOrder": 5
+    },
+    {
+      "id": "86100",
+      "categoryId": "gi-73",
+      "name": "Glacial Treasure Hunter (II)",
+      "description": "Open 90 chests in Novokitezhgrad and Wingspan Peak.",
+      "reward": 10,
+      "version": "7.2",
+      "stage": 2,
+      "stageCount": 3,
+      "sortOrder": 5
+    },
+    {
+      "id": "86101",
+      "categoryId": "gi-73",
+      "name": "Glacial Treasure Hunter (II)",
+      "description": "Open 180 chests in Novokitezhgrad and Wingspan Peak.",
+      "reward": 20,
+      "version": "7.2",
+      "stage": 3,
+      "stageCount": 3,
+      "sortOrder": 5
+    },
+    {
+      "id": "86102",
+      "categoryId": "gi-73",
+      "name": "Chillwinter Adventurer (II)",
+      "description": "Complete 3 Open World Time Trial Challenges in Novokitezhgrad and Wingspan Peak.",
+      "reward": 5,
+      "version": "7.2",
+      "stage": 1,
+      "stageCount": 3,
+      "sortOrder": 6
+    },
+    {
+      "id": "86103",
+      "categoryId": "gi-73",
+      "name": "Chillwinter Adventurer (II)",
+      "description": "Complete 7 Open World Time Trial Challenges in Novokitezhgrad and Wingspan Peak.",
+      "reward": 10,
+      "version": "7.2",
+      "stage": 2,
+      "stageCount": 3,
+      "sortOrder": 6
+    },
+    {
+      "id": "86104",
+      "categoryId": "gi-73",
+      "name": "Chillwinter Adventurer (II)",
+      "description": "Complete 14 Open World Time Trial Challenges in Novokitezhgrad and Wingspan Peak.",
+      "reward": 20,
+      "version": "7.2",
+      "stage": 3,
+      "stageCount": 3,
+      "sortOrder": 6
+    },
+    {
+      "id": "86105",
+      "categoryId": "gi-73",
+      "name": "We Shall Not Rise Again, Nor See Each Other",
+      "description": "Witness the end of Grand Duke Alvis of the Domovoy and his daughter Thrud.",
+      "reward": 10,
+      "version": "7.2",
+      "stage": 1,
+      "stageCount": 1,
+      "sortOrder": 7
+    },
+    {
+      "id": "86106",
+      "categoryId": "gi-73",
+      "name": "The Kantharos Runs Deep",
+      "description": "Reach maximum Construction Level at the \"Meeting Point: Teplo Oasis.\"",
+      "reward": 5,
+      "version": "7.2",
+      "stage": 1,
+      "stageCount": 1,
+      "sortOrder": 8
+    },
+    {
+      "id": "86107",
+      "categoryId": "gi-73",
+      "name": "Echoes in Black",
+      "description": "Reach maximum Construction Level at the \"Meeting Point: Royal Railway Transport Bureau.\"",
+      "reward": 5,
+      "version": "7.2",
+      "stage": 1,
+      "stageCount": 1,
+      "sortOrder": 9
+    },
+    {
       "id": "86059",
       "categoryId": "gi-70",
       "name": "Tundra Restorer",
@@ -21397,6 +22065,83 @@
       "stage": 1,
       "stageCount": 1,
       "sortOrder": 12
+    },
+    {
+      "id": "86108",
+      "categoryId": "gi-74",
+      "name": "Sosruko Here!",
+      "description": "Obtain the shotgun \"Sosruko's Flame.\"",
+      "reward": 5,
+      "version": "7.2",
+      "stage": 1,
+      "stageCount": 1,
+      "sortOrder": 0
+    },
+    {
+      "id": "86109",
+      "categoryId": "gi-74",
+      "name": "Might I Suggest This One?",
+      "description": "Obtain the shotgun \"Apsat's Mountain Hunt.\"",
+      "reward": 5,
+      "version": "7.2",
+      "stage": 1,
+      "stageCount": 1,
+      "sortOrder": 1
+    },
+    {
+      "id": "86110",
+      "categoryId": "gi-74",
+      "name": "Urban Combat Specialist",
+      "description": "Obtain at least 1 Edge of Survival Medal in each of \"Hammer and Anvil,\" \"Harbor Under Heavy Guard,\" and \"The Calamity-Torn Old City\" in \"Edge of Survival.\"",
+      "reward": 5,
+      "version": "7.2",
+      "stage": 1,
+      "stageCount": 1,
+      "sortOrder": 2
+    },
+    {
+      "id": "86111",
+      "categoryId": "gi-74",
+      "name": "Kurdalagon's Breath",
+      "description": "Install 4 accessories on \"Sosruko's Flame.\"",
+      "reward": 10,
+      "version": "7.2",
+      "stage": 1,
+      "stageCount": 1,
+      "sortOrder": 3
+    },
+    {
+      "id": "86112",
+      "categoryId": "gi-74",
+      "name": "Super Shotgun",
+      "description": "Install 4 accessories on \"Apsat's Mountain Hunt.\"",
+      "reward": 10,
+      "version": "7.2",
+      "stage": 1,
+      "stageCount": 1,
+      "sortOrder": 4
+    },
+    {
+      "id": "86113",
+      "categoryId": "gi-74",
+      "name": "Rip and Tear, Until It Is Done",
+      "description": "Fire 10 consecutive shots within 15 seconds using \"Sosruko's Flame.\"",
+      "reward": 5,
+      "version": "7.2",
+      "stage": 1,
+      "stageCount": 1,
+      "sortOrder": 5
+    },
+    {
+      "id": "86114",
+      "categoryId": "gi-74",
+      "name": "Though He Was No Giant...",
+      "description": "Hit an enemy over 30 meters away using a Heavy Slug from \"Apsat's Mountain Hunt.\"",
+      "reward": 5,
+      "version": "7.2",
+      "stage": 1,
+      "stageCount": 1,
+      "sortOrder": 6
     }
   ],
   "rewardCurrency": {

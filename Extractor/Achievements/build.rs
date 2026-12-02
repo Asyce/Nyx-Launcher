@@ -144,14 +144,14 @@ fn main() {
     let (gi_version, gi_ids) = catalog_data(
         &gi_path,
         "gi",
-        "34b5f76579e435249e456ff4eba6a767f8562275f24270ee6111d0f46bfd268e",
-        1844,
+        "46eb8d2709a012594944625bea0bc0b76db31c223b4c104296b28b4003059a33",
+        1909,
     );
     let (hsr_version, hsr_ids) = catalog_data(
         &hsr_path,
         "hsr",
-        "827c248889146ef686dcca52e445615a2c9db9b025c4bddfc739b44498662149",
-        1921,
+        "a0885b0b6c2c8a8b94988cdf893f64f3c123da97956d61a3d9d10dcb4204883f",
+        1993,
     );
     let out = PathBuf::from(env::var_os("OUT_DIR").expect("OUT_DIR missing"));
     let source = generated_source(&gi_version, &gi_ids, &hsr_version, &hsr_ids);

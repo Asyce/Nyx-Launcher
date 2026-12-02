@@ -1,27 +1,30 @@
 # Provenance
 
 Pinned on 2026-08-03 for this branch-only test build.
-Stardb public key maps refreshed on 2026-08-31; other pins are unchanged.
+Stardb public key maps last refreshed on 2026-12-02; later sections record other pin updates.
 
 The user attested that Stardb's owner directly permitted Pengo/Nyx to reuse the
 public Stardb key maps and extractor behavior. The two maps came from Stardb
-v2.21.0 commit `50c04597d37cf366290de6e316aaca98dd57acfc`:
+v2.26.0 commit `76dc3ae06443ae46785b7542453becee18c1029b`:
 
 | Map | Source path | Entries | Upstream raw SHA-256 | Canonical JSON SHA-256 |
 | --- | --- | ---: | --- | --- |
 | GI | `keys/gi.json` | 10 | `e0e1fcbfb6aa5d727367a60574b7688a4da14abe12c5a3bdad3a7fc87c694d18` | `37ccd359c35b0f990032e7941ed140914a322b935706a1c66d252b27dd74f3c3` |
-| HSR | `keys/hsr.json` | 30 | `85a98f5abf9b4041d6752e8f60b6db760d5a9753ad73874a9d5744f9c1d7944a` | `8ffac930c0ff2821c0d8f9c0bcbcdaba64a8be0395c6263572c3c5afa65d34ec` |
+| HSR | `keys/hsr.json` | 32 | `4e5efc2209448911ea1857bf861b72202c2aeacb508d15b8007b942e8be2810a` | `b75059a6576b41da02bce85caba5a32db4cab7c6be5b72c0dcf4f88d5f4fbeed` |
 
 `apply_patch` changed only JSON line endings. Tests hash the sorted canonical
 JSON, so any changed, missing, or extra key fails. The raw hashes above identify
 the exact upstream files.
 
-The v2.21.0 refresh adds exactly one HSR entry and preserves all 29 v2.20.0
-entries byte-for-byte; GI upstream bytes are unchanged. A regression removes
-only the added HSR ID and checks the previous canonical hash, and checks the
-added value's standard base64 encoding and 4096-byte decoded length. This is
-static key-map compatibility, not proof of live HSR 4.5 achievement or gear
-capture compatibility; parser, capture, and export behavior remain unchanged.
+The December v2.26.0 refresh adds exactly two HSR entries and preserves all
+30 v2.21.0 entries byte-for-byte; GI upstream bytes remain unchanged. A
+regression removes those two IDs and checks the previous canonical hash,
+then retains the earlier v2.20.0 preservation check. Every added value has
+canonical standard base64 encoding and a 4096-byte decoded length. These are
+public upstream protocol assets covered by the existing owner permission,
+not player credentials. This establishes static key-map compatibility, not
+live HSR 4.7 achievement or gear capture compatibility. No parser or capture
+behavior is qualified by this data refresh.
 
 Pinned parser forks are vendored in this folder so their release behavior can
 be audited without relying on a moving Git checkout:
@@ -77,8 +80,8 @@ by tests:
 
 | Catalog | IDs | LF-normalized raw SHA-256 |
 | --- | ---: | --- |
-| GI | 1,844 | `34b5f76579e435249e456ff4eba6a767f8562275f24270ee6111d0f46bfd268e` |
-| HSR | 1,921 | `827c248889146ef686dcca52e445615a2c9db9b025c4bddfc739b44498662149` |
+| GI | 1,909 | `46eb8d2709a012594944625bea0bc0b76db31c223b4c104296b28b4003059a33` |
+| HSR | 1,993 | `a0885b0b6c2c8a8b94988cdf893f64f3c123da97956d61a3d9d10dcb4204883f` |
 
 The build accepts only the repository's exact reviewed JSON bytes after the
 single Windows-safe conversion from CRLF to LF. A bare carriage return,
@@ -437,3 +440,29 @@ Unlike the test-only protocol shapes above, etherparse is linked into the
 runtime helper. Full locked tests, Clippy, dependency audit and exact-source
 package verification therefore apply to this dependency change. This does
 not qualify a new live full-inventory transport or enable its feature flags.
+
+## Released achievement catalog refresh — December 2, 2026
+
+The two checked-in contract snapshots are copied exactly (LF-normalized) from
+PengoGG `f08f47bd7ea1c03340cd20987aef0a8e091310c1`, paths
+`Database/Achievements/gi/catalog.json` and
+`Database/Achievements/hsr/catalog.json`. This is a fixed build input, not a
+sibling-checkout build dependency. The existing released-catalog pipeline and
+confirmed-release metadata select Genshin 7.2 and HSR 4.7; every row's version
+is at or before that game's released version.
+
+Genshin grows from 1,844 to 1,909 unique IDs (65 additions); HSR grows from
+1,921 to 1,993 (72 additions). No previous ID is removed. The table above
+pins the complete new bytes, and generated Rust/C# export versions continue
+to come from these same contract snapshots. Existing unknown-ID, wrong-game,
+stale-catalog and atomic-publish refusal behavior is unchanged.
+
+The catalogs retain upstream source metadata at MadeBaruna/paimon-moe commit
+`4b873a6decad0384665084c69e9927a9fa266555` and theBowja/starrail-data commit
+`db12d78f593cefe177b02b218dd3ee9faf258fac`. Both exact-source MIT licenses
+were reviewed and included in the shipped THIRD_PARTY_NOTICES.md.
+
+Regression checks exercise newly released GI ID 81733 and HSR ID 4035701
+through the existing snapshot validator and the packaged HSR catalog/result
+parser. They establish catalog recognition, not live packet-capture or full
+inventory compatibility. Older accepted IDs and strict validation stay in place.
