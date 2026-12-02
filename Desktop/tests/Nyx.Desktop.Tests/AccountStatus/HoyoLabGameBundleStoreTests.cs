@@ -1,6 +1,7 @@
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using Nyx.Desktop.Core.AccountStatus;
 using Nyx.Desktop.Infrastructure.AccountStatus;
 
@@ -11,6 +12,84 @@ public sealed class HoyoLabGameBundleStoreTests
     private static readonly DateTimeOffset Now = new(2026, 8, 30, 12, 0, 0, TimeSpan.Zero);
     private static readonly DateTimeOffset FirstObservation = Now.AddHours(-2);
     private static readonly DateTimeOffset SecondObservation = Now.AddHours(-1);
+
+    [Fact]
+    public void Schema_two_migration_keeps_its_original_tombstone_bound_and_consent()
+    {
+        var active = RoleData(1);
+        var roles = Enumerable.Range(100, 64).Select(index => new HoyoLabRoleTombstone(
+            RoleRecord(RoleId(index)).Binding, FirstObservation)).ToArray();
+        var capabilities = roles.SelectMany((item, index) => index == 0
+            ? new[]
+            {
+                new HoyoLabCapabilityTombstone(item.Binding, HoyoLabGameBundleRules.Achievements, item.DeletedAt),
+                new HoyoLabCapabilityTombstone(item.Binding, HoyoLabGameBundleRules.Resources, item.DeletedAt),
+            }
+            : new[] { new HoyoLabCapabilityTombstone(item.Binding, HoyoLabGameBundleRules.Resources, item.DeletedAt) }).ToArray();
+        var current = Bundle([active], active.Role.Binding, capabilityTombstones: capabilities, roleTombstones: roles);
+        Assert.True(HoyoLabGameBundleRules.IsValid(current, Now));
+        var legacy = JsonNode.Parse(HoyoLabGameBundleStore.SerializeBundle(current))!;
+        legacy["schemaVersion"] = 2;
+        legacy["consents"]!.AsObject().Remove("arbitration");
+        legacy["roles"]![0]!["observations"]!.AsObject().Remove("arbitration");
+        Assert.False(Parse(Encoding.UTF8.GetBytes(legacy.ToJsonString())));
+        legacy["capabilityTombstones"]!.AsArray().RemoveAt(0);
+        Assert.True(HoyoLabGameBundleStore.TryParseBundle(Encoding.UTF8.GetBytes(legacy.ToJsonString()), Now, out var migrated));
+        Assert.Equal(3, migrated!.SchemaVersion);
+        Assert.False(migrated.Consents.Arbitration);
+        Assert.Equal(64, migrated.CapabilityTombstones.Count);
+    }
+
+    [Fact]
+    public void Arbitration_deletion_preserves_challenges_and_blocks_stale_or_canceled_writes()
+    {
+        using var root = new TemporaryRoot();
+        var arbitration = HoyoLabHsrArbitrationTests.Bundle(FirstObservation);
+        var bundle = arbitration with
+        {
+            Consents = arbitration.Consents with { Endgame = true },
+            Roles = [arbitration.Roles[0] with
+            {
+                HsrEndgame = HoyoLabHsrEndgameTests.Snapshot(),
+                Observations = arbitration.Roles[0].Observations with { Endgame = FirstObservation },
+            }],
+        };
+        var store = Store(root.Path);
+        Assert.True(store.TrySave(bundle));
+        var before = File.ReadAllBytes(store.BundlePath);
+        Assert.Throws<OperationCanceledException>(() => store.TryRecordHsrArbitration(
+            bundle.SelectedRole!, HoyoLabHsrArbitrationTests.Snapshot(), SecondObservation,
+            new CancellationToken(canceled: true)));
+        Assert.Equal(before, File.ReadAllBytes(store.BundlePath));
+        Assert.True(store.TrySetCapabilityConsent("arbitration", false));
+        var removed = store.TryLoad()!;
+        Assert.False(removed.Consents.Arbitration);
+        Assert.Null(removed.Roles[0].HsrArbitration);
+        Assert.True(HoyoLabHsrEndgameRules.ValuesEqual(bundle.Roles[0].HsrEndgame, removed.Roles[0].HsrEndgame));
+        Assert.Single(removed.CapabilityTombstones, tombstone => tombstone.Capability == "arbitration");
+        Assert.True(store.TrySetCapabilityConsent("arbitration", true));
+        Assert.False(store.TryRecordHsrArbitration(bundle.SelectedRole!, HoyoLabHsrArbitrationTests.Snapshot(), SecondObservation));
+        var later = Store(root.Path, clock: new FixedTimeProvider(Now.AddSeconds(2)));
+        Assert.True(later.TryRecordHsrArbitration(bundle.SelectedRole!, HoyoLabHsrArbitrationTests.Snapshot(), Now.AddSeconds(2)));
+        Assert.Empty(later.TryLoad()!.CapabilityTombstones);
+    }
+
+    [Fact]
+    public void A_complete_future_schema_is_never_overwritten_by_save_migration_or_capture()
+    {
+        using var root = new TemporaryRoot();
+        var store = Store(root.Path);
+        var bundle = HoyoLabHsrArbitrationTests.Bundle(FirstObservation);
+        Assert.True(store.TrySave(bundle));
+        var future = Mutate(HoyoLabGameBundleStore.SerializeBundle(bundle), "\"schemaVersion\":3", "\"schemaVersion\":4");
+        File.WriteAllBytes(store.BundlePath, future);
+        Assert.Null(store.TryLoad());
+        Assert.False(store.TrySave(bundle));
+        Assert.False(store.TryMigrateFromV1(bundle.Roles[0].Role));
+        Assert.False(store.TrySetCapabilityConsent("arbitration", true));
+        Assert.False(store.TryRecordHsrArbitration(bundle.SelectedRole!, HoyoLabHsrArbitrationTests.Snapshot(), SecondObservation));
+        Assert.Equal(future, File.ReadAllBytes(store.BundlePath));
+    }
 
     [Theory]
     [InlineData("builds")]
@@ -144,8 +223,8 @@ public sealed class HoyoLabGameBundleStoreTests
         var valid = HoyoLabGameBundleStore.SerializeBundle(bundle);
 
         Assert.True(HoyoLabGameBundleStore.TryParseBundle(valid, Now, out _));
-        Assert.False(Parse(Mutate(valid, "\"schemaVersion\":2", "\"schemaVersion\":3")));
-        Assert.False(Parse(Mutate(valid, "\"schemaVersion\":2", "\"schemaVersion\":2,\"schemaVersion\":2")));
+        Assert.False(Parse(Mutate(valid, "\"schemaVersion\":3", "\"schemaVersion\":4")));
+        Assert.False(Parse(Mutate(valid, "\"schemaVersion\":3", "\"schemaVersion\":3,\"schemaVersion\":3")));
         Assert.False(Parse(Mutate(valid, "\"gameId\":\"hsr\"", "\"gameId\":\"hsr\",\"extra\":0")));
         Assert.False(HoyoLabGameBundleStore.TryParseBundle(
             new byte[HoyoLabGameBundleStore.MaximumPlaintextBytes + 1],
@@ -779,7 +858,9 @@ public sealed class HoyoLabGameBundleStoreTests
             clock: new FixedTimeProvider(roleTombstone.DeletedAt.AddSeconds(1)));
         Assert.True(laterStore.TrySelectRole(target));
         var resurrected = Assert.IsType<HoyoLabGameBundle>(laterStore.TryLoad());
-        Assert.Equal(5, resurrected.CapabilityTombstones.Count(item => item.Binding == target.Binding));
+        Assert.Equal(6, resurrected.CapabilityTombstones.Count(item => item.Binding == target.Binding));
+        Assert.Contains(resurrected.CapabilityTombstones, item =>
+            item.Binding == target.Binding && item.Capability == HoyoLabGameBundleRules.Arbitration);
         Assert.False(laterStore.TryRecordHsrEvents(
             target.Binding,
             snapshot,
@@ -1234,6 +1315,7 @@ public sealed class HoyoLabGameBundleStoreTests
         Assert.Equal(role.Binding, migrated.SelectedRole);
         Assert.True(migrated.Consents.Resources);
         Assert.True(migrated.Consents.Achievements);
+        Assert.False(migrated.Consents.Arbitration);
         Assert.Equal(resource with { IsStale = true }, migrated.Roles[0].Resource);
         Assert.Empty(TemporaryFiles(root.Path));
     }
@@ -1250,7 +1332,7 @@ public sealed class HoyoLabGameBundleStoreTests
         Assert.False(store.TryMigrateFromV1(RoleRecord(RoleId(2))));
         Assert.Equal(before, File.ReadAllBytes(BundlePath(root.Path)));
 
-        File.WriteAllText(BundlePath(root.Path), "{\"schemaVersion\":3}");
+        File.WriteAllText(BundlePath(root.Path), "{\"schemaVersion\":4}");
         var future = File.ReadAllBytes(BundlePath(root.Path));
         Assert.False(store.TryMigrateFromV1(RoleRecord(RoleId(2))));
         Assert.Equal(future, File.ReadAllBytes(BundlePath(root.Path)));
@@ -1705,7 +1787,7 @@ public sealed class HoyoLabGameBundleStoreTests
         var afterSelectedDelete = store.TryLoad()!;
         Assert.Equal(second.Role.Binding, afterSelectedDelete.SelectedRole);
         Assert.Contains(afterSelectedDelete.RoleTombstones, item => item.Binding == first.Role.Binding);
-        Assert.Equal(5, afterSelectedDelete.CapabilityTombstones.Count(item =>
+        Assert.Equal(6, afterSelectedDelete.CapabilityTombstones.Count(item =>
             item.Binding == first.Role.Binding));
 
         Assert.True(store.TryDeleteRole(third.Role.Binding));
@@ -1715,7 +1797,7 @@ public sealed class HoyoLabGameBundleStoreTests
         Assert.Empty(empty.Roles);
         Assert.Null(empty.SelectedRole);
         Assert.Contains(empty.RoleTombstones, item => item.Binding == second.Role.Binding);
-        Assert.Equal(5, empty.CapabilityTombstones.Count(item =>
+        Assert.Equal(6, empty.CapabilityTombstones.Count(item =>
             item.Binding == second.Role.Binding));
         Assert.False(store.TryDeleteRole(second.Role.Binding));
 
@@ -1851,7 +1933,7 @@ public sealed class HoyoLabGameBundleStoreTests
         var selected = store.TryLoad()!;
         Assert.Equal(HoyoLabGameBundleRules.MaximumCapabilityTombstones,
             selected.CapabilityTombstones.Count);
-        Assert.Equal(5, selected.CapabilityTombstones.Count(item =>
+        Assert.Equal(6, selected.CapabilityTombstones.Count(item =>
             item.Binding == target.Binding && item.DeletedAt == FirstObservation));
         Assert.True(store.TrySetCapabilityConsent(HoyoLabGameBundleRules.Resources, true));
         Assert.True(store.TrySetCapabilityConsent(HoyoLabGameBundleRules.Achievements, true));
@@ -1947,11 +2029,14 @@ public sealed class HoyoLabGameBundleStoreTests
                 RoleRecord(RoleId(index)).Binding,
                 FirstObservation.AddSeconds(index)))
             .ToArray();
-        var capabilityTombstones = roleTombstones.Select(item =>
-            new HoyoLabCapabilityTombstone(
-                item.Binding,
-                HoyoLabGameBundleRules.Resources,
-                item.DeletedAt))
+        var capabilityTombstones = roleTombstones.SelectMany((item, index) =>
+                index < HoyoLabGameBundleRules.MaximumCapabilityTombstones - roleTombstones.Length
+                    ? new[]
+                    {
+                        new HoyoLabCapabilityTombstone(item.Binding, HoyoLabGameBundleRules.Achievements, item.DeletedAt),
+                        new HoyoLabCapabilityTombstone(item.Binding, HoyoLabGameBundleRules.Resources, item.DeletedAt),
+                    }
+                    : new[] { new HoyoLabCapabilityTombstone(item.Binding, HoyoLabGameBundleRules.Resources, item.DeletedAt) })
             .ToArray();
         var store = Store(root.Path);
         Assert.True(store.TrySave(Bundle(
@@ -1965,7 +2050,7 @@ public sealed class HoyoLabGameBundleStoreTests
         Assert.Equal(HoyoLabGameBundleRules.MaximumRoleTombstones, loaded.RoleTombstones.Count);
         Assert.Equal(HoyoLabGameBundleRules.MaximumCapabilityTombstones, loaded.CapabilityTombstones.Count);
         Assert.Contains(loaded.RoleTombstones, item => item.Binding == active.Role.Binding);
-        Assert.Equal(5, loaded.CapabilityTombstones.Count(item => item.Binding == active.Role.Binding));
+        Assert.Equal(6, loaded.CapabilityTombstones.Count(item => item.Binding == active.Role.Binding));
         Assert.DoesNotContain(loaded.RoleTombstones, item => item.Binding == roleTombstones[0].Binding);
         Assert.DoesNotContain(loaded.CapabilityTombstones, item => item.Binding == roleTombstones[0].Binding);
     }
@@ -1985,7 +2070,7 @@ public sealed class HoyoLabGameBundleStoreTests
         Assert.Equal(beforeDelete, File.ReadAllBytes(BundlePath(root.Path)));
         boundary.ResetFailures();
 
-        File.WriteAllText(BundlePath(root.Path), "{\"schemaVersion\":3}");
+        File.WriteAllText(BundlePath(root.Path), "{\"schemaVersion\":4}");
         var future = File.ReadAllBytes(BundlePath(root.Path));
         Assert.False(store.TrySelectRole(RoleRecord(RoleId(2))));
         Assert.False(store.TrySetCapabilityConsent(HoyoLabGameBundleRules.Resources, true));

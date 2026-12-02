@@ -1147,7 +1147,10 @@ public sealed class HoyoLiveSessionUiTests
         var endgameAt = controls.IndexOf("if ((gameId == \"gi\" && PublisherAccountService.GenshinEndgameAvailable)", StringComparison.Ordinal);
         Assert.True(endgameAt > eventsAt);
         var eventControls = controls[eventsAt..endgameAt];
-        var endgameControls = controls[endgameAt..];
+        var arbitrationAt = controls.IndexOf("if (gameId == \"hsr\" && PublisherAccountService.HsrArbitrationAvailable)", StringComparison.Ordinal);
+        Assert.True(arbitrationAt > endgameAt);
+        var endgameControls = controls[endgameAt..arbitrationAt];
+        var arbitrationControls = controls[arbitrationAt..];
         var content = Slice(manager, "var content = new StackPanel", "content.Children.Add(slots)");
         var apply = Slice(manager, "void ApplyCapabilityConsent", "void FailClosedCapabilityConsent");
         var reload = Slice(manager, "async Task ReloadCapabilityConsentAsync", "async Task RunManagerActionAsync");
@@ -1165,7 +1168,12 @@ public sealed class HoyoLiveSessionUiTests
         Assert.Single(Regex.Matches(explorationControls, "new ToggleSwitch"));
         Assert.Single(Regex.Matches(eventControls, "new ToggleSwitch"));
         Assert.Single(Regex.Matches(endgameControls, "new ToggleSwitch"));
-        Assert.Equal(6, Regex.Matches(controls, "new ToggleSwitch").Count);
+        Assert.Single(Regex.Matches(arbitrationControls, "new ToggleSwitch"));
+        Assert.Equal(7, Regex.Matches(controls, "new ToggleSwitch").Count);
+        Assert.Contains("Remember Anomaly Arbitration", arbitrationControls, StringComparison.Ordinal);
+        Assert.Contains("HsrArbitrationAvailable => true", ReadAppFile("PublisherAccountService.HsrArbitration.cs"), StringComparison.Ordinal);
+        Assert.Contains("SetCapabilityConsentAsync(rememberArbitration, HoyoLabGameBundleRules.Arbitration)", manager, StringComparison.Ordinal);
+        Assert.Contains("publisherAccounts.RefreshHsrArbitrationAsync(activeSlotId, binding, cancellationToken)", manager, StringComparison.Ordinal);
         Assert.Contains("GenshinEndgameAvailable => true", ReadAppFile("PublisherAccountService.GenshinEndgame.cs"), StringComparison.Ordinal);
         Assert.Contains("Remember Spiral Abyss records", endgameControls, StringComparison.Ordinal);
         Assert.Contains("Remember Star Rail challenge records", endgameControls, StringComparison.Ordinal);
@@ -1343,7 +1351,7 @@ public sealed class HoyoLiveSessionUiTests
         Assert.Contains("catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)", setter, StringComparison.Ordinal);
         Assert.Equal(2, Regex.Matches(setter, "catch \\(Exception\\)").Count);
         Assert.Equal(2, Regex.Matches(setter, "FailClosedCapabilityConsent\\(\\)").Count);
-        Assert.Equal(6, Regex.Matches(manager, "_ = SetCapabilityConsentAsync\\(").Count);
+        Assert.Equal(7, Regex.Matches(manager, "_ = SetCapabilityConsentAsync\\(").Count);
         Assert.Contains("if (completed && (!saved || gameBundle is null))", setter, StringComparison.Ordinal);
         Assert.Contains("the switch was reverted", setter, StringComparison.Ordinal);
         Assert.Contains("AutomationProperties.SetLiveSetting(managerStatus", manager, StringComparison.Ordinal);
@@ -1354,6 +1362,7 @@ public sealed class HoyoLiveSessionUiTests
     [InlineData("Events", "Genshin", "gi")]
     [InlineData("Events", "Hsr", "hsr")]
     [InlineData("Endgame", "Genshin", "gi")]
+    [InlineData("Arbitration", "Hsr", "hsr")]
     public void Hoyo_refresh_keeps_slot_role_consent_and_generation_guards(
         string capability,
         string gamePrefix,

@@ -80,7 +80,12 @@ public static class HoyoLabGameBundleMerge
                     remoteRole?.GenshinExploration,
                     static (left, right) => HoyoLabGenshinExplorationRules.ValuesEqual(left, right),
                     out var explorationAt,
-                    out var genshinExploration))
+                    out var genshinExploration)
+                || !TryMergeObservation(
+                    localRole?.Observations.Arbitration, localRole?.HsrArbitration,
+                    remoteRole?.Observations.Arbitration, remoteRole?.HsrArbitration,
+                    static (left, right) => HoyoLabHsrArbitrationRules.ValuesEqual(left, right),
+                    out var arbitrationAt, out var hsrArbitration))
                 return Conflict();
 
             DateTimeOffset? endgameAt;
@@ -163,7 +168,7 @@ public static class HoyoLabGameBundleMerge
                 hsrEvents = null;
             }
 
-            var newestRoleObservation = Latest(endgameAt, Latest(eventsAt, Latest(Latest(resourcesAt, achievementsAt), Latest(buildsAt, explorationAt))));
+            var newestRoleObservation = Latest(arbitrationAt, Latest(endgameAt, Latest(eventsAt, Latest(Latest(resourcesAt, achievementsAt), Latest(buildsAt, explorationAt)))));
             if (!ApplyCapabilityTombstone(
                     capabilityTombstones,
                     binding,
@@ -181,7 +186,10 @@ public static class HoyoLabGameBundleMerge
                     binding,
                     HoyoLabGameBundleRules.Exploration,
                     ref explorationAt,
-                    ref genshinExploration))
+                    ref genshinExploration)
+                || !ApplyCapabilityTombstone(
+                    capabilityTombstones, binding, HoyoLabGameBundleRules.Arbitration,
+                    ref arbitrationAt, ref hsrArbitration))
                 return Conflict();
 
             if (local.GameId == HoyoLabGameBundleRules.GenshinGameId)
@@ -240,7 +248,8 @@ public static class HoyoLabGameBundleMerge
                     explorationAt,
                     endgameAt,
                     eventsAt,
-                    null),
+                    null,
+                    arbitrationAt),
                 resource,
                 achievements?.ToArray(),
                 genshinBuilds,
@@ -249,7 +258,7 @@ public static class HoyoLabGameBundleMerge
                 genshinEvents,
                 hsrEvents,
                 genshinEndgame,
-                hsrEndgame, zzzBuilds, zzzEndgame));
+                hsrEndgame, zzzBuilds, zzzEndgame, hsrArbitration));
         }
 
         var orderedCapabilityTombstones = capabilityTombstones.Values
@@ -404,6 +413,7 @@ public static class HoyoLabGameBundleMerge
         && HoyoLabHsrEventsRules.ValuesEqual(left.HsrEvents, right.HsrEvents)
         && HoyoLabGenshinEndgameRules.ValuesEqual(left.GenshinEndgame, right.GenshinEndgame)
         && HoyoLabHsrEndgameRules.ValuesEqual(left.HsrEndgame, right.HsrEndgame)
+        && HoyoLabHsrArbitrationRules.ValuesEqual(left.HsrArbitration, right.HsrArbitration)
         && HoyoLabZzzBuildRules.ValuesEqual(left.ZzzBuilds, right.ZzzBuilds)
         && HoyoLabZzzEndgameRules.ValuesEqual(left.ZzzEndgame, right.ZzzEndgame);
 

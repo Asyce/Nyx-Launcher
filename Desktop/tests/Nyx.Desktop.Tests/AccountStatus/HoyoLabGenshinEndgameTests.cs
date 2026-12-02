@@ -20,7 +20,7 @@ public sealed class HoyoLabGenshinEndgameTests
     internal static HoyoLabGameBundle Bundle(DateTimeOffset observedAt, PublisherRoleBinding? binding = null)
     {
         var selected = binding ?? Binding;
-        return new(2, "gi", [new(new(selected, "Synthetic Traveler", "Europe"),
+        return new(HoyoLabGameBundleRules.SchemaVersion, "gi", [new(new(selected, "Synthetic Traveler", "Europe"),
             new(null, null, null, null, null, observedAt, null, null), null, null,
             GenshinEndgame: Snapshot())], selected, new(false, false, false, false, false, true, false, false), [], []);
     }

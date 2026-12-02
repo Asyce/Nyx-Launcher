@@ -293,6 +293,22 @@ public sealed class HoyoLabGameBundleStore
             cancellationToken);
     }
 
+    public bool TryRecordHsrArbitration(
+        PublisherRoleBinding binding,
+        HoyoLabHsrArbitrationSnapshot arbitration,
+        DateTimeOffset observedAt,
+        CancellationToken cancellationToken = default)
+    {
+        if (binding is null
+            || gameId != HoyoLabGameBundleRules.GameId
+            || !HoyoLabHsrArbitrationRules.IsValid(arbitration)
+            || !IsExactUtcSecond(observedAt))
+            return false;
+        return TryMutate(
+            bundle => RecordHsrArbitration(bundle, binding, arbitration, observedAt),
+            cancellationToken);
+    }
+
     public bool TryRecordHsrEndgame(
         PublisherRoleBinding binding,
         HoyoLabHsrEndgameSnapshot endgame,
@@ -873,6 +889,45 @@ public sealed class HoyoLabGameBundleStore
         };
     }
 
+    private static HoyoLabGameBundle? RecordHsrArbitration(
+        HoyoLabGameBundle bundle,
+        PublisherRoleBinding binding,
+        HoyoLabHsrArbitrationSnapshot arbitration,
+        DateTimeOffset observedAt)
+    {
+        if (!bundle.Consents.Arbitration) return null;
+        var index = FindRole(bundle, binding);
+        if (index < 0) return null;
+        var role = bundle.Roles[index];
+        var existingAt = role.Observations.Arbitration;
+        if (existingAt > observedAt) return null;
+        if (existingAt == observedAt)
+            return HoyoLabHsrArbitrationRules.ValuesEqual(role.HsrArbitration, arbitration)
+                ? bundle
+                : null;
+        if (!CanReplaceTombstone(
+                bundle.CapabilityTombstones,
+                binding,
+                HoyoLabGameBundleRules.Arbitration,
+                observedAt))
+            return null;
+        var roles = bundle.Roles.ToArray();
+        roles[index] = role with
+        {
+            Observations = role.Observations with { Arbitration = observedAt },
+            HsrArbitration = HoyoLabHsrArbitrationRules.Normalize(arbitration),
+        };
+        return bundle with
+        {
+            Roles = roles,
+            CapabilityTombstones = RemoveOlderCapabilityTombstone(
+                bundle.CapabilityTombstones,
+                binding,
+                HoyoLabGameBundleRules.Arbitration,
+                observedAt),
+        };
+    }
+
     private static HoyoLabGameBundle? RecordHsrEndgame(
         HoyoLabGameBundle bundle,
         PublisherRoleBinding binding,
@@ -1053,7 +1108,7 @@ public sealed class HoyoLabGameBundleStore
             ? [HoyoLabGameBundleRules.Resources, HoyoLabGameBundleRules.Builds, HoyoLabGameBundleRules.Endgame]
             : gameId == HoyoLabGameBundleRules.GameId
             ? [HoyoLabGameBundleRules.Resources, HoyoLabGameBundleRules.Builds,
-                HoyoLabGameBundleRules.Achievements, HoyoLabGameBundleRules.Events, HoyoLabGameBundleRules.Endgame]
+                HoyoLabGameBundleRules.Achievements, HoyoLabGameBundleRules.Events, HoyoLabGameBundleRules.Endgame, HoyoLabGameBundleRules.Arbitration]
             : [HoyoLabGameBundleRules.Resources, HoyoLabGameBundleRules.Builds,
                 HoyoLabGameBundleRules.Exploration, HoyoLabGameBundleRules.Events, HoyoLabGameBundleRules.Endgame];
 
@@ -1070,6 +1125,7 @@ public sealed class HoyoLabGameBundleStore
             HoyoLabGameBundleRules.Exploration => consents with { Exploration = value },
             HoyoLabGameBundleRules.Events => consents with { Events = value },
             HoyoLabGameBundleRules.Endgame => consents with { Endgame = value },
+            HoyoLabGameBundleRules.Arbitration => consents with { Arbitration = value },
             HoyoLabGameBundleRules.Achievements => consents with { Achievements = value },
             _ => consents,
         };
@@ -1108,6 +1164,11 @@ public sealed class HoyoLabGameBundleStore
                 GenshinEvents = null,
                 HsrEvents = null,
             },
+            HoyoLabGameBundleRules.Arbitration => role with
+            {
+                Observations = role.Observations with { Arbitration = null },
+                HsrArbitration = null,
+            },
             HoyoLabGameBundleRules.Achievements => role with
             {
                 Observations = role.Observations with { Achievements = null },
@@ -1125,6 +1186,7 @@ public sealed class HoyoLabGameBundleStore
             HoyoLabGameBundleRules.Exploration => role.Observations.Exploration,
             HoyoLabGameBundleRules.Events => role.Observations.Events,
             HoyoLabGameBundleRules.Endgame => role.Observations.Endgame,
+            HoyoLabGameBundleRules.Arbitration => role.Observations.Arbitration,
             HoyoLabGameBundleRules.Achievements => role.Observations.Achievements,
             _ => null,
         };
@@ -1530,6 +1592,11 @@ public sealed class HoyoLabGameBundleStore
                     writer.WritePropertyName("hsrEndgame");
                     hsrEndgame.Data.WriteTo(writer);
                 }
+                if (role.HsrArbitration is { } hsrArbitration)
+                {
+                    writer.WritePropertyName("hsrArbitration");
+                    hsrArbitration.Data.WriteTo(writer);
+                }
                 if (role.HsrEvents is { } hsrEvents)
                 {
                     writer.WritePropertyName("hsrEvents");
@@ -1592,19 +1659,22 @@ public sealed class HoyoLabGameBundleStore
                     "capabilityTombstones",
                     "roleTombstones")
                 || !root.GetProperty("schemaVersion").TryGetInt32(out var schemaVersion)
+                || schemaVersion is not (2 or HoyoLabGameBundleRules.SchemaVersion)
                 || root.GetProperty("gameId").ValueKind != JsonValueKind.String
                 || root.GetProperty("gameId").GetString() is not { } gameId
                 || !HoyoLabGameBundleRules.IsSupportedGame(gameId)
-                || !TryParseRoles(root.GetProperty("roles"), gameId, out var roles)
+                || !TryParseRoles(root.GetProperty("roles"), gameId, schemaVersion, out var roles)
                 || !TryParseNullableBinding(root.GetProperty("selectedRole"), out var selected)
-                || !TryParseConsents(root.GetProperty("consents"), out var consents)
+                || !TryParseConsents(root.GetProperty("consents"), schemaVersion, out var consents)
                 || !TryParseCapabilityTombstones(
                     root.GetProperty("capabilityTombstones"),
                     out var capabilityTombstones)
-                || !TryParseRoleTombstones(root.GetProperty("roleTombstones"), out var roleTombstones))
+                || !TryParseRoleTombstones(root.GetProperty("roleTombstones"), out var roleTombstones)
+                || schemaVersion == 2 && (capabilityTombstones.Count > HoyoLabGameBundleRules.MaximumRoles * 8
+                    || capabilityTombstones.Any(tombstone => tombstone.Capability == HoyoLabGameBundleRules.Arbitration)))
                 return false;
             var candidate = new HoyoLabGameBundle(
-                schemaVersion,
+                HoyoLabGameBundleRules.SchemaVersion,
                 gameId,
                 roles,
                 selected,
@@ -1627,6 +1697,7 @@ public sealed class HoyoLabGameBundleStore
     private static bool TryParseRoles(
         JsonElement element,
         string gameId,
+        int schemaVersion,
         out IReadOnlyList<HoyoLabGameBundleRole> roles)
     {
         roles = Array.Empty<HoyoLabGameBundleRole>();
@@ -1644,6 +1715,7 @@ public sealed class HoyoLabGameBundleStore
             var hasHsrEvents = item.TryGetProperty("hsrEvents", out var hsrEventsElement);
             var hasEndgame = item.TryGetProperty("genshinEndgame", out var endgameElement);
             var hasHsrEndgame = item.TryGetProperty("hsrEndgame", out var hsrEndgameElement);
+            var hasHsrArbitration = item.TryGetProperty("hsrArbitration", out var hsrArbitrationElement);
             var hasZzzBuilds = item.TryGetProperty("zzzBuilds", out var zzzBuildsElement);
             var hasZzzEndgame = item.TryGetProperty("zzzEndgame", out var zzzEndgameElement);
             var fields = new List<string>
@@ -1657,11 +1729,13 @@ public sealed class HoyoLabGameBundleStore
             if (hasHsrEvents && gameId == HoyoLabGameBundleRules.GameId) fields.Add("hsrEvents");
             if (hasEndgame && gameId == HoyoLabGameBundleRules.GenshinGameId) fields.Add("genshinEndgame");
             if (hasHsrEndgame && gameId == HoyoLabGameBundleRules.GameId) fields.Add("hsrEndgame");
+            if (hasHsrArbitration && schemaVersion >= 3 && gameId == HoyoLabGameBundleRules.GameId) fields.Add("hsrArbitration");
             if (hasZzzBuilds && gameId == HoyoLabGameBundleRules.ZzzGameId) fields.Add("zzzBuilds");
             if (hasZzzEndgame && gameId == HoyoLabGameBundleRules.ZzzGameId) fields.Add("zzzEndgame");
             HoyoLabZzzBuildSnapshot? zzzBuilds = null;
             HoyoLabZzzEndgameSnapshot? zzzEndgame = null;
             HoyoLabHsrEndgameSnapshot? hsrEndgame = null;
+            HoyoLabHsrArbitrationSnapshot? hsrArbitration = null;
             HoyoLabGenshinEndgameSnapshot? endgame = null;
             HoyoLabGenshinBuildSnapshot? genshinBuilds = null;
             HoyoLabHsrBuildSnapshot? hsrBuilds = null;
@@ -1673,7 +1747,7 @@ public sealed class HoyoLabGameBundleStore
                 || !TryParseNullableString(item.GetProperty("nickname"), out var nickname)
                 || item.GetProperty("region").ValueKind != JsonValueKind.String
                 || item.GetProperty("region").GetString() is not { } region
-                || !TryParseObservations(item.GetProperty("observations"), out var observations)
+                || !TryParseObservations(item.GetProperty("observations"), schemaVersion, out var observations)
                 || !TryParseResource(item.GetProperty("resource"), gameId, out var resource)
                 || !TryParseAchievementIds(
                     item.GetProperty("completedAchievementIds"),
@@ -1690,6 +1764,7 @@ public sealed class HoyoLabGameBundleStore
                      && !TryParseHsrEvents(hsrEventsElement, gameId, out hsrEvents)
                  || hasEndgame && !TryParseGenshinEndgame(endgameElement, gameId, out endgame)
                  || hasHsrEndgame && !TryParseHsrEndgame(hsrEndgameElement, gameId, out hsrEndgame)
+                 || hasHsrArbitration && !TryParseHsrArbitration(hsrArbitrationElement, gameId, out hsrArbitration)
                  || hasZzzBuilds && !TryParseZzzBuilds(zzzBuildsElement, gameId, out zzzBuilds)
                  || hasZzzEndgame && !TryParseZzzEndgame(zzzEndgameElement, gameId, out zzzEndgame))
                 return false;
@@ -1704,7 +1779,7 @@ public sealed class HoyoLabGameBundleStore
                 events,
                 hsrEvents,
                 endgame,
-                hsrEndgame, zzzBuilds, zzzEndgame));
+                hsrEndgame, zzzBuilds, zzzEndgame, hsrArbitration));
         }
         roles = parsed.AsReadOnly();
         return true;
@@ -1733,21 +1808,23 @@ public sealed class HoyoLabGameBundleStore
 
     private static bool TryParseObservations(
         JsonElement element,
+        int schemaVersion,
         out HoyoLabCapabilityObservations? observations)
     {
         observations = null;
-        if (!HasExactProperties(element, HoyoLabGameBundleRules.Capabilities.ToArray())) return false;
+        var capabilities = SchemaCapabilities(schemaVersion);
+        if (!HasExactProperties(element, capabilities)) return false;
         var values = new DateTimeOffset?[HoyoLabGameBundleRules.Capabilities.Count];
-        for (var index = 0; index < values.Length; index++)
+        for (var index = 0; index < capabilities.Length; index++)
         {
             if (!TryParseNullableTimestamp(
-                    element.GetProperty(HoyoLabGameBundleRules.Capabilities[index]),
+                    element.GetProperty(capabilities[index]),
                     out values[index]))
                 return false;
         }
         observations = new(
             values[0], values[1], values[2], values[3],
-            values[4], values[5], values[6], values[7]);
+            values[4], values[5], values[6], values[7], values[8]);
         return true;
     }
 
@@ -1900,6 +1977,19 @@ public sealed class HoyoLabGameBundleStore
         return true;
     }
 
+    private static bool TryParseHsrArbitration(
+        JsonElement element,
+        string gameId,
+        out HoyoLabHsrArbitrationSnapshot? arbitration)
+    {
+        arbitration = null;
+        if (gameId != HoyoLabGameBundleRules.GameId) return false;
+        var candidate = new HoyoLabHsrArbitrationSnapshot(element);
+        if (!HoyoLabHsrArbitrationRules.IsValid(candidate)) return false;
+        arbitration = HoyoLabHsrArbitrationRules.Normalize(candidate);
+        return true;
+    }
+
     private static bool TryParseHsrEndgame(
         JsonElement element,
         string gameId,
@@ -1926,20 +2016,24 @@ public sealed class HoyoLabGameBundleStore
         return true;
     }
 
-    private static bool TryParseConsents(JsonElement element, out HoyoLabCapabilityConsentSet? consents)
+    private static string[] SchemaCapabilities(int schemaVersion) => HoyoLabGameBundleRules.Capabilities
+        .Where(capability => schemaVersion >= 3 || capability != HoyoLabGameBundleRules.Arbitration).ToArray();
+
+    private static bool TryParseConsents(JsonElement element, int schemaVersion, out HoyoLabCapabilityConsentSet? consents)
     {
         consents = null;
-        if (!HasExactProperties(element, HoyoLabGameBundleRules.Capabilities.ToArray())) return false;
+        var capabilities = SchemaCapabilities(schemaVersion);
+        if (!HasExactProperties(element, capabilities)) return false;
         var values = new bool[HoyoLabGameBundleRules.Capabilities.Count];
-        for (var index = 0; index < values.Length; index++)
+        for (var index = 0; index < capabilities.Length; index++)
         {
-            var property = element.GetProperty(HoyoLabGameBundleRules.Capabilities[index]);
+            var property = element.GetProperty(capabilities[index]);
             if (property.ValueKind is not (JsonValueKind.True or JsonValueKind.False)) return false;
             values[index] = property.GetBoolean();
         }
         consents = new(
             values[0], values[1], values[2], values[3],
-            values[4], values[5], values[6], values[7]);
+            values[4], values[5], values[6], values[7], values[8]);
         return true;
     }
 
@@ -2011,6 +2105,7 @@ public sealed class HoyoLabGameBundleStore
         WriteNullableTimestamp(writer, HoyoLabGameBundleRules.Endgame, observations.Endgame);
         WriteNullableTimestamp(writer, HoyoLabGameBundleRules.Events, observations.Events);
         WriteNullableTimestamp(writer, HoyoLabGameBundleRules.Currency, observations.Currency);
+        WriteNullableTimestamp(writer, HoyoLabGameBundleRules.Arbitration, observations.Arbitration);
         writer.WriteEndObject();
     }
 
@@ -2043,6 +2138,7 @@ public sealed class HoyoLabGameBundleStore
         writer.WriteBoolean(HoyoLabGameBundleRules.Endgame, consents.Endgame);
         writer.WriteBoolean(HoyoLabGameBundleRules.Events, consents.Events);
         writer.WriteBoolean(HoyoLabGameBundleRules.Currency, consents.Currency);
+        writer.WriteBoolean(HoyoLabGameBundleRules.Arbitration, consents.Arbitration);
         writer.WriteEndObject();
     }
 

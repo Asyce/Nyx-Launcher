@@ -49,12 +49,14 @@ public sealed partial class MainPage
                 + (PublisherAccountService.GenshinEndgameAvailable ? ", Spiral Abyss records" : string.Empty)
                 + " are shared. Full-bag inventory and housing are not included.";
         if (gameId == HoyoLabGameBundleRules.GameId
-            && (PublisherAccountService.HsrEventsAvailable || PublisherAccountService.HsrEndgameAvailable))
+            && (PublisherAccountService.HsrEventsAvailable || PublisherAccountService.HsrEndgameAvailable
+                || PublisherAccountService.HsrArbitrationAvailable))
             sharedData = "Remembered resources and achievements"
                 + (PublisherAccountService.HsrBuildsAvailable ? ", characters and equipped builds" : string.Empty)
                 + (PublisherAccountService.HsrEventsAvailable ? ", event-calendar summaries" : string.Empty)
                 + (PublisherAccountService.HsrEndgameAvailable ? ", Forgotten Hall, Pure Fiction and Apocalyptic Shadow records" : string.Empty)
-                + (PublisherAccountService.HsrEndgameAvailable
+                + (PublisherAccountService.HsrArbitrationAvailable ? ", Anomaly Arbitration records" : string.Empty)
+                + (PublisherAccountService.HsrEndgameAvailable || PublisherAccountService.HsrArbitrationAvailable
                     ? " are shared. Full-bag inventory and other endgame modes are not included."
                     : " are shared. Full-bag inventory and full endgame battle records are not included.");
         if (gameId == HoyoLabGameBundleRules.ZzzGameId)

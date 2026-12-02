@@ -1563,6 +1563,8 @@ public sealed partial class MainPage : Page
         Button? refreshEvents = null;
         ToggleSwitch? rememberEndgame = null;
         Button? refreshEndgame = null;
+        ToggleSwitch? rememberArbitration = null;
+        Button? refreshArbitration = null;
         StackPanel? capabilityPanel = null;
         if (PublisherAccountService.IsHoyoLabManualSyncAvailable(gameId))
         {
@@ -1689,6 +1691,23 @@ public sealed partial class MainPage : Page
                     : CreateHoyoLabManagerButton("Refresh Star Rail challenges", "Refresh Star Rail challenge records for the active HoYoLAB account");
                 capabilityPanel.Children.Add(rememberEndgame);
                 capabilityPanel.Children.Add(refreshEndgame);
+            }
+            if (gameId == "hsr" && PublisherAccountService.HsrArbitrationAvailable)
+            {
+                rememberArbitration = new ToggleSwitch
+                {
+                    Header = "Remember Anomaly Arbitration",
+                    IsEnabled = false,
+                    OnContent = "Remember",
+                    OffContent = "Do not remember",
+                };
+                AutomationProperties.SetName(rememberArbitration, "Remember Anomaly Arbitration for the active HoYoLAB account");
+                AutomationProperties.SetHelpText(rememberArbitration,
+                    "Copies the HoYoLAB overview, up to five latest King in Check clearances and three recent Anomaly Arbitration periods.");
+                refreshArbitration = CreateHoyoLabManagerButton("Refresh Anomaly Arbitration",
+                    "Refresh Anomaly Arbitration records for the active HoYoLAB account");
+                capabilityPanel.Children.Add(rememberArbitration);
+                capabilityPanel.Children.Add(refreshArbitration);
             }
             capabilityPanel.Children.Add(capabilityHelp);
         }
@@ -1836,6 +1855,10 @@ public sealed partial class MainPage : Page
                 rememberEndgame.IsEnabled = enabled && hasActiveRole;
             if (refreshEndgame is not null)
                 refreshEndgame.IsEnabled = enabled && hasActiveRole && gameBundle?.Consents.Endgame == true;
+            if (rememberArbitration is not null)
+                rememberArbitration.IsEnabled = enabled && hasActiveRole;
+            if (refreshArbitration is not null)
+                refreshArbitration.IsEnabled = enabled && hasActiveRole && gameBundle?.Consents.Arbitration == true;
         }
 
         void ApplyCapabilityConsent(HoyoLabGameBundle? snapshot)
@@ -1862,6 +1885,8 @@ public sealed partial class MainPage : Page
                     rememberEvents.IsOn = hasActiveRole && snapshot?.Consents.Events == true;
                 if (rememberEndgame is not null)
                     rememberEndgame.IsOn = hasActiveRole && snapshot?.Consents.Endgame == true;
+                if (rememberArbitration is not null)
+                    rememberArbitration.IsOn = hasActiveRole && snapshot?.Consents.Arbitration == true;
             }
             finally
             {
@@ -2396,6 +2421,35 @@ public sealed partial class MainPage : Page
                         HoyoLabGenshinEndgameReadStatus.TooLarge => "This Abyss copy exceeds Nyx's supported size. The previous copy is unchanged.",
                         HoyoLabGenshinEndgameReadStatus.LocalStorageUnavailable => "Nyx could not save the Abyss copy. The previous copy is unchanged.",
                         _ => "Nyx could not complete this refresh. Check the selected HoYoLAB region and try again; the previous copy is unchanged.",
+                    };
+                }, selectedSlotId);
+            };
+        }
+
+        if (rememberArbitration is not null)
+            rememberArbitration.Toggled += (_, _) =>
+                _ = SetCapabilityConsentAsync(rememberArbitration, HoyoLabGameBundleRules.Arbitration);
+        if (refreshArbitration is not null)
+        {
+            refreshArbitration.Click += async (_, _) =>
+            {
+                var activeSlotId = publisherAccounts.HoyoLabAccounts.ActiveSlotId;
+                var binding = gameBundle?.SelectedRole;
+                if (activeSlotId is null || binding is null) return;
+                await RunManagerActionAsync(async cancellationToken =>
+                {
+                    managerStatus.Text = "Refreshing Anomaly Arbitration from HoYoLAB…";
+                    var result = await publisherAccounts.RefreshHsrArbitrationAsync(activeSlotId, binding, cancellationToken);
+                    managerStatus.Text = result.Status switch
+                    {
+                        HoyoLabHsrArbitrationReadStatus.Completed => "Remembered the Arbitration overview, latest boss clearances and recent periods. Use Sync & My HoYo to share the copy.",
+                        HoyoLabHsrArbitrationReadStatus.LoginRequired => "Sign in to HoYoLAB, then refresh again. Your previous copy is kept.",
+                        HoyoLabHsrArbitrationReadStatus.NotEnabled => "Select an active Star Rail region and turn on Remember Anomaly Arbitration first.",
+                        HoyoLabHsrArbitrationReadStatus.Canceled => "Refresh canceled. Your previous Arbitration copy is kept.",
+                        HoyoLabHsrArbitrationReadStatus.TimedOut => "Refresh timed out. Try again; your previous copy is kept.",
+                        HoyoLabHsrArbitrationReadStatus.TooLarge => "This Arbitration copy exceeds Nyx's supported size. Your previous copy is kept.",
+                        HoyoLabHsrArbitrationReadStatus.LocalStorageUnavailable => "Nyx could not save the Arbitration copy. Your previous copy is kept.",
+                        _ => "Nyx cannot read these Arbitration records yet. Your previous copy is kept.",
                     };
                 }, selectedSlotId);
             };
