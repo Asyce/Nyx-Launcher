@@ -159,6 +159,45 @@ public sealed class UninstallAndMigrationTests
     }
 
     [Fact]
+    public async Task Transient_file_sharing_during_uninstall_recovers_without_reopening_a_bound_parent()
+    {
+        using var fixture = new PackageFixture();
+        var target = Path.Combine(fixture.Root, "transient");
+        Directory.CreateDirectory(target);
+        var path = Path.Combine(target, "held.txt");
+        File.WriteAllText(path, "owned");
+        using var held = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read);
+        Task release = Task.CompletedTask;
+        SafePaths.DeleteTreeWithoutFollowingLinks(target, (checkpoint, _) =>
+        {
+            if (checkpoint == SafeDeleteCheckpoint.BeforeChildOpen)
+            {
+                release = Task.Run(async () => { await Task.Delay(100); held.Dispose(); });
+            }
+        });
+        await release;
+        Assert.False(Directory.Exists(target));
+    }
+
+    [Fact]
+    public void Persistent_file_lock_reports_a_resumable_uninstall_and_preserves_a_sibling()
+    {
+        using var fixture = new PackageFixture();
+        var layout = fixture.CreateLayout();
+        WriteLayout(layout);
+        var sibling = Path.Combine(fixture.Root, "keep.txt");
+        File.WriteAllText(sibling, "outside");
+        using (var held = File.OpenRead(Path.Combine(layout.UserDataRoot, "launcher-state.json")))
+        {
+            var error = Assert.Throws<UpdateContractException>(() => NyxUninstaller.Uninstall(layout, removeUserData: true));
+            Assert.Equal("FileInUse", error.Code);
+        }
+        NyxUninstaller.Uninstall(layout, removeUserData: true);
+        Assert.False(Directory.Exists(layout.UserDataRoot));
+        Assert.Equal("outside", File.ReadAllText(sibling));
+    }
+
+    [Fact]
     public void Explicit_data_removal_deletes_only_the_fixed_canonical_and_legacy_roots()
     {
         using var fixture = new PackageFixture();
