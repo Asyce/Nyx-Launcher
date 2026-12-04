@@ -853,6 +853,7 @@
                                 <RowDefinition Height="Auto" />
                                 <RowDefinition Height="Auto" />
                                 <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
                             </Grid.RowDefinitions>
                             <Grid Grid.Row="0" Grid.ColumnSpan="4" ColumnSpacing="7">
                                 <Grid.ColumnDefinitions>
@@ -934,6 +935,14 @@
                                 Click="HoyoLabSyncButton_Click"
                                 Content="Sync &amp; My HoYo"
                                 Visibility="Collapsed" />
+                            <Button x:Name="AccountRemindersButton" Grid.Row="3" Grid.ColumnSpan="4"
+                                HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" MinHeight="40"
+                                Padding="8,4" Style="{StaticResource NyxOfficialLauncherStyle}"
+                                Visibility="Collapsed"
+                                AutomationProperties.Name="Review current event and endgame deadlines"
+                                Click="AccountRemindersButton_Click">
+                                <TextBlock x:Name="AccountRemindersButtonText" Text="Events &amp; resets" TextWrapping="Wrap" />
+                            </Button>
                         </Grid>
 
                         <Grid

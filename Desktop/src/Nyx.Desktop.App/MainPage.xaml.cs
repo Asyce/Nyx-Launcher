@@ -5792,7 +5792,11 @@ public sealed partial class MainPage : Page
     {
         var lease = pageLease;
         if (lease is null) return;
-        _ = DispatcherQueue.TryEnqueue(() => sessionUiLifetime.TryRun(lease, RenderSelection));
+        _ = DispatcherQueue.TryEnqueue(() => sessionUiLifetime.TryRun(lease, () =>
+        {
+            reminderLoadedAt = DateTimeOffset.MinValue;
+            RenderSelection();
+        }));
     }
 
     private void GameSelector_SelectionChanged(object sender, SelectionChangedEventArgs e)
@@ -6014,6 +6018,9 @@ public sealed partial class MainPage : Page
             && PublisherAccountService.IsHoyoLabManualSyncAvailable(selected.Id)
                 ? Visibility.Visible : Visibility.Collapsed;
         HoyoLabSyncButton.IsEnabled = !publisherAccountActionInFlight;
+        AccountRemindersButton.Visibility = HoyoLabSyncButton.Visibility;
+        AccountRemindersButton.IsEnabled = !publisherAccountActionInFlight;
+        _ = RefreshAccountRemindersAsync(selected.Id);
         if (selected.IsCustom)
         {
             RenderPreInstallNotice(selected);
@@ -7458,6 +7465,7 @@ public sealed partial class MainPage : Page
         // This is a local projection of the last snapshot. It never refreshes,
         // connects, checks in, or performs any account/network operation.
         RenderPublisherAccountStatus(selected.Id);
+        RenderAccountReminderPreview();
     }
 
     private async void CharacterLink_Click(object sender, RoutedEventArgs e)

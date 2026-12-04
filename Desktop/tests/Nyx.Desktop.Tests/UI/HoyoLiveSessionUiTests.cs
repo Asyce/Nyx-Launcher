@@ -1230,7 +1230,7 @@ public sealed class HoyoLiveSessionUiTests
         Assert.Contains("HoyoLabGenshinEventsReadStatus.Completed", eventRefresh, StringComparison.Ordinal);
         Assert.Contains("Remember Genshin exploration", explorationControls, StringComparison.Ordinal);
         Assert.Contains("Refresh exploration", explorationControls, StringComparison.Ordinal);
-        Assert.Contains("GenshinExplorationAvailable => true", ReadAppFile("PublisherAccountService.GenshinExploration.cs"), StringComparison.Ordinal);
+        Assert.Contains("GenshinExplorationAvailable => false", ReadAppFile("PublisherAccountService.GenshinExploration.cs"), StringComparison.Ordinal);
         Assert.Contains("(gameId == \"hsr\" && PublisherAccountService.HsrBuildsAvailable)", buildControls, StringComparison.Ordinal);
         Assert.Contains("GenshinBuildsAvailable => true", File.ReadAllText(Path.Combine(
             WorkspaceRoot,

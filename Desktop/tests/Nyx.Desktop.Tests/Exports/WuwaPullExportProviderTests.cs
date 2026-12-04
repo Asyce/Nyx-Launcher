@@ -8,6 +8,13 @@ namespace Nyx.Desktop.Tests.Exports;
 
 public sealed class WuwaPullExportProviderTests
 {
+    // Positive disk-observation cases need scheduling headroom under the full
+    // parallel suite. Negative expiry tests keep their short, bounded budget.
+    private static readonly PullExportSafetyLimits FreshOccurrenceLimits = new(
+        TotalDuration: TimeSpan.FromSeconds(10),
+        CacheObservationDuration: TimeSpan.FromSeconds(5),
+        CachePollInterval: TimeSpan.FromMilliseconds(5));
+
     [Fact]
     public void HistoryReader_AcceptsOnlyCanonicalHttpsHistoryUrls()
     {
@@ -104,7 +111,7 @@ public sealed class WuwaPullExportProviderTests
     [Fact]
     public async Task Provider_PrepareUsesExactLogAndExportRequiresFreshOccurrence()
     {
-        using var fixture = new Fixture();
+        using var fixture = new Fixture(FreshOccurrenceLimits);
         await using var session = await fixture.Provider.PrepareAsync("wuwa", default);
         Assert.Equal(
             Path.Combine(fixture.Root, "Wuthering Waves Game", "Client", "Saved", "Logs", "Client.log"),
@@ -146,7 +153,7 @@ public sealed class WuwaPullExportProviderTests
     [Fact]
     public async Task Provider_SameUrlOccurrenceAfterArmingIsFresh()
     {
-        using var fixture = new Fixture();
+        using var fixture = new Fixture(FreshOccurrenceLimits);
         await using var session = await fixture.Provider.PrepareAsync("wuwa", default);
 
         File.AppendAllText(fixture.LogPath, "\0" + Url(), Encoding.UTF8);
@@ -181,7 +188,7 @@ public sealed class WuwaPullExportProviderTests
     [Fact]
     public async Task Provider_AcceptsFreshMaskedHistoryAfterSameFileRollover()
     {
-        using var fixture = new Fixture();
+        using var fixture = new Fixture(FreshOccurrenceLimits);
         File.WriteAllBytes(
             fixture.LogPath,
             MaskClientLog(Url(recordId: "record-baseline") + "\0" + new string('x', 4_096)));
