@@ -64,9 +64,9 @@ public interface IHoyoGameElevatedProcessStarter
 }
 
 /// <summary>
-/// Admits only the two sealed HoYo game profiles after immediate identity validation.
+/// Admits only the sealed HoYo game profiles after immediate identity validation.
 /// It has no launcher, argument, update, or arbitrary-path fallback. Elevation is
-/// admitted only for a sealed HSR/ZZZ request after a normal Windows 740 failure.
+/// admitted only for a sealed HSR/ZZZ/Petit Planet request after a normal Windows 740 failure.
 /// </summary>
 public sealed class HoyoGameLaunchService
 {
@@ -75,6 +75,7 @@ public sealed class HoyoGameLaunchService
         {
             ["hsr"] = new("StarRail.exe", "StarRail"),
             ["zzz"] = new("ZenlessZoneZero.exe", "ZenlessZoneZero"),
+            ["pp"] = new("PetitPlanet.exe", "PetitPlanet"),
         };
 
     private readonly IHoyoGameLaunchIdentityValidator validator;

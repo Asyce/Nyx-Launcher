@@ -15,7 +15,7 @@ public sealed record LauncherVisualSelection(
     string? Character,
     IReadOnlyList<string> Files);
 
-public sealed class LauncherVisualsCache : IAsyncDisposable
+public sealed partial class LauncherVisualsCache : IAsyncDisposable
 {
     public static readonly Uri DefaultManifestUri = new("https://assets.pengo.gg/launcher-visuals-v1.json");
     private static readonly Uri HoyoVisualsUri = new("https://sg-hyp-api.hoyoverse.com/hyp/hyp-connect/api/getAllGameBasicInfo?launcher_id=VYTpXlbWo8&language=en-us");
@@ -28,12 +28,13 @@ public sealed class LauncherVisualsCache : IAsyncDisposable
     private const int MaximumStateBytes = 16 * 1024;
     private const long MaximumVideoBytes = 40 * 1024 * 1024;
     private const long MaximumImageBytes = 8 * 1024 * 1024;
-    private static readonly string[] GameOrder = ["gi", "hsr", "zzz", "wuwa", "ae"];
+    private static readonly string[] GameOrder = ["gi", "hsr", "zzz", "wuwa", "ae", "pp"];
     private static readonly IReadOnlyDictionary<string, string> HoyoGameIds = new Dictionary<string, string>(StringComparer.Ordinal)
     {
         ["gi"] = "gopR6Cufr3",
         ["hsr"] = "4ziysqXOQ8",
         ["zzz"] = "U5hbdsT9W7",
+        ["pp"] = "viiywh5G2H",
     };
     private static readonly byte[] PngSignature = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
     private static readonly byte[] WebmSignature = [0x1a, 0x45, 0xdf, 0xa3];
@@ -109,7 +110,7 @@ public sealed class LauncherVisualsCache : IAsyncDisposable
                 if (gameId == "ae") return await RefreshOfficialEndfieldAsync(cancellationToken);
                 var asset = gameId == "wuwa"
                     ? await ReadOfficialWuwaAssetAsync(cancellationToken)
-                    : (await ReadOfficialHoyoAssetsAsync(cancellationToken))[gameId];
+                    : RequireOfficialVisual(await ReadOfficialHoyoAssetsAsync(cancellationToken), gameId);
                 return await AcquireOfficialVisualSelectionAsync(gameId, asset, cancellationToken);
             }
             catch (Exception exception) when (!cancellationToken.IsCancellationRequested && IsExpectedFailure(exception))
@@ -158,7 +159,7 @@ public sealed class LauncherVisualsCache : IAsyncDisposable
                     if (gameId == "ae") return await RefreshOfficialEndfieldAsync(cancellationToken);
                     var asset = gameId == "wuwa"
                         ? await ReadOfficialWuwaAssetAsync(cancellationToken)
-                        : (await hoyoAssets)[gameId];
+                        : RequireOfficialVisual(await hoyoAssets, gameId);
                     return await AcquireOfficialVisualSelectionAsync(gameId, asset, cancellationToken);
                 }
                 catch (Exception exception) when (!cancellationToken.IsCancellationRequested && IsExpectedFailure(exception))
@@ -318,6 +319,11 @@ public sealed class LauncherVisualsCache : IAsyncDisposable
         }
     }
 
+    private static OfficialVisual RequireOfficialVisual(IReadOnlyDictionary<string, OfficialVisual> assets, string gameId) =>
+        assets.TryGetValue(gameId, out var asset)
+            ? asset
+            : throw new InvalidDataException("The official launcher has no background for this game.");
+
     private async Task<IReadOnlyDictionary<string, OfficialVisual>> ReadOfficialHoyoAssetsAsync(
         CancellationToken cancellationToken)
     {
@@ -330,6 +336,9 @@ public sealed class LauncherVisualsCache : IAsyncDisposable
         foreach (var pair in HoyoGameIds)
         {
             var matches = games.Where(game => game?.Game?.Id == pair.Value).ToArray();
+            // Older official responses and cached fixtures can predate PP.
+            // Its absence must not invalidate the other three HoYo games.
+            if (pair.Key == "pp" && matches.Length == 0) continue;
             if (matches is not [var match]
                 || match?.Backgrounds is not { Count: > 0 and <= 10 } backgrounds)
                 throw new InvalidDataException("Official HoYo launcher response is invalid.");
@@ -956,7 +965,7 @@ public sealed class LauncherVisualsCache : IAsyncDisposable
         return selection;
     }
 
-    private async Task<AcquiredFile> AcquireAsync(string gameId, Asset asset, CancellationToken cancellationToken)
+    private async Task<AcquiredFile> AcquireAsync(string gameId, Asset asset, CancellationToken cancellationToken, IProgress<double>? progress = null)
     {
         var directory = GameRoot(gameId);
         EnsureSafeCachePath(directory);
@@ -982,7 +991,7 @@ public sealed class LauncherVisualsCache : IAsyncDisposable
             EnsureSafeCachePath(temporary);
             await using (var target = new FileStream(temporary, FileMode.CreateNew, FileAccess.Write, FileShare.None, 81920, true))
             {
-                await CopyBoundedAsync(source, target, asset.Size, cancellationToken, requireExactLength: true);
+                await CopyBoundedAsync(source, target, asset.Size, cancellationToken, requireExactLength: true, progress: progress);
                 await target.FlushAsync(cancellationToken);
             }
             EnsureSafeCachePath(temporary);
@@ -1101,7 +1110,8 @@ public sealed class LauncherVisualsCache : IAsyncDisposable
         long maximum,
         CancellationToken cancellationToken,
         bool requireExactLength = false,
-        IncrementalHash? hash = null)
+        IncrementalHash? hash = null,
+        IProgress<double>? progress = null)
     {
         var buffer = new byte[81920];
         long total = 0;
@@ -1113,6 +1123,7 @@ public sealed class LauncherVisualsCache : IAsyncDisposable
             if (total > maximum) throw new InvalidDataException("Downloaded content exceeded its declared limit.");
             hash?.AppendData(buffer, 0, read);
             await target.WriteAsync(buffer.AsMemory(0, read), cancellationToken);
+            progress?.Report((double)total / maximum);
         }
         if (requireExactLength && total != maximum)
             throw new InvalidDataException("Downloaded content was incomplete.");

@@ -13,6 +13,32 @@ namespace Nyx.Desktop.Tests.State;
 public sealed class LauncherStateTests
 {
     [Fact]
+    public void V7_upgrade_preserves_order_selection_appearance_and_legacy_totals_and_adds_Petit_Planet()
+    {
+        var result = LauncherStateMigrations.Read("""{"version":7,"selectedGameId":"hsr","railOrder":["hsr","gi","zzz","wuwa","ae"],"appearance":{"hsr":{"iconPath":"C:\\icons\\rail.png"}},"playtimeSecondsByGame":{"hsr":123}}""");
+        Assert.Equal(LauncherStateReadStatus.Migrated, result.Status);
+        Assert.Equal(8, result.State!.Version);
+        Assert.Equal("hsr", result.State.SelectedGameId);
+        Assert.Equal(["hsr", "gi", "zzz", "wuwa", "ae", "pp"], result.State.RailOrder);
+        Assert.Equal("C:\\icons\\rail.png", result.State.Appearance["hsr"].IconPath);
+        Assert.Equal(123, result.State.PlaytimeSecondsByGame["hsr"]);
+    }
+
+    [Theory]
+    [InlineData("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", true)]
+    [InlineData("../../elsewhere", false)]
+    [InlineData("https://example.com/arbitrary.mp4", false)]
+    public void Pinned_animation_round_trips_only_a_content_identifier(string id, bool valid)
+    {
+        var state = LauncherState.Defaults() with { Appearance = new Dictionary<string, GameAppearanceState>
+        {
+            ["hsr"] = new() { BackgroundAnimationId = id },
+        } };
+        var loaded = LauncherStateMigrations.Read(LauncherStateMigrations.Write(state));
+        Assert.Equal(valid ? id : null, loaded.State!.Appearance["hsr"].BackgroundAnimationId);
+    }
+
+    [Fact]
     public void Official_launch_options_round_trip_only_known_valid_entries()
     {
         var result = LauncherStateMigrations.Read(
@@ -20,7 +46,7 @@ public sealed class LauncherStateTests
 
         Assert.Equal(LauncherStateReadStatus.Migrated, result.Status);
         Assert.Equal("zzz", result.State!.SelectedGameId);
-        Assert.Equal(["gi", "hsr", "zzz", "wuwa", "ae"], result.State.OfficialLaunchOptions.Keys);
+        Assert.Equal(["gi", "hsr", "zzz", "pp", "wuwa", "ae"], result.State.OfficialLaunchOptions.Keys);
         Assert.Equal(new OfficialGameLaunchOptions { RawArguments = "--name \"Traveler One\"", Enabled = true }, result.State.OfficialLaunchOptions["gi"]);
         Assert.Equal(new OfficialGameLaunchOptions { RawArguments = "--saved while off", Enabled = false }, result.State.OfficialLaunchOptions["hsr"]);
         Assert.Equal(new OfficialGameLaunchOptions(), result.State.OfficialLaunchOptions["zzz"]);
@@ -124,7 +150,7 @@ public sealed class LauncherStateTests
         Assert.Equal(LauncherStateReadStatus.Migrated, v6.Status);
         Assert.Empty(v5.State!.PlaytimeSecondsByGame);
         Assert.Empty(v6.State!.PlaytimeSecondsByGame);
-        Assert.Contains("\"version\": 7", LauncherStateMigrations.Write(v6.State));
+        Assert.Contains($"\"version\": {LauncherState.CurrentVersion}", LauncherStateMigrations.Write(v6.State));
         Assert.DoesNotContain("endfieldPlaytime", LauncherStateMigrations.Write(v6.State), StringComparison.Ordinal);
     }
 
@@ -173,7 +199,7 @@ public sealed class LauncherStateTests
         });
 
         using var document = JsonDocument.Parse(written);
-        Assert.Equal(7, document.RootElement.GetProperty("version").GetInt32());
+        Assert.Equal(LauncherState.CurrentVersion, document.RootElement.GetProperty("version").GetInt32());
         var playtime = document.RootElement.GetProperty("playtimeSecondsByGame");
         Assert.Equal(long.MaxValue, playtime.GetProperty("gi").GetInt64());
         Assert.DoesNotContain("endfieldPlaytime", written, StringComparison.Ordinal);
@@ -300,7 +326,7 @@ public sealed class LauncherStateTests
 
         Assert.Equal(LauncherStateReadStatus.Migrated, result.Status);
         Assert.NotNull(result.State);
-        Assert.Equal(["custom-b", "gi", "hsr", "zzz", "wuwa", "ae", "custom-a"], result.State!.RailOrder);
+        Assert.Equal(["custom-b", "gi", "hsr", "zzz", "pp", "wuwa", "ae", "custom-a"], result.State!.RailOrder);
         Assert.Equal("custom-b", result.State.SelectedGameId);
         Assert.Equal(["custom-a", "custom-b"], result.State.CustomGames.Select(static game => game.Id));
         Assert.Equal(new GameAppearanceState(), result.State.Appearance["gi"]);
@@ -1890,7 +1916,7 @@ public sealed class LauncherStateTests
 
         var reset = LauncherSettingsStateMerge.ResetRailOrder(state);
 
-        Assert.Equal(["gi", "hsr", "zzz", "wuwa", "ae", first.Id, second.Id], reset.RailOrder);
+        Assert.Equal(["gi", "hsr", "zzz", "pp", "wuwa", "ae", first.Id, second.Id], reset.RailOrder);
         Assert.Equal(second.Id, reset.SelectedGameId);
         Assert.Equal(state.CustomGames, reset.CustomGames);
         Assert.Equal(@"C:\Art\second.jpg", reset.Appearance[second.Id].BackgroundPath);

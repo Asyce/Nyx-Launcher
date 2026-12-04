@@ -114,6 +114,8 @@ public sealed class LauncherBannersContentService : IAsyncDisposable
     public IReadOnlyList<LauncherOfficialTool> OfficialToolsFor(string gameId)
     {
         if (string.IsNullOrEmpty(gameId)) return [];
+        // Basic launcher support does not change the five-game v1/v2 feeds.
+        if (gameId == "pp") return LauncherBannersManifestParser.PetitPlanetTools;
         lock (sync)
             return (currentTools?.Tools ?? [])
                 .Where(tool => string.Equals(tool.Game, gameId, StringComparison.Ordinal))

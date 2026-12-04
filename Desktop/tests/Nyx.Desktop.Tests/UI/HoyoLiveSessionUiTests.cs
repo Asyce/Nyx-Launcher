@@ -20,7 +20,8 @@ public sealed class HoyoLiveSessionUiTests
         Assert.Contains("[\"zzz\"] = new(", app, StringComparison.Ordinal);
         Assert.Contains("() => GetManualInstallRoot(\"zzz\")", app, StringComparison.Ordinal);
         Assert.Contains("() => GetHoyoRenderingMode(\"zzz\")", app, StringComparison.Ordinal);
-        Assert.Contains("\"hsr\" or \"zzz\" => HoyoSessions[game.Id]", app, StringComparison.Ordinal);
+        Assert.Contains("\"hsr\" or \"zzz\" or \"pp\" => HoyoSessions[game.Id]", app, StringComparison.Ordinal);
+        Assert.Contains("() => GetManualInstallRoot(\"pp\")", app, StringComparison.Ordinal);
         Assert.Contains("[\"wuwa\"] = new(", app, StringComparison.Ordinal);
         Assert.Contains("[\"ae\"] = new(", app, StringComparison.Ordinal);
         Assert.Contains("\"wuwa\" or \"ae\" => PublisherGameSessions[game.Id]", app, StringComparison.Ordinal);
@@ -990,20 +991,15 @@ public sealed class HoyoLiveSessionUiTests
     }
 
     [Fact]
-    public void Lower_action_region_reserves_two_line_status_height()
+    public void Dashboard_scrolls_independently_of_the_launch_controls()
     {
-        var xaml = Slice(
-            ReadAppFile("MainPage.xaml"),
-            "x:Name=\"LowerActionRegion\"",
-            "x:Name=\"LowerActionGrid\"");
-        var runtime = Slice(
-            ReadAppFile("MainPage.xaml.cs"),
-            "private void ApplyLowerActionLayout",
-            "private void ApplyCombinedStatusLayout");
-
-        Assert.True(
-            xaml.Contains("Height=\"304\"", StringComparison.Ordinal)
-            && runtime.Contains("LowerActionRegion.Height = Math.Max(profile.DeckHeight, 304);", StringComparison.Ordinal));
+        var xaml = System.Xml.Linq.XDocument.Parse(ReadAppFile("MainPage.xaml"));
+        System.Xml.Linq.XNamespace names = "http://schemas.microsoft.com/winfx/2006/xaml";
+        var viewport = xaml.Descendants().Single(element => (string?)element.Attribute(names + "Name") == "DashboardScrollViewer");
+        var launch = xaml.Descendants().Single(element => (string?)element.Attribute(names + "Name") == "LaunchStack");
+        Assert.Contains(viewport.Descendants(), element => (string?)element.Attribute(names + "Name") == "AccountAndToolsPanel");
+        Assert.DoesNotContain(launch.Ancestors(), element => element == viewport);
+        Assert.Equal("Auto", (string?)viewport.Attribute("VerticalScrollBarVisibility"));
     }
 
     [Fact]

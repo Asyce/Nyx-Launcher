@@ -131,7 +131,7 @@ public sealed class IrisLauncherShellTests
         Assert.Contains("StatusDescription", code, StringComparison.Ordinal);
         Assert.Contains("AccessibleName", code, StringComparison.Ordinal);
         Assert.Contains(
-            "AutomationProperties.Name=\"{Binding AccessibilityName}\"",
+            "AutomationProperties.Name=\"{Binding AccessibleName}\"",
             xaml,
             StringComparison.Ordinal);
         Assert.Contains(
@@ -150,8 +150,8 @@ public sealed class IrisLauncherShellTests
             "GameSelector.SelectionChanged += GameSelector_SelectionChanged",
             code,
             StringComparison.Ordinal);
-        Assert.Contains("HorizontalScrollMode", code, StringComparison.Ordinal);
-        Assert.Contains("VerticalScrollMode", code, StringComparison.Ordinal);
+        Assert.Contains("HorizontalScrollMode", xaml, StringComparison.Ordinal);
+        Assert.Contains("VerticalScrollMode", xaml, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -324,7 +324,7 @@ public sealed class IrisLauncherShellTests
             Appearance = new Dictionary<string, GameAppearanceState>(StringComparer.Ordinal),
         }, id));
         Assert.Null(LauncherBackgroundSourceProjection.From(state, "custom-unknown"));
-        Assert.Null(LauncherBackgroundSourceProjection.From(state, "gi"));
+        Assert.Equal(@"C:\Nyx\official.png", LauncherBackgroundSourceProjection.From(state, "gi"));
         Assert.Contains("var savedBackground = LauncherBackgroundSourceProjection.From(before, selected.Id);", settings, StringComparison.Ordinal);
         Assert.Contains("BackgroundPath = savedBackground", settings, StringComparison.Ordinal);
         Assert.Contains("Text = savedBackground ?? string.Empty", settings, StringComparison.Ordinal);
@@ -344,7 +344,7 @@ public sealed class IrisLauncherShellTests
         var mediaFailure = Slice(code, "private void LauncherMotionPlayer_MediaFailed", "private void HideLauncherMotionBackgrounds");
 
         Assert.Contains("RefreshAllAsync", code, StringComparison.Ordinal);
-        Assert.Contains("\"wuwa\"", selectionHandler, StringComparison.Ordinal);
+        Assert.Contains("GameCatalog.TryGet(gameId", selectionHandler, StringComparison.Ordinal);
         Assert.Contains("if (isOfficial && launcherVisualRequestedGameId == gameId) return;", selectionHandler, StringComparison.Ordinal);
         Assert.Contains("PrepareLauncherImageBackground(fallback, generation", selectionHandler, StringComparison.Ordinal);
         Assert.DoesNotContain("LauncherMotionBackground.Source = null", selectionHandler, StringComparison.Ordinal);
@@ -405,7 +405,7 @@ public sealed class IrisLauncherShellTests
         Assert.Contains("PrepareLauncherImageBackground(fallback, generation", selectionHandler, StringComparison.Ordinal);
         Assert.DoesNotContain("hasVisibleBackground", code, StringComparison.Ordinal);
         Assert.Contains("requestToken != launcherImageRequestToken || generation != launcherVisualGeneration", code, StringComparison.Ordinal);
-        Assert.Contains("if (!launcherMotionPaused) player.Play();", code, StringComparison.Ordinal);
+        Assert.Contains("if (!launcherMotionPaused && uiSettings.AnimationsEnabled) player.Play();", code, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -502,7 +502,7 @@ public sealed class IrisLauncherShellTests
     public void Game_rail_starts_below_the_unchanged_nyx_brand_lockup()
     {
         var xaml = ReadAppFile("MainPage.xaml");
-        var code = ReadAppFile("MainPage.xaml.cs");
+        var code = ReadAppFile("MainPage.Layout.cs");
         Assert.Contains("<RowDefinition x:Name=\"RailBrandRow\" Height=\"116\" />", xaml, StringComparison.Ordinal);
 
         var brand = Slice(xaml, "x:Name=\"BrandLockup\"", "x:Name=\"GameSelector\"");
@@ -510,11 +510,10 @@ public sealed class IrisLauncherShellTests
         Assert.Contains("Height=\"96\"", brand, StringComparison.Ordinal);
         Assert.Contains("Margin=\"0,3,0,0\"", brand, StringComparison.Ordinal);
 
-        var runtimeBrand = Slice(code, "RailBrandRow.Height", "AddGameButton.Visibility");
-        Assert.Contains("RailBrandRow.Height = new GridLength(102)", runtimeBrand, StringComparison.Ordinal);
+        var runtimeBrand = Slice(code, "RailBrandRow.Height", "AddGameButton.Width");
+        Assert.Contains("RailBrandRow.Height = new GridLength(96)", runtimeBrand, StringComparison.Ordinal);
         Assert.Contains("BrandLockup.Height = 90", runtimeBrand, StringComparison.Ordinal);
         Assert.Contains("BrandLogo.Height = 80", runtimeBrand, StringComparison.Ordinal);
-        Assert.Contains("BrandLogo.Margin = new Thickness(0, 7, 0, 0)", runtimeBrand, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -556,8 +555,8 @@ public sealed class IrisLauncherShellTests
         Assert.Contains("private bool launcherMotionPaused;", code, StringComparison.Ordinal);
         Assert.Contains("LauncherMotionBackground.MediaPlayer?.Pause();", code, StringComparison.Ordinal);
         Assert.Contains("LauncherMotionBackgroundNext.MediaPlayer?.Pause();", code, StringComparison.Ordinal);
-        Assert.Contains("if (!launcherMotionPaused) player.Play();", code, StringComparison.Ordinal);
-        Assert.Contains("if (!launcherMotionPaused && selection.Kind == \"gallery\"", code, StringComparison.Ordinal);
+        Assert.Contains("if (!launcherMotionPaused && uiSettings.AnimationsEnabled) player.Play();", code, StringComparison.Ordinal);
+        Assert.Contains("if (!launcherMotionPaused && uiSettings.AnimationsEnabled && selection.Kind == \"gallery\"", code, StringComparison.Ordinal);
         Assert.Contains("if (launcherMotionPaused)", code, StringComparison.Ordinal);
         Assert.Contains("launcherGalleryTimer.Stop();", code, StringComparison.Ordinal);
         Assert.Contains("motion.MediaPlayer?.Play();", code, StringComparison.Ordinal);
@@ -575,10 +574,10 @@ public sealed class IrisLauncherShellTests
         Assert.Contains("AppWindow.Resize(target)", code, StringComparison.Ordinal);
         Assert.Contains("AppWindow.ClientSize", code, StringComparison.Ordinal);
         Assert.Contains("target.Width - actual.Width", code, StringComparison.Ordinal);
-        Assert.Contains("presenter.IsResizable = false", code, StringComparison.Ordinal);
-        Assert.Contains("presenter.IsMaximizable = false", code, StringComparison.Ordinal);
-        Assert.Contains("Width=\"1280\"", ReadAppFile("MainWindow.xaml"), StringComparison.Ordinal);
-        Assert.Contains("Height=\"720\"", ReadAppFile("MainWindow.xaml"), StringComparison.Ordinal);
+        Assert.Contains("presenter.IsResizable = true", code, StringComparison.Ordinal);
+        Assert.Contains("presenter.IsMaximizable = true", code, StringComparison.Ordinal);
+        Assert.DoesNotContain("<Viewbox", ReadAppFile("MainWindow.xaml"), StringComparison.Ordinal);
+        Assert.Contains("DisplayAreaFallback.Nearest", code, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -777,7 +776,7 @@ public sealed class IrisLauncherShellTests
     }
 
     [Fact]
-    public void Settings_only_reset_and_restore_receive_the_live_playtime_snapshot()
+    public void Settings_reset_and_restore_preserve_legacy_totals_without_tracking()
     {
         var app = ReadAppFile("App.xaml.cs");
         var page = ReadAppFile("MainPage.xaml.cs");
@@ -791,9 +790,9 @@ public sealed class IrisLauncherShellTests
             "playtimeSecondsByGame ?? snapshot.PlaytimeSecondsByGame",
             controller,
             StringComparison.Ordinal);
-        Assert.Contains("gamePlaytime.SnapshotTotals(),", page, StringComparison.Ordinal);
+        Assert.Contains("launcherState.Snapshot.PlaytimeSecondsByGame,", page, StringComparison.Ordinal);
         Assert.Contains("CommitCustomSessionMutationAsync(", page, StringComparison.Ordinal);
-        Assert.Contains("currentPlaytimeTotals: () => _gamePlaytime?.SnapshotTotals()", app, StringComparison.Ordinal);
+        Assert.Contains("currentPlaytimeTotals: () => LauncherState.Snapshot.PlaytimeSecondsByGame", app, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -853,9 +852,9 @@ public sealed class IrisLauncherShellTests
         Assert.Contains("PanelVisibility = selected.IsCustom", settings, StringComparison.Ordinal);
         Assert.Contains("new LauncherPanelVisibility", settings, StringComparison.Ordinal);
         Assert.Contains("officialAppearanceOptions.Visibility = selected.IsCustom", settings, StringComparison.Ordinal);
-        Assert.Contains("BannerCycleRegion.Visibility = !selected.IsCustom && visibility.ShowBanners", render, StringComparison.Ordinal);
-        Assert.Contains("CombinedStatusPanel.Visibility = !selected.IsCustom && visibility.ShowRedemptionCodes", render, StringComparison.Ordinal);
-        Assert.Contains("AccountAndToolsPanel.Visibility = !selected.IsCustom && visibility.ShowAccountAndExport", render, StringComparison.Ordinal);
+        Assert.Contains("BannerCycleRegion.Visibility = !selected.IsCustom && selected.Id != \"pp\" && visibility.ShowBanners", render, StringComparison.Ordinal);
+        Assert.Contains("CombinedStatusPanel.Visibility = !selected.IsCustom && selected.Id != \"pp\" && visibility.ShowRedemptionCodes", render, StringComparison.Ordinal);
+        Assert.Contains("AccountAndToolsPanel.Visibility = !selected.IsCustom && selected.Id != \"pp\" && visibility.ShowAccountAndExport", render, StringComparison.Ordinal);
         Assert.DoesNotContain("BannerCycleColumns.Visibility", render, StringComparison.Ordinal);
         Assert.DoesNotContain("SignalPanel.Visibility", render, StringComparison.Ordinal);
         Assert.DoesNotContain("AccountSectionContent.Visibility", render, StringComparison.Ordinal);

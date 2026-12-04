@@ -7,6 +7,8 @@ namespace Nyx.Desktop.Infrastructure.Content;
 
 public static class LauncherBannersManifestParser
 {
+    internal static IReadOnlyList<LauncherOfficialTool> PetitPlanetTools =>
+        ApprovedOfficialTools.Where(tool => tool.Game == "pp").ToArray();
     public const int MaximumBytes = 2 * 1024 * 1024;
     public const int MaximumDepth = 20;
     public static readonly TimeSpan MaximumRemoteAge = TimeSpan.FromDays(7);
@@ -25,6 +27,8 @@ public static class LauncherBannersManifestParser
         new("hsr", "upgrade-guide", "Upgrade Guide", new Uri("https://act.hoyolab.com/sr/event/cultivation-tool/#/tools/suggestion")),
         new("zzz", "wiki", "Wiki", new Uri("https://wiki.hoyolab.com/pc/zzz/home")),
         new("zzz", "battle-records", "Battle Records", new Uri("https://act.hoyolab.com/app/zzz-game-record/index.html")),
+        new("pp", "official-site", "Official website", new Uri("https://planet.hoyoverse.com/en-us/")),
+        new("pp", "pengo", "Petit Planet on Pengo", new Uri("https://pengo.gg/petit-planet")),
         new("ae", "wiki", "Wiki", new Uri("https://wiki.skport.com/endfield")),
         new("ae", "material-calculator", "Material Calculator", new Uri("https://game.skport.com/tools/endfield/cost-calculator?header=0")),
         new("ae", "team-recommendations", "Team Recommendations", new Uri("https://game.skport.com/tools/endfield/rec-team")),

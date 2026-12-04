@@ -38,7 +38,6 @@ using Nyx.Desktop.Infrastructure.Content;
 using Nyx.Desktop.Infrastructure.AccountStatus;
 using Nyx.Desktop.Infrastructure.Hoyo;
 using Nyx.Desktop.Infrastructure.Launching;
-using Nyx.Desktop.Infrastructure.Playtime;
 using Nyx.Desktop.Infrastructure.PublisherMaintenance;
 using Nyx.Desktop.Infrastructure.PublisherGames;
 using Nyx.Desktop.Infrastructure.Sessions;
@@ -89,6 +88,7 @@ public sealed partial class MainPage : Page
             ["zzz"] = "ms-appx:///Assets/Catalog/zzzicon.png",
             ["wuwa"] = "ms-appx:///Assets/Catalog/wuwaicon.png",
             ["ae"] = "ms-appx:///Assets/Catalog/aeicon.png",
+            ["pp"] = "ms-appx:///Assets/Catalog/ppicon.png",
         };
 
     private static readonly IReadOnlyDictionary<string, string> PrimaryResourceIconPaths =
@@ -143,7 +143,6 @@ public sealed partial class MainPage : Page
 
     private readonly GameSessionCoordinator sessions;
     private readonly GameSessionRefreshPump sessionRefresh;
-    private readonly GamePlaytimeService gamePlaytime;
     private readonly SessionUiLifetime sessionUiLifetime;
     private readonly LauncherBannersContentService launcherBanners;
     private readonly ExportCoordinator exports;
@@ -279,7 +278,7 @@ public sealed partial class MainPage : Page
     internal bool ToggleLauncherAnimation()
     {
         launcherMotionPaused = !launcherMotionPaused;
-        if (launcherMotionPaused)
+        if (launcherMotionPaused || !uiSettings.AnimationsEnabled)
         {
             launcherGalleryTimer.Stop();
             LauncherMotionBackground.MediaPlayer?.Pause();
@@ -514,7 +513,6 @@ public sealed partial class MainPage : Page
         RebuildGameRail(launcherState.Snapshot);
         sessions = app.Sessions;
         sessionRefresh = app.SessionRefresh;
-        gamePlaytime = app.GamePlaytime;
         sessionUiLifetime = app.SessionUiLifetime;
         launcherBanners = app.LauncherBanners;
         exports = app.Exports;
@@ -3003,6 +3001,7 @@ public sealed partial class MainPage : Page
 
     private bool HasPublisherConsent(string gameId)
     {
+        if (!GameCatalog.TryGet(gameId, out var game) || game.AccountProvider is null) return false;
         var entry = PublisherAccountCatalog.Get(gameId);
         return publisherAccounts.HasConsent(entry.Provider);
     }
@@ -3127,7 +3126,7 @@ public sealed partial class MainPage : Page
     {
         "gi" => genshinInspection.InspectGame(root, GenshinPathOrigin.PreviouslySaved).Status
             is GenshinInspectionStatus.Ready,
-        "hsr" or "zzz" => hoyoIdentity.Inspect(gameId, root).Status is HoyoInspectionStatus.Ready,
+        "hsr" or "zzz" or "pp" => hoyoIdentity.Inspect(gameId, root).Status is HoyoInspectionStatus.Ready,
         "wuwa" or "ae" => publisherGameLaunchService.CheckGame(gameId, root).Status
             is PublisherGameLaunchStatus.Ready or PublisherGameLaunchStatus.Running,
         _ => false,
@@ -3282,7 +3281,7 @@ public sealed partial class MainPage : Page
 
         if (updaterActionInFlight
             || updaterRoot is null
-            || selected.Id is not ("gi" or "hsr" or "zzz"))
+            || selected.Id is not ("gi" or "hsr" or "zzz" or "pp"))
         {
             return;
         }
@@ -3789,18 +3788,6 @@ public sealed partial class MainPage : Page
                 return failure;
             }
 
-            foreach (var gameId in mutations.Keys)
-            {
-                if (!targetById.ContainsKey(gameId))
-                {
-                    gamePlaytime.ForgetRemovedGame(gameId);
-                }
-                else
-                {
-                    gamePlaytime.CloseRuntime(gameId);
-                }
-            }
-
             reservation.Commit();
             return LauncherStateUpdateFailure.None;
         }
@@ -3899,8 +3886,22 @@ public sealed partial class MainPage : Page
             Text = savedBackground ?? string.Empty,
             PlaceholderText = "Nyx background (default)",
         };
-        var browseIcon = new Button { Content = "CHANGE ICON", Style = (Style)Application.Current.Resources["NyxQuietActionStyle"] };
+        var browseIcon = new Button { Content = "Choose icon…", Style = (Style)Application.Current.Resources["NyxQuietActionStyle"] };
+        var resetIcon = new Button { Content = "Reset icon", Style = (Style)Application.Current.Resources["NyxQuietActionStyle"] };
+        var iconPreview = new Image { Width = 80, Height = 80, Stretch = Stretch.Uniform, HorizontalAlignment = HorizontalAlignment.Left };
+        AutomationProperties.SetName(iconPreview, "Preview of the selected game icon");
+        iconPreview.Source = ResolveImageSource(iconPath.Text);
+        iconPath.TextChanged += (_, _) => iconPreview.Source = ResolveImageSource(iconPath.Text);
+        resetIcon.Click += (_, _) => iconPath.Text = selected.IsCustom
+            ? launcherState.Snapshot.CustomGames.First(game => game.Id == selected.Id).IconPath
+            : IconPaths[selected.Id];
         var browseBackground = new Button { Content = "CHANGE BACKGROUND", Style = (Style)Application.Current.Resources["NyxQuietActionStyle"] };
+        using var backgroundPicker = new BackgroundPicker(launcherVisuals, selected.Id, savedAppearance.BackgroundAnimationId,
+            () => backgroundPath.Text = string.Empty);
+        backgroundPath.TextChanged += (_, _) =>
+        {
+            if (!string.IsNullOrWhiteSpace(backgroundPath.Text)) backgroundPicker.ClearSelection();
+        };
         var openedManualInstallRoot = selected.IsCustom
             ? null
             : before.Preferences.ManualInstallRoots.TryGetValue(selected.Id, out var savedManualRoot)
@@ -4241,7 +4242,7 @@ public sealed partial class MainPage : Page
                 launcherState.TryCommitPreparedRestore(
                     prepared,
                     expected,
-                    gamePlaytime.SnapshotTotals(),
+                    launcherState.Snapshot.PlaytimeSecondsByGame,
                     out var failure)
                         ? LauncherStateUpdateFailure.None
                         : failure;
@@ -4312,11 +4313,18 @@ public sealed partial class MainPage : Page
         appearancePanel.Children.Add(customAppearanceOptions);
         appearancePanel.Children.Add(officialAppearanceOptions);
         appearancePanel.Children.Add(iconPath);
+        appearancePanel.Children.Add(iconPreview);
+        appearancePanel.Children.Add(new TextBlock
+        {
+            Text = "PNG, JPEG, WebP or ICO. Nyx keeps its own copy and fits the whole image inside the game rail.",
+            TextWrapping = TextWrapping.Wrap, FontSize = 12,
+            Foreground = (Brush)Application.Current.Resources["MistBrush"],
+        });
         appearancePanel.Children.Add(new StackPanel
         {
             Orientation = Orientation.Horizontal,
             Spacing = 8,
-            Children = { browseIcon },
+            Children = { browseIcon, resetIcon },
         });
         var customBackgroundOptions = new StackPanel
         {
@@ -4324,9 +4332,10 @@ public sealed partial class MainPage : Page
             Children = { backgroundPath, browseBackground },
         };
         appearancePanel.Children.Add(customBackgroundOptions);
+        if (selected.Id is "gi" or "hsr" or "zzz" or "pp") appearancePanel.Children.Add(backgroundPicker.Panel);
         officialAppearanceOptions.Visibility = selected.IsCustom ? Visibility.Collapsed : Visibility.Visible;
         customAppearanceOptions.Visibility = selected.IsCustom ? Visibility.Visible : Visibility.Collapsed;
-        customBackgroundOptions.Visibility = selected.IsCustom ? Visibility.Visible : Visibility.Collapsed;
+        customBackgroundOptions.Visibility = Visibility.Visible;
 
         var launcherPanel = new StackPanel { Spacing = 10 };
         launcherPanel.Children.Add(publisherPasswordSaving);
@@ -4649,7 +4658,7 @@ public sealed partial class MainPage : Page
             customAdmin.IsOn = custom?.RequestAdministrator ?? false;
             officialAppearanceOptions.Visibility = selected.IsCustom ? Visibility.Collapsed : Visibility.Visible;
             customAppearanceOptions.Visibility = selected.IsCustom ? Visibility.Visible : Visibility.Collapsed;
-            customBackgroundOptions.Visibility = selected.IsCustom ? Visibility.Visible : Visibility.Collapsed;
+            customBackgroundOptions.Visibility = Visibility.Visible;
             tabNames = new List<string> { "Game", "Launcher", "Recovery" };
             if (selected.IsCustom) tabNames.Add("Custom game");
             tabs.ItemsSource = tabNames;
@@ -4757,7 +4766,7 @@ public sealed partial class MainPage : Page
             var expected = launcherState.Snapshot;
             LauncherStateUpdateFailure CommitReset() =>
                 launcherState.TryReset(
-                    gamePlaytime.SnapshotTotals(),
+                    launcherState.Snapshot.PlaytimeSecondsByGame,
                     expected,
                     out var failure)
                         ? LauncherStateUpdateFailure.None
@@ -4782,6 +4791,11 @@ public sealed partial class MainPage : Page
         var manualInstallRootChanged = false;
         async Task<bool> SaveCurrentSettingsAsync()
         {
+            if (backgroundPicker.IsDownloading)
+            {
+                message.Text = "Wait for the animation download, or cancel it, before saving.";
+                return false;
+            }
             try
             {
                 if (!selected.IsCustom
@@ -4791,8 +4805,9 @@ public sealed partial class MainPage : Page
                     return false;
                 }
 
-                var storedIcon = iconPath.Text;
-                if (!string.Equals(storedIcon, savedAppearance.IconPath ?? selected.IconPath, StringComparison.OrdinalIgnoreCase))
+                string? storedIcon = !selected.IsCustom && iconPath.Text == IconPaths[selected.Id]
+                    ? null : iconPath.Text;
+                if (storedIcon is not null && !string.Equals(storedIcon, savedAppearance.IconPath ?? selected.IconPath, StringComparison.OrdinalIgnoreCase))
                 {
                     storedIcon = userAssets.CopyImage(selected.Id, "icon", storedIcon);
                 }
@@ -4812,7 +4827,7 @@ public sealed partial class MainPage : Page
                         new CustomGameDraft(
                             customName.Text,
                             customExecutable.Text,
-                            storedIcon,
+                            storedIcon!,
                             storedBackground,
                             string.IsNullOrWhiteSpace(customRuntime.Text) ? null : customRuntime.Text,
                             string.IsNullOrWhiteSpace(customArguments.Text) ? null : customArguments.Text,
@@ -4836,6 +4851,7 @@ public sealed partial class MainPage : Page
                     {
                         IconPath = storedIcon,
                         BackgroundPath = storedBackground,
+                        BackgroundAnimationId = storedBackground is null ? backgroundPicker.SelectedId : null,
                     },
                     CustomGame = updatedCustom,
                     RailOrder = launcherState.Snapshot.RailOrder,
@@ -4987,6 +5003,7 @@ public sealed partial class MainPage : Page
         }
         else if (saveSucceeded)
         {
+            launcherVisualRequestedGameId = null;
             RebuildGameRail(launcherState.Snapshot);
             GameSelector.SelectedItem = Games.FirstOrDefault(game => game.Id == selected.Id) ?? Games.FirstOrDefault();
         }
@@ -5831,154 +5848,6 @@ public sealed partial class MainPage : Page
     private void GameSelector_Loaded(object sender, RoutedEventArgs e) =>
         ApplyLayout();
 
-    private void ApplyLayout()
-    {
-        if (GameSelector is null)
-        {
-            return;
-        }
-
-        var profile = LauncherLayoutProfile.Fixed;
-        foreach (var game in Games)
-        {
-            game.ApplyLayout(profile);
-        }
-
-        const double bannerContentMaxWidth = 848d;
-        ContentPanel.MaxWidth = bannerContentMaxWidth;
-        BannerContentRegion.MaxWidth = bannerContentMaxWidth;
-        ApplyLowerActionLayout(profile);
-
-        if (GameSelector.ItemsPanelRoot is ItemsStackPanel itemsPanel)
-        {
-            itemsPanel.Orientation = Orientation.Vertical;
-        }
-
-        RailRow.Height = new GridLength(0);
-        RailColumn.Width = new GridLength(profile.RailExtent);
-        ContentColumn.Width = new GridLength(profile.ContentWidth + 76);
-
-        Grid.SetRow(RailSurface, 0);
-        Grid.SetRowSpan(RailSurface, 2);
-        Grid.SetColumn(RailSurface, 0);
-        Grid.SetColumnSpan(RailSurface, 1);
-        RailSurface.Width = profile.RailExtent;
-        RailSurface.Height = double.NaN;
-        RailSurface.HorizontalAlignment = HorizontalAlignment.Left;
-        RailSurface.VerticalAlignment = VerticalAlignment.Stretch;
-        RailSurface.BorderThickness = new Thickness(0, 0, 1, 0);
-
-        RailBrandRow.Height = new GridLength(102);
-        RailContentRow.Height = GridLength.Auto;
-        RailAddRow.Height = GridLength.Auto;
-        RailSpacerRow.Height = new GridLength(1, GridUnitType.Star);
-        RailFooterRow.Height = new GridLength(54);
-        Grid.SetRow(BrandLockup, 0);
-        Grid.SetRowSpan(BrandLockup, 1);
-        BrandLockup.Width = profile.RailExtent - 4;
-        BrandLockup.Height = 90;
-        BrandLockup.Margin = new Thickness(2, 0, 2, 0);
-        BrandLockup.HorizontalAlignment = HorizontalAlignment.Center;
-        BrandLockup.VerticalAlignment = VerticalAlignment.Top;
-        BrandLogo.Width = profile.RailExtent - 10;
-        BrandLogo.Height = 80;
-        BrandLogo.Margin = new Thickness(0, 7, 0, 0);
-        AddGameButton.Visibility = Visibility.Visible;
-        AddGameButton.Width = profile.IconSize;
-        AddGameButton.Height = profile.IconSize;
-        AddGameButton.Margin = new Thickness(0);
-        AddGameButton.HorizontalAlignment = HorizontalAlignment.Center;
-        AddGameButton.VerticalAlignment = VerticalAlignment.Center;
-        KofiButton.Visibility = Visibility.Visible;
-        KofiButton.Width = Math.Max(78, profile.RailExtent - 10);
-        Grid.SetRow(KofiButton, 4);
-
-        Grid.SetRow(GameSelector, 1);
-        Grid.SetRowSpan(GameSelector, 1);
-        Grid.SetColumn(GameSelector, 0);
-        Grid.SetColumnSpan(GameSelector, 1);
-        GameSelector.Width = profile.RailExtent;
-        GameSelector.Height = double.NaN;
-        GameSelector.MaxHeight = profile.ItemExtent * 5;
-        GameSelector.Margin = new Thickness(0);
-        GameSelector.HorizontalAlignment = HorizontalAlignment.Left;
-        GameSelector.VerticalAlignment = VerticalAlignment.Top;
-        ScrollViewer.SetHorizontalScrollMode(GameSelector, ScrollMode.Disabled);
-        ScrollViewer.SetHorizontalScrollBarVisibility(GameSelector, ScrollBarVisibility.Hidden);
-        ScrollViewer.SetVerticalScrollMode(GameSelector, ScrollMode.Enabled);
-        ScrollViewer.SetVerticalScrollBarVisibility(GameSelector, ScrollBarVisibility.Auto);
-
-        Grid.SetRow(BannerContentRegion, 0);
-        Grid.SetRowSpan(BannerContentRegion, 2);
-        Grid.SetColumn(BannerContentRegion, 1);
-        Grid.SetColumnSpan(BannerContentRegion, 2);
-        BannerContentRegion.HorizontalAlignment = HorizontalAlignment.Left;
-        BannerContentRegion.VerticalAlignment = VerticalAlignment.Top;
-        BannerContentRegion.Margin = new Thickness(
-            26,
-            38,
-            18,
-            LowerActionRegion.Height + 12);
-
-        Grid.SetRow(LowerActionRegion, 0);
-        Grid.SetRowSpan(LowerActionRegion, 2);
-        Grid.SetColumn(LowerActionRegion, 1);
-        Grid.SetColumnSpan(LowerActionRegion, 2);
-        LowerActionRegion.Margin = new Thickness(0);
-    }
-
-    private void ApplyLowerActionLayout(LauncherLayoutProfile profile)
-    {
-        compactCodeRows = false;
-        LowerActionRegion.Height = Math.Max(profile.DeckHeight, 304);
-        LowerActionRegion.Padding = new Thickness(26, 8, 26, 12);
-        LowerActionGrid.ColumnSpacing = 16;
-
-        SignalPanel.MinWidth = 0;
-        ApplyCombinedStatusLayout();
-        CombinedStatusGrid.ColumnSpacing = 16;
-        CombinedStatusGrid.RowSpacing = 8;
-        PengoToolsLabel.Visibility = Visibility.Collapsed;
-        PengoToolButtons.Margin = new Thickness(0);
-        NyxToolsPanel.Margin = new Thickness(0);
-        PullExportToggle.Width = 104;
-        AchievementExportPanel.Width = 142;
-        AchievementExportToggle.Width = 142;
-        OpenUpdaterButton.Width = 142;
-        NyxToolsStatusText.Visibility = Visibility.Visible;
-        SetRedemptionCodeMetadataVisibility();
-        LaunchButton.Margin = new Thickness(12, 0, 12, 0);
-
-        const double toolsWidth = 415d;
-        ApplyToolButtonLayout(toolsWidth, forceStacked: false);
-
-        CombinedStatusPanel.Height = double.NaN;
-        CombinedStatusPanel.Margin = new Thickness(0, 8, 0, 0);
-        CombinedStatusPanel.Padding = new Thickness(16, 10, 12, 10);
-        CombinedStatusPanel.VerticalAlignment = VerticalAlignment.Bottom;
-        CombinedStatusPanel.CornerRadius = new CornerRadius(10);
-        CombinedBannerColumn.Width = new GridLength(1, GridUnitType.Star);
-
-        LaunchStack.Width = profile.LaunchWidth;
-        LaunchStack.Height = double.NaN;
-        LaunchStack.HorizontalAlignment = HorizontalAlignment.Stretch;
-        LaunchStack.VerticalAlignment = VerticalAlignment.Bottom;
-        LaunchStack.Margin = new Thickness(0);
-        LaunchButton.Width = Math.Max(0, profile.LaunchWidth - 24);
-        LaunchButton.Height = LauncherOpenLayoutGeometry.LaunchButtonHeight;
-        LaunchUtilityButtons.Width = LaunchButton.Width;
-        LaunchDetail.Height = LauncherOpenLayoutGeometry.LaunchStatusStripHeight;
-
-        NyxToolsPanel.Width = toolsWidth;
-        NyxToolsPanel.Margin = new Thickness(0);
-        NyxToolsPanel.HorizontalAlignment = HorizontalAlignment.Stretch;
-        NyxToolsPanel.VerticalAlignment = VerticalAlignment.Bottom;
-        NyxToolsStatusText.Visibility = Visibility.Collapsed;
-        PengoToolsLabel.Visibility = Visibility.Collapsed;
-        PengoToolButtons.Margin = new Thickness(0, 6, 0, 0);
-        SetRedemptionCodeRowHeight(30);
-    }
-
     private void ApplyCombinedStatusLayout()
     {
         CombinedStatusGrid.RowDefinitions.Clear();
@@ -6075,7 +5944,6 @@ public sealed partial class MainPage : Page
             return;
         }
 
-        RenderGamePlaytime(selected);
         ApplySelectedAppearance(selected.Id);
         gameSnapshot = sessions.TryGetSnapshot(selected.Id, out var selectedSnapshot)
             ? selectedSnapshot
@@ -6087,7 +5955,7 @@ public sealed partial class MainPage : Page
         if (!selected.IsCustom)
         {
             if (selected.Id == "wuwa") RenderWuWaAccountStatus();
-            else RenderPublisherAccountStatus(selected.Id);
+            else if (selected.Id != "pp") RenderPublisherAccountStatus(selected.Id);
         }
         RedemptionCodeList.Visibility = Visibility.Visible;
         ApplyLayout();
@@ -6107,7 +5975,7 @@ public sealed partial class MainPage : Page
         {
             RenderGenshin();
         }
-        else if (selected.Id is "hsr" or "zzz")
+        else if (selected.Id is "hsr" or "zzz" or "pp")
         {
             RenderHoyo(selected);
         }
@@ -6125,47 +5993,16 @@ public sealed partial class MainPage : Page
         ApplySavedPanelVisibility(selected);
     }
 
-    private void RenderGamePlaytime(GameLauncherItem selected)
-    {
-        var snapshot = gamePlaytime.Current(selected.Id);
-        if (!snapshot.TrackingAvailable)
-        {
-            const string unavailable = "Play Time: tracking unavailable";
-            const string explanation =
-                "Windows sleep tracking could not start, so Nyx will not show or count play time this session.";
-            LaunchPlayTimeOutlineText.Text = LaunchPlayTimeText.Text = unavailable;
-            AutomationProperties.SetName(LaunchPlayTimeText, $"{unavailable}. {explanation}");
-            ToolTipService.SetToolTip(LaunchPlayTimeText, explanation);
-            return;
-        }
-
-        var totalMinutes = Math.Max(0L, snapshot.TotalSeconds / 60);
-        var value = totalMinutes >= 60
-            ? $"Play Time: {totalMinutes / 60}h {totalMinutes % 60}m"
-            : $"Play Time: {totalMinutes}m";
-        if (snapshot.SaveFailed) value += " · save pending";
-
-        const string disclosure =
-            "Counted only after Nyx launched this game on this PC while Nyx remained open; earlier, outside-Nyx, and other-device time is excluded.";
-        LaunchPlayTimeOutlineText.Text = LaunchPlayTimeText.Text = value;
-        AutomationProperties.SetName(
-            LaunchPlayTimeText,
-            snapshot.SaveFailed ? $"{value}. {disclosure} Save pending." : $"{value}. {disclosure}");
-        ToolTipService.SetToolTip(
-            LaunchPlayTimeText,
-            snapshot.SaveFailed ? $"{disclosure} Save pending." : disclosure);
-    }
-
     private void ApplySavedPanelVisibility(GameLauncherItem selected)
     {
         var visibility = launcherState.Snapshot.Preferences.VisibilityFor(selected.Id);
-        BannerCycleRegion.Visibility = !selected.IsCustom && visibility.ShowBanners
+        BannerCycleRegion.Visibility = !selected.IsCustom && selected.Id != "pp" && visibility.ShowBanners
             ? Visibility.Visible
             : Visibility.Collapsed;
-        CombinedStatusPanel.Visibility = !selected.IsCustom && visibility.ShowRedemptionCodes
+        CombinedStatusPanel.Visibility = !selected.IsCustom && selected.Id != "pp" && visibility.ShowRedemptionCodes
             ? Visibility.Visible
             : Visibility.Collapsed;
-        AccountAndToolsPanel.Visibility = !selected.IsCustom && visibility.ShowAccountAndExport
+        AccountAndToolsPanel.Visibility = !selected.IsCustom && selected.Id != "pp" && visibility.ShowAccountAndExport
             ? Visibility.Visible
             : Visibility.Collapsed;
     }
@@ -6272,6 +6109,15 @@ public sealed partial class MainPage : Page
                     : LauncherResourceMetricsProjection.FromWuWa(wuwaSnapshot));
             LaunchResourceRefreshButton.Visibility = enabled ? Visibility.Visible : Visibility.Collapsed;
             LaunchResourceRefreshButton.IsEnabled = !wuwaAccountStatusActionInFlight;
+            return;
+        }
+
+        if (definition.AccountProvider is null)
+        {
+            LaunchResourceMetricsPanel.Visibility = Visibility.Collapsed;
+            AccountAndToolsIdentityText.Visibility = Visibility.Collapsed;
+            OnLaunchPanel.Visibility = Visibility.Collapsed;
+            AccountAndToolsPanel.Visibility = Visibility.Collapsed;
             return;
         }
 
@@ -6638,7 +6484,19 @@ public sealed partial class MainPage : Page
 
     private void ApplySelectedAppearance(string gameId)
     {
-        var isOfficial = gameId is "gi" or "hsr" or "zzz" or "wuwa" or "ae";
+        var customBackground = LauncherBackgroundSourceProjection.From(launcherState.Snapshot, gameId);
+        if (customBackground is null
+            && launcherState.Snapshot.Appearance.TryGetValue(gameId, out var saved)
+            && saved.BackgroundAnimationId is { } pinnedId
+            && launcherVisuals.TryLoadBackground(gameId, pinnedId) is { } pinned)
+        {
+            if (activeLauncherVisual?.GameId == gameId && activeLauncherVisual.Revision == pinnedId) return;
+            launcherVisualRequestedGameId = null;
+            launcherGalleryTimer.Stop();
+            ApplyLauncherVisual(pinned, ++launcherVisualGeneration);
+            return;
+        }
+        var isOfficial = customBackground is null && GameCatalog.TryGet(gameId, out _);
         if (isOfficial && launcherVisualRequestedGameId == gameId) return;
         launcherVisualRequestedGameId = gameId;
         var generation = ++launcherVisualGeneration;
@@ -6666,7 +6524,7 @@ public sealed partial class MainPage : Page
         }
 
         HideLauncherMotionBackgrounds();
-        SetBackgroundSource(LauncherBackgroundSourceProjection.From(launcherState.Snapshot, gameId));
+        SetBackgroundSource(customBackground);
         BackgroundArtwork.Opacity = 1;
     }
 
@@ -6680,7 +6538,10 @@ public sealed partial class MainPage : Page
                 {
                     preloadedLauncherVisuals[selection.GameId] = selection;
                     if (GameSelector?.SelectedItem is GameLauncherItem selected
-                        && selected.Id == selection.GameId)
+                        && selected.Id == selection.GameId
+                        && !(launcherState.Snapshot.Appearance.TryGetValue(selected.Id, out var appearance)
+                            && launcherVisuals.TryLoadBackground(selected.Id, appearance.BackgroundAnimationId) is not null)
+                        && LauncherBackgroundSourceProjection.From(launcherState.Snapshot, selected.Id) is null)
                         ApplyLauncherVisual(selection, launcherVisualGeneration);
                 }));
         }, lease.CancellationToken);
@@ -6702,12 +6563,12 @@ public sealed partial class MainPage : Page
         {
             if (selection.Files.Count > 1)
                 PrepareLauncherImageBackground(selection.Files[1], generation, TimeSpan.FromMilliseconds(380));
-            if (!launcherMotionPaused)
+            if (!launcherMotionPaused && uiSettings.AnimationsEnabled)
                 PrepareLauncherMotionBackground(selection.Files[0], generation);
             return;
         }
         ApplyLauncherGalleryFrame();
-        if (!launcherMotionPaused && selection.Kind == "gallery" && selection.Files.Count > 1)
+        if (!launcherMotionPaused && uiSettings.AnimationsEnabled && selection.Kind == "gallery" && selection.Files.Count > 1)
             launcherGalleryTimer.Start();
     }
 
@@ -6729,7 +6590,7 @@ public sealed partial class MainPage : Page
         var readiness = LauncherMotionReadiness.WaitForFrameAsync(
             player, source, pageLease?.CancellationToken ?? CancellationToken.None);
         incoming.Source = source;
-        if (!launcherMotionPaused) player.Play();
+        if (!launcherMotionPaused && uiSettings.AnimationsEnabled) player.Play();
         bool ready;
         try { ready = await readiness; }
         catch (OperationCanceledException) { return; }
@@ -6741,7 +6602,7 @@ public sealed partial class MainPage : Page
         }
         pendingLauncherMotionBackground = null;
         launcherImageRequestToken++;
-        if (launcherMotionPaused) player.Pause();
+        if (launcherMotionPaused || !uiSettings.AnimationsEnabled) player.Pause();
         BeginLauncherBackgroundCrossfade(incoming, generation, TimeSpan.FromMilliseconds(380));
     }
 
@@ -6802,7 +6663,7 @@ public sealed partial class MainPage : Page
 
     private void LauncherGalleryTimer_Tick(object? sender, object e)
     {
-        if (launcherMotionPaused)
+        if (launcherMotionPaused || !uiSettings.AnimationsEnabled)
         {
             launcherGalleryTimer.Stop();
             return;
@@ -7588,7 +7449,9 @@ public sealed partial class MainPage : Page
         if (WuWaAccountStatusStrip.Visibility is not Visibility.Visible
             || GameSelector?.SelectedItem is not GameLauncherItem selected
             || selected.IsCustom
-            || selected.Id == "wuwa")
+            || selected.Id == "wuwa"
+            || !GameCatalog.TryGet(selected.Id, out var game)
+            || game.AccountProvider is null)
             return;
 
         // This is a local projection of the last snapshot. It never refreshes,
@@ -8056,6 +7919,7 @@ public sealed partial class MainPage : Page
 
     private void RenderPublisherAccountStatus(string gameId)
     {
+        if (!GameCatalog.TryGet(gameId, out var game) || game.AccountProvider is null) return;
         var entry = PublisherAccountCatalog.Get(gameId);
         var summary = publisherAccounts.Current;
         var connection = entry.Provider == "HoYoLAB" ? summary.HoyoLab : summary.Skport;

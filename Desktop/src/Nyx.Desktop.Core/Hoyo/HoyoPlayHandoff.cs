@@ -40,6 +40,7 @@ public static class HoyoPlayHandoffFactory
             "gi" => null,
             "hsr" => "--game=hkrpg_global",
             "zzz" => "--game=nap_global",
+            "pp" => "--game=hyg_global",
             _ => throw new UnsupportedGameException(gameId),
         };
 

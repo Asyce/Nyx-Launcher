@@ -19,7 +19,6 @@ using Nyx.Desktop.Infrastructure.Cache;
 using Nyx.Desktop.Infrastructure.Exports;
 using Nyx.Desktop.Infrastructure.Hoyo;
 using Nyx.Desktop.Infrastructure.Launching;
-using Nyx.Desktop.Infrastructure.Playtime;
 using Nyx.Desktop.Infrastructure.PublisherMaintenance;
 using Nyx.Desktop.Infrastructure.PublisherGames;
 using Nyx.Desktop.Infrastructure.Sessions;
@@ -39,7 +38,6 @@ public partial class App : Application
     private Window? _window;
     private GameSessionCoordinator? _sessions;
     private GameSessionRefreshPump? _sessionRefresh;
-    private GamePlaytimeService? _gamePlaytime;
     private LauncherBannersContentService? _launcherBanners;
     private LauncherCacheService? _cache;
     private LauncherRecoveryService? _recovery;
@@ -172,8 +170,7 @@ public partial class App : Application
             _cache,
             rediscoverInstalls: RediscoverInstallsAsync,
             retryContent: RefreshContentAsync,
-            currentPlaytimeTotals: () => _gamePlaytime?.SnapshotTotals()
-                ?? LauncherState.Snapshot.PlaytimeSecondsByGame);
+            currentPlaytimeTotals: () => LauncherState.Snapshot.PlaytimeSecondsByGame);
         GenshinInspection = new GenshinInspectionAdapter(
             new WindowsAuthenticodeExecutableMetadataReader());
         GenshinDiscovery = new WindowsGenshinCandidateDiscovery(
@@ -215,6 +212,10 @@ public partial class App : Application
                 () => GetManualInstallRoot("hsr"),
                 hoyoIdentity,
                 launchArguments: () => GetOfficialLaunchArguments("hsr")),
+            ["pp"] = new(
+                "pp", hoyoDiscovery, hoyoLaunchService,
+                () => GetManualInstallRoot("pp"), hoyoIdentity,
+                launchArguments: () => GetOfficialLaunchArguments("pp")),
             ["zzz"] = new(
                 "zzz",
                 hoyoDiscovery,
@@ -274,7 +275,7 @@ public partial class App : Application
             game.Id switch
             {
                 "gi" => GenshinSession,
-                "hsr" or "zzz" => HoyoSessions[game.Id],
+                "hsr" or "zzz" or "pp" => HoyoSessions[game.Id],
                 "wuwa" or "ae" => PublisherGameSessions[game.Id],
                 _ => throw new InvalidOperationException($"No session adapter exists for '{game.Id}'."),
             });
@@ -287,10 +288,6 @@ public partial class App : Application
         var adapters = officialAdapters.Concat(customAdapters);
         _sessions = new GameSessionCoordinator(adapters);
         _sessionRefresh = new GameSessionRefreshPump(_sessions);
-        _gamePlaytime = new GamePlaytimeService(
-            LauncherState.Snapshot.PlaytimeSecondsByGame,
-            playtime => LauncherState.TryUpdate(state => state with { PlaytimeSecondsByGame = playtime }),
-            _sessionRefresh);
         var bannerContentDirectory = Path.Combine(AppContext.BaseDirectory, "Assets", "Content");
         var bundledBanners = File.ReadAllBytes(Path.Combine(bannerContentDirectory, "launcher-banners-v1.json"));
         try
@@ -383,10 +380,7 @@ public partial class App : Application
         _window.Activate();
         _launchStage = "background-services";
         _powerDispatcher = _window.DispatcherQueue;
-        if (!TryRegisterSuspendResumeNotifications())
-        {
-            _gamePlaytime.DisableTracking();
-        }
+        _ = TryRegisterSuspendResumeNotifications();
         _sessionRefresh.Start();
         _launcherBanners.Start();
         StartEndfieldSiblingDiscovery(wuwaRootLocator);
@@ -718,8 +712,6 @@ public partial class App : Application
     internal GameSessionRefreshPump SessionRefresh =>
         _sessionRefresh ?? throw new InvalidOperationException("Session refresh is not initialized.");
 
-    internal GamePlaytimeService GamePlaytime =>
-        _gamePlaytime ?? throw new InvalidOperationException("Game playtime is not initialized.");
 
     internal SessionUiLifetime SessionUiLifetime { get; } = new();
 
@@ -884,12 +876,16 @@ public partial class App : Application
                         : null;
             case "hsr":
             case "zzz":
+            case "pp":
                 candidate = GetManualInstallRoot(gameId);
                 if (candidate is null)
                 {
-                    var record = gameId == "hsr"
-                        ? HoyoCurrentGameRecord.HsrGlobal
-                        : HoyoCurrentGameRecord.ZzzGlobal;
+                    var record = gameId switch
+                    {
+                        "hsr" => HoyoCurrentGameRecord.HsrGlobal,
+                        "pp" => HoyoCurrentGameRecord.PetitPlanetGlobal,
+                        _ => HoyoCurrentGameRecord.ZzzGlobal,
+                    };
                     var discovered = hoyoDiscovery.Discover(record);
                     candidate = discovered.Status is Nyx.Desktop.Core.Hoyo.HoyoInspectionStatus.Ready
                         ? discovered.CanonicalRoot
@@ -1081,14 +1077,12 @@ public partial class App : Application
         await AwaitEndfieldSiblingDiscoveryAsync();
         await UnregisterSuspendResumeNotifications();
         _powerDispatcher = null;
-        _gamePlaytime?.Dispose();
         if (_sessionRefresh is not null)
             await DisposeRefreshAsync(_sessionRefresh);
         if (_sessions is not null)
             await DisposeSessionsAsync(_sessions);
         _sessionRefresh = null;
         _sessions = null;
-        _gamePlaytime = null;
 
         await Task.WhenAll(
             bannerShutdown,
@@ -1162,7 +1156,6 @@ public partial class App : Application
             _window.AppWindow.Closing -= AppWindow_Closing;
         }
 
-        _gamePlaytime?.Dispose();
         _sessionRefresh?.Stop();
         _sessions?.Shutdown();
     }
