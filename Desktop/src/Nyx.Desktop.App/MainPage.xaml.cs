@@ -3896,7 +3896,7 @@ public sealed partial class MainPage : Page
             ? launcherState.Snapshot.CustomGames.First(game => game.Id == selected.Id).IconPath
             : IconPaths[selected.Id];
         var browseBackground = new Button { Content = "CHANGE BACKGROUND", Style = (Style)Application.Current.Resources["NyxQuietActionStyle"] };
-        using var backgroundPicker = new BackgroundPicker(launcherVisuals, selected.Id, savedAppearance.BackgroundAnimationId,
+        var backgroundPicker = new BackgroundPicker(launcherVisuals, selected.Id, savedAppearance.BackgroundAnimationId,
             () => backgroundPath.Text = string.Empty);
         backgroundPath.TextChanged += (_, _) =>
         {
@@ -4221,6 +4221,7 @@ public sealed partial class MainPage : Page
                 RebuildAfterStateRecovery();
                 iconPath.Text = selected.IsCustom ? custom?.IconPath ?? selected.IconPath : IconPaths[selected.Id];
                 backgroundPath.Text = string.Empty;
+                backgroundPicker.ClearSelection();
                 message.Text = "Saved appearance reset. Choose Save to keep other changes in this dialog.";
             }
             else
@@ -4405,12 +4406,23 @@ public sealed partial class MainPage : Page
             SelectedIndex = initialTabIndex,
             SelectionMode = ListViewSelectionMode.Single,
         };
+        var compactSections = new ComboBox
+        {
+            Header = "Section",
+            ItemsSource = tabNames,
+            SelectedIndex = initialTabIndex,
+            HorizontalAlignment = HorizontalAlignment.Stretch,
+            MinWidth = 0,
+        };
         AutomationProperties.SetName(tabs, "Settings sections");
+        AutomationProperties.SetName(compactSections, "Settings section");
         tabs.SelectionChanged += (_, _) =>
         {
+            compactSections.SelectedIndex = tabs.SelectedIndex;
             for (var index = 0; index < panelHost.Children.Count; index++)
                 panelHost.Children[index].Visibility = index == tabs.SelectedIndex ? Visibility.Visible : Visibility.Collapsed;
         };
+        compactSections.SelectionChanged += (_, _) => tabs.SelectedIndex = compactSections.SelectedIndex;
 
         var settingsGameRail = new ListView
         {
@@ -4423,6 +4435,16 @@ public sealed partial class MainPage : Page
             IsItemClickEnabled = true,
         };
         AutomationProperties.SetName(settingsGameRail, "Settings games");
+        var compactGames = new ComboBox
+        {
+            Header = "Game",
+            ItemsSource = Games,
+            DisplayMemberPath = nameof(GameLauncherItem.DisplayName),
+            SelectedItem = selected,
+            HorizontalAlignment = HorizontalAlignment.Stretch,
+            MinWidth = 0,
+        };
+        AutomationProperties.SetName(compactGames, "Settings game");
         settingsGameRail.ContainerContentChanging += (_, args) =>
         {
             if (args.ItemContainer is not ListViewItem container) return;
@@ -4452,6 +4474,12 @@ public sealed partial class MainPage : Page
             Content = "Stay here",
             Style = (Style)Application.Current.Resources["NyxSettingsDialogQuietStyle"],
         };
+        var switchActions = new StackPanel
+        {
+            Orientation = Orientation.Horizontal,
+            Spacing = 8,
+            Children = { saveAndSwitch, discardAndSwitch, stayHere },
+        };
         var settingsSwitchPrompt = new StackPanel
         {
             Margin = new Thickness(0, 8, 0, 0),
@@ -4460,47 +4488,47 @@ public sealed partial class MainPage : Page
             Children =
             {
                 settingsSwitchPromptText,
-                new StackPanel
-                {
-                    Orientation = Orientation.Horizontal,
-                    Spacing = 8,
-                    Children = { saveAndSwitch, discardAndSwitch, stayHere },
-                },
+                switchActions,
             },
         };
 
-        // The launcher uses one fixed 1280x720 design surface. FullSizeDesired
-        // lets the dialog use that same surface instead of a screen-relative size.
-        var settingsWidth = LauncherLayoutProfile.DesignWidth;
-        var settingsHeight = LauncherLayoutProfile.DesignHeight;
-        var settingsInset = settingsWidth < 720 ? 40 : 64;
-        var settingsTabWidth = settingsWidth < 720 ? 112 : 160;
-        var settingsColumnGap = settingsWidth < 720 ? 12 : 24;
+        var settingsWidth = Math.Clamp(XamlRoot.Size.Width - 24, 320, 1120);
+        var settingsHeight = Math.Clamp(XamlRoot.Size.Height - 24, 300, 820);
         var content = new Grid
         {
-            Width = Math.Max(248, settingsWidth - settingsInset),
-            Height = settingsHeight,
-            ColumnSpacing = settingsColumnGap,
+            Width = settingsWidth - 48,
+            Height = Math.Max(120, settingsHeight - 160),
+            ColumnSpacing = 16,
+            RowSpacing = 12,
         };
         ApplyNyxAccentResources(content.Resources);
         content.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(112) });
-        content.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(settingsTabWidth) });
+        content.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(160) });
         content.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+        content.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         content.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
         content.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         content.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
-        Grid.SetRow(settingsGameRail, 0);
+        var compactNavigation = new Grid { ColumnSpacing = 12 };
+        compactNavigation.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+        compactNavigation.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+        compactNavigation.Children.Add(compactGames);
+        Grid.SetColumn(compactSections, 1);
+        compactNavigation.Children.Add(compactSections);
+        Grid.SetColumnSpan(compactNavigation, 3);
+        content.Children.Add(compactNavigation);
+        Grid.SetRow(settingsGameRail, 1);
         content.Children.Add(settingsGameRail);
-        Grid.SetRow(tabs, 0);
+        Grid.SetRow(tabs, 1);
         Grid.SetColumn(tabs, 1);
         content.Children.Add(tabs);
-        Grid.SetRow(panelHost, 0);
+        Grid.SetRow(panelHost, 1);
         Grid.SetColumn(panelHost, 2);
         content.Children.Add(panelHost);
-        Grid.SetRow(settingsSwitchPrompt, 1);
+        Grid.SetRow(settingsSwitchPrompt, 2);
         Grid.SetColumn(settingsSwitchPrompt, 2);
         content.Children.Add(settingsSwitchPrompt);
-        Grid.SetRow(message, 2);
+        Grid.SetRow(message, 3);
         Grid.SetColumn(message, 2);
         message.Margin = new Thickness(0, 8, 0, 0);
         content.Children.Add(message);
@@ -4520,6 +4548,7 @@ public sealed partial class MainPage : Page
             FontSize = 16,
             FontWeight = Microsoft.UI.Text.FontWeights.SemiBold,
             Foreground = (Brush)Application.Current.Resources["MoonBrush"],
+            TextTrimming = TextTrimming.CharacterEllipsis,
         };
         settingsTitle.Children.Add(settingsTitleText);
         AutomationProperties.SetName(settingsTitle, "Drag the Settings window");
@@ -4548,9 +4577,9 @@ public sealed partial class MainPage : Page
             BorderBrush = (Brush)Application.Current.Resources["DeckBorderBrush"],
             BorderThickness = new Thickness(1),
             CornerRadius = new CornerRadius(14),
-            MinWidth = settingsWidth,
+            MinWidth = 0,
             MaxWidth = settingsWidth,
-            MinHeight = settingsHeight,
+            MinHeight = 0,
             MaxHeight = settingsHeight,
             Content = content,
             PrimaryButtonText = "Save",
@@ -4562,18 +4591,40 @@ public sealed partial class MainPage : Page
             CloseButtonStyle = (Style)Application.Current.Resources["NyxSettingsDialogQuietStyle"],
         };
         ApplyNyxAccentResources(dialog.Resources);
-        dialog.Resources["ContentDialogMinWidth"] = settingsWidth;
-        dialog.Resources["ContentDialogMaxWidth"] = settingsWidth;
-        dialog.Resources["ContentDialogMinHeight"] = settingsHeight;
-        dialog.Resources["ContentDialogMaxHeight"] = settingsHeight;
+        void ResizeSettings()
+        {
+            settingsWidth = Math.Clamp(XamlRoot.Size.Width - 24, 320, 1120);
+            settingsHeight = Math.Clamp(XamlRoot.Size.Height - 24, 300, 820);
+            var compact = settingsWidth < 900;
+            dialog.Width = dialog.MaxWidth = settingsWidth;
+            dialog.Height = dialog.MaxHeight = settingsHeight;
+            dialog.Resources["ContentDialogMinWidth"] = 0d;
+            dialog.Resources["ContentDialogMaxWidth"] = settingsWidth;
+            dialog.Resources["ContentDialogMinHeight"] = 0d;
+            dialog.Resources["ContentDialogMaxHeight"] = settingsHeight;
+            content.Width = settingsTitle.Width = settingsWidth - 48;
+            content.Height = Math.Max(120, settingsHeight - 160);
+            content.ColumnSpacing = compact ? 0 : 16;
+            content.ColumnDefinitions[0].Width = new GridLength(compact ? 0 : 112);
+            content.ColumnDefinitions[1].Width = new GridLength(compact ? 0 : 160);
+            settingsGameRail.Visibility = tabs.Visibility = compact ? Visibility.Collapsed : Visibility.Visible;
+            compactNavigation.Visibility = compact ? Visibility.Visible : Visibility.Collapsed;
+            foreach (var panel in new FrameworkElement[] { panelHost, settingsSwitchPrompt, message })
+            {
+                Grid.SetColumn(panel, compact ? 0 : 2);
+                Grid.SetColumnSpan(panel, compact ? 3 : 1);
+            }
+            switchActions.Orientation = compact ? Orientation.Vertical : Orientation.Horizontal;
+        }
+        ResizeSettings();
         bool HasUnsavedSettings()
         {
             if (!string.Equals(
                     iconPath.Text,
                     savedAppearance.IconPath ?? selected.IconPath,
                     StringComparison.OrdinalIgnoreCase)
-                || (selected.IsCustom
-                    && !string.Equals(backgroundPath.Text, savedBackground ?? string.Empty, StringComparison.OrdinalIgnoreCase))
+                || !string.Equals(backgroundPath.Text, savedBackground ?? string.Empty, StringComparison.OrdinalIgnoreCase)
+                || !string.Equals(backgroundPicker.SelectedId, savedAppearance.BackgroundAnimationId, StringComparison.Ordinal)
                 || (!selected.IsCustom
                     && (!string.Equals(editedManualInstallRoot, openedManualInstallRoot, StringComparison.Ordinal)
                         || !string.Equals(
@@ -4608,6 +4659,9 @@ public sealed partial class MainPage : Page
 
         void LoadSettingsGame(GameLauncherItem target, int tabIndex)
         {
+            appearancePanel.Children.Remove(backgroundPicker.Panel);
+            backgroundPicker.Dispose();
+            saveSucceeded = false;
             selected = target;
             before = launcherState.Snapshot;
             savedAppearance = before.Appearance.TryGetValue(selected.Id, out var currentAppearance)
@@ -4630,6 +4684,9 @@ public sealed partial class MainPage : Page
             };
             iconPath.Text = savedAppearance.IconPath ?? selected.IconPath;
             backgroundPath.Text = savedBackground ?? string.Empty;
+            backgroundPicker = new BackgroundPicker(launcherVisuals, selected.Id, savedAppearance.BackgroundAnimationId,
+                () => backgroundPath.Text = string.Empty);
+            if (selected.Id is "gi" or "hsr" or "zzz" or "pp") appearancePanel.Children.Add(backgroundPicker.Panel);
             openedManualInstallRoot = selected.IsCustom
                 ? null
                 : before.Preferences.ManualInstallRoots.TryGetValue(selected.Id, out var savedManualRoot)
@@ -4663,20 +4720,13 @@ public sealed partial class MainPage : Page
             tabNames = new List<string> { "Game", "Launcher", "Recovery" };
             if (selected.IsCustom) tabNames.Add("Custom game");
             tabs.ItemsSource = tabNames;
+            compactSections.ItemsSource = tabNames;
             tabs.SelectedIndex = Math.Clamp(tabIndex, 0, tabNames.Count - 1);
             for (var index = 0; index < panelHost.Children.Count; index++)
                 panelHost.Children[index].Visibility = index == tabs.SelectedIndex ? Visibility.Visible : Visibility.Collapsed;
             settingsTitleText.Text = $"Settings - {selected.DisplayName}";
             dialog.SecondaryButtonText = selected.IsCustom ? "Delete Game" : string.Empty;
-            if (!ReferenceEquals(settingsGameRail.SelectedItem, selected))
-            {
-                restoringSettingsRailSelection = true;
-                settingsGameRail.SelectedItem = selected;
-            }
-            else
-            {
-                restoringSettingsRailSelection = false;
-            }
+            RestoreSettingsRailSelection();
             GameSelector.SelectedItem = Games.FirstOrDefault(game => game.Id == selected.Id) ?? selected;
             pendingSettingsGame = null;
             settingsSwitchPrompt.Visibility = Visibility.Collapsed;
@@ -4686,19 +4736,29 @@ public sealed partial class MainPage : Page
         void RestoreSettingsRailSelection()
         {
             restoringSettingsRailSelection = true;
-            settingsGameRail.SelectedItem = selected;
+            try
+            {
+                settingsGameRail.SelectedItem = selected;
+                compactGames.SelectedItem = selected;
+            }
+            finally { restoringSettingsRailSelection = false; }
         }
 
-        settingsGameRail.SelectionChanged += (_, _) =>
+        void RequestSettingsGame(GameLauncherItem? target)
         {
             if (restoringSettingsRailSelection
-                || settingsGameRail.SelectedItem is not GameLauncherItem target
+                || target is null
                 || string.Equals(target.Id, selected.Id, StringComparison.Ordinal))
             {
-                restoringSettingsRailSelection = false;
                 return;
             }
 
+            if (backgroundPicker.IsDownloading)
+            {
+                RestoreSettingsRailSelection();
+                message.Text = "Wait for the animation download, or cancel it, before switching games.";
+                return;
+            }
             if (HasUnsavedSettings())
             {
                 pendingSettingsGame = target;
@@ -4709,7 +4769,9 @@ public sealed partial class MainPage : Page
             }
 
             LoadSettingsGame(target, tabs.SelectedIndex);
-        };
+        }
+        settingsGameRail.SelectionChanged += (_, _) => RequestSettingsGame(settingsGameRail.SelectedItem as GameLauncherItem);
+        compactGames.SelectionChanged += (_, _) => RequestSettingsGame(compactGames.SelectedItem as GameLauncherItem);
         saveAndSwitch.Click += async (_, _) =>
         {
             var target = pendingSettingsGame;
@@ -4956,9 +5018,21 @@ public sealed partial class MainPage : Page
         }
 
         dialog.PrimaryButtonClick += async (_sender, args) =>
-            args.Cancel = !await SaveCurrentSettingsAsync();
+        {
+            var deferral = args.GetDeferral();
+            try { args.Cancel = !await SaveCurrentSettingsAsync(); }
+            finally { deferral.Complete(); }
+        };
 
-        var result = await dialog.ShowAsync();
+        void ResizeOpenSettings(object _sender, SizeChangedEventArgs _args) => ResizeSettings();
+        RootShell.SizeChanged += ResizeOpenSettings;
+        ContentDialogResult result;
+        try { result = await dialog.ShowAsync(); }
+        finally
+        {
+            RootShell.SizeChanged -= ResizeOpenSettings;
+            backgroundPicker.Dispose();
+        }
         if (result is ContentDialogResult.Secondary && custom is not null)
         {
             var confirmDelete = new ContentDialog
@@ -5809,6 +5883,7 @@ public sealed partial class MainPage : Page
             wuwaAccountInitialRefreshRequested = false;
         }
         RenderSelection();
+        _ = DashboardScrollViewer.ChangeView(null, 0, null, disableAnimation: true);
         if (pageLease is { } lease
             && GameSelector?.SelectedItem is GameLauncherItem { IsCustom: false } selectedForResource)
         {
