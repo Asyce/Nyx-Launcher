@@ -30,10 +30,13 @@ public sealed class LauncherStateTests
     [InlineData("https://example.com/arbitrary.mp4", false)]
     public void Pinned_animation_round_trips_only_a_content_identifier(string id, bool valid)
     {
-        var state = LauncherState.Defaults() with { Appearance = new Dictionary<string, GameAppearanceState>
+        var state = LauncherState.Defaults() with
         {
-            ["hsr"] = new() { BackgroundAnimationId = id },
-        } };
+            Appearance = new Dictionary<string, GameAppearanceState>
+            {
+                ["hsr"] = new() { BackgroundAnimationId = id },
+            }
+        };
         var loaded = LauncherStateMigrations.Read(LauncherStateMigrations.Write(state));
         Assert.Equal(valid ? id : null, loaded.State!.Appearance["hsr"].BackgroundAnimationId);
     }

@@ -57,7 +57,8 @@ public sealed partial class MainPage
                     choices.Items.Clear();
                     foreach (var entry in entries) choices.Items.Add(new ComboBoxItem
                     {
-                        Content = $"{entry.Label} · {entry.Size / 1048576d:0.0} MB", Tag = entry,
+                        Content = $"{entry.Label} · {entry.Size / 1048576d:0.0} MB",
+                        Tag = entry,
                     });
                     status.Text = entries.Count == 0 ? "No verified archive is available yet. Your current background is unchanged."
                         : "Choose an animation to download. Date labels do not imply a verified game version.";

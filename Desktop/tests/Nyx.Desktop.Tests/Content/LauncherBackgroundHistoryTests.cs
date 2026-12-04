@@ -128,12 +128,17 @@ public sealed class LauncherBackgroundHistoryTests
             if (Offline) throw new HttpRequestException("Offline fixture");
             if (request.RequestUri == LauncherVisualsCache.BackgroundCatalogUri)
             {
-                var json = JsonSerializer.Serialize(new { schema = 1, revision = new string('a', 64), entries = new[] { new {
+                var json = JsonSerializer.Serialize(new
+                {
+                    schema = 1,
+                    revision = new string('a', 64),
+                    entries = new[] { new {
                     game = "hsr", id = Id, label = "Official animation · 2026-10-30", date = "2026-10-30",
                     asset = new { url = AssetUrl ?? $"https://assets.pengo.gg/launcher-visuals/{Id}.mp4", sha256 = Id, size = Video.Length, mediaType = "video/mp4" },
                     poster = WithPoster ? new { url = $"https://assets.pengo.gg/launcher-visuals/{PosterId}.webp", sha256 = PosterId, size = Poster.Length, mediaType = "image/webp" } : null,
                     source = new { url = $"https://fastcdn.hoyoverse.com/static-resource-v2/2026/10/30/{new string('b', 32)}_12.webm", md5 = new string('b', 32), sha256 = new string('c', 64) },
-                } } });
+                } }
+                });
                 return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent(json, Encoding.UTF8, "application/json") });
             }
             MediaRequests++;
@@ -144,8 +149,11 @@ public sealed class LauncherBackgroundHistoryTests
             if (Failure == "hash" || isPoster && Failure == "poster-hash") bytes[^1]++;
             var content = new ByteArrayContent(bytes);
             content.Headers.ContentType = new(Failure == "content-type" ? "text/html" : isPoster ? "image/webp" : "video/mp4");
-            return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK) { Content = content,
-                RequestMessage = Failure == "redirect" ? new(HttpMethod.Get, "https://example.com/redirect") : request });
+            return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK)
+            {
+                Content = content,
+                RequestMessage = Failure == "redirect" ? new(HttpMethod.Get, "https://example.com/redirect") : request
+            });
         }
     }
 

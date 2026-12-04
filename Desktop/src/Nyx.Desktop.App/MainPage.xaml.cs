@@ -4317,7 +4317,8 @@ public sealed partial class MainPage : Page
         appearancePanel.Children.Add(new TextBlock
         {
             Text = "PNG, JPEG, WebP or ICO. Nyx keeps its own copy and fits the whole image inside the game rail.",
-            TextWrapping = TextWrapping.Wrap, FontSize = 12,
+            TextWrapping = TextWrapping.Wrap,
+            FontSize = 12,
             Foreground = (Brush)Application.Current.Resources["MistBrush"],
         });
         appearancePanel.Children.Add(new StackPanel
