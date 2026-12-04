@@ -341,7 +341,10 @@ public sealed partial class LauncherVisualsCache : IAsyncDisposable
             if (pair.Key == "pp" && matches.Length == 0) continue;
             if (matches is not [var match]
                 || match?.Backgrounds is not { Count: > 0 and <= 10 } backgrounds)
+            {
+                if (pair.Key == "pp") continue;
                 throw new InvalidDataException("Official HoYo launcher response is invalid.");
+            }
             var visuals = backgrounds
                 .Select(background =>
                 {
@@ -354,7 +357,11 @@ public sealed partial class LauncherVisualsCache : IAsyncDisposable
                 .Where(static visual => visual is not null)
                 .Cast<OfficialVisual>()
                 .ToArray();
-            if (visuals.Length == 0) throw new InvalidDataException("Official HoYo launcher response is invalid.");
+            if (visuals.Length == 0)
+            {
+                if (pair.Key == "pp") continue;
+                throw new InvalidDataException("Official HoYo launcher response is invalid.");
+            }
             result.Add(pair.Key, visuals[0]);
         }
         return result;

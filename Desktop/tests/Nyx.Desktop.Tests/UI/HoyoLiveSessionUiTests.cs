@@ -1177,7 +1177,8 @@ public sealed class HoyoLiveSessionUiTests
         Assert.Contains("Remember Currency Wars", currencyWarsControls, StringComparison.Ordinal);
         Assert.Contains("Remember Divergent Universe", divergentUniverseControls, StringComparison.Ordinal);
         Assert.Contains("HsrCurrencyWarsAvailable => true", ReadAppFile("PublisherAccountService.HsrCurrencyWars.cs"), StringComparison.Ordinal);
-        Assert.Contains("HsrDivergentUniverseAvailable => true", ReadAppFile("PublisherAccountService.HsrDivergentUniverse.cs"), StringComparison.Ordinal);
+        Assert.Contains("HsrDivergentUniverseAvailable => false", ReadAppFile("PublisherAccountService.HsrDivergentUniverse.cs"), StringComparison.Ordinal);
+        Assert.Contains("if (!HsrDivergentUniverseAvailable", ReadAppFile("PublisherAccountService.HsrDivergentUniverse.cs"), StringComparison.Ordinal);
         Assert.Contains("SetCapabilityConsentAsync(rememberCurrencyWars, HoyoLabGameBundleRules.CurrencyWars)", manager, StringComparison.Ordinal);
         Assert.Contains("SetCapabilityConsentAsync(rememberDivergentUniverse, HoyoLabGameBundleRules.DivergentUniverse)", manager, StringComparison.Ordinal);
         Assert.Contains("publisherAccounts.RefreshHsrCurrencyWarsAsync(activeSlotId, binding, cancellationToken)", manager, StringComparison.Ordinal);

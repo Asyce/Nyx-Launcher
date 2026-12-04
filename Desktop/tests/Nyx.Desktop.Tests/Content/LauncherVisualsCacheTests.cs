@@ -8,6 +8,30 @@ namespace Nyx.Desktop.Tests.Content;
 
 public sealed class LauncherVisualsCacheTests
 {
+    [Fact]
+    public async Task Unavailable_Petit_Planet_art_does_not_invalidate_other_official_Hoyo_backgrounds()
+    {
+        await WithRoot(async root =>
+        {
+            var payload = System.Text.Json.Nodes.JsonNode.Parse(HoyoPayload())!;
+            payload["data"]!["game_info_list"]!.AsArray().Add(System.Text.Json.Nodes.JsonNode.Parse(
+                """{"game":{"id":"viiywh5G2H"},"backgrounds":[]}"""));
+            var video = Media("video/webm", "official ZZZ background");
+            var image = Media("image/webp", "official ZZZ fallback");
+            using var http = new HttpClient(new RecordingHandler((request, _) => Task.FromResult(request.RequestUri!.AbsoluteUri switch
+            {
+                HoyoEndpoint => JsonResponse(payload.ToJsonString()),
+                HoyoZzzVideo => MediaResponse(video, "video/webm"),
+                HoyoZzzImage => MediaResponse(image, "image/webp"),
+                _ => new HttpResponseMessage(HttpStatusCode.ServiceUnavailable),
+            })));
+            await using var cache = new LauncherVisualsCache(root, http);
+            var result = await cache.RefreshAsync("zzz");
+            Assert.NotNull(result);
+            Assert.Equal("video", result.Kind);
+        });
+    }
+
     private const string HoyoEndpoint = "https://sg-hyp-api.hoyoverse.com/hyp/hyp-connect/api/getAllGameBasicInfo?launcher_id=VYTpXlbWo8&language=en-us";
     private const string HoyoGenshinVideo = "https://launcher-webstatic.hoyoverse.com/launcher-public/2026/08/11/8e1c78aaa6e33ed60b88e12a461f8ee5_960034339638640640.webm";
     private const string HoyoGenshinImage = "https://launcher-webstatic.hoyoverse.com/launcher-public/2026/08/11/7add3d312f1a796796e6b7b939a1f3a4_3849034172684705523.webp";
