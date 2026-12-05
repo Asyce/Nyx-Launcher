@@ -14,8 +14,8 @@ public sealed class LocalAccountExportStore(Func<string> exportsDirectory, strin
     private LauncherAccountDevice? target;
     private const int MaximumInput = 16 * 1024 * 1024;
     internal const int MaximumSnapshot = 2 * 1024 * 1024;
-    private const int MaximumFiles = 128;
-    private const long MaximumStoredBytes = 64L * 1024 * 1024;
+    internal const int MaximumFiles = 128;
+    internal const long MaximumStoredBytes = 64L * 1024 * 1024;
     public static string GetAccountFolder(string dataDirectory)
     {
         var folder = Path.Combine(Path.GetFullPath(dataDirectory), "Accounts", "This device");

@@ -16,14 +16,6 @@ internal sealed class LauncherAccountOutbox(string dataDirectory, string ownerId
     private readonly string root = Path.GetFullPath(dataDirectory);
     private string Folder => Path.Combine(root, "Accounts", "Pending", Hash(Encoding.UTF8.GetBytes(ownerId)));
     private string State => Path.Combine(Folder, "uploads.json");
-    private static bool IsName(string name)
-    {
-        var fields = name.Split('-');
-        return fields.Length == 3 && fields[0] is "gi" or "hsr" or "zzz" or "wuwa" or "ae" &&
-            fields[1] is "pulls" or "achievements" && fields[2].EndsWith(".json", StringComparison.Ordinal) &&
-            IsHex(fields[2][..^5], 64);
-    }
-
     private Journal Read()
     {
         UigfPullExportWriter.EnsureNoReparse(State, false);
@@ -33,8 +25,8 @@ internal sealed class LauncherAccountOutbox(string dataDirectory, string ownerId
         var data = JsonSerializer.Deserialize<Journal>(file);
         if (data?.Version != 1 || data.Pending is null || data.Revisions is null || data.Pending.Count > 128 ||
             data.Revisions.Count > 128 || data.Revisions.Any(p => !IsHex(p.Key, 64) || p.Value is null ||
-                p.Value.Revision < 1 || p.Value.Name is null || !IsName(p.Value.Name)) ||
-            data.Pending.Any(p => p is null || p.Name is null || !IsName(p.Name) || !IsHex(p.Profile, 64) ||
+                p.Value.Revision < 1 || p.Value.Name is null || !LocalAccountProfiles.IsSnapshotName(p.Value.Name)) ||
+            data.Pending.Any(p => p is null || p.Name is null || !LocalAccountProfiles.IsSnapshotName(p.Name) || !IsHex(p.Profile, 64) ||
                 !IsHex(p.OperationId, 32) || p.ExpectedRevision < 0))
             throw new InvalidDataException("Invalid upload queue.");
         return data;
@@ -71,7 +63,7 @@ internal sealed class LauncherAccountOutbox(string dataDirectory, string ownerId
 
     public bool Enqueue(string name, JsonElement snapshot)
     {
-        if (!IsName(name)) throw new InvalidDataException("Unknown local snapshot name.");
+        if (!LocalAccountProfiles.IsSnapshotName(name)) throw new InvalidDataException("Unknown local snapshot name.");
         var profile = snapshot.GetProperty("profile");
         var game = profile.GetProperty("game").GetString();
         var kind = snapshot.GetProperty("kind").GetString();
@@ -120,19 +112,6 @@ internal sealed class LauncherAccountOutbox(string dataDirectory, string ownerId
         return (true, true);
     });
 
-    public async Task<JsonElement> ReadSnapshotAsync(PendingAccountUpload item, CancellationToken token)
-    {
-        if (!IsName(item.Name)) throw new InvalidDataException("Unknown local snapshot name.");
-        var path = Path.Combine(LocalAccountExportStore.GetAccountFolder(root), item.Name);
-        UigfPullExportWriter.EnsureNoReparse(path, false);
-        await using var file = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read,
-            64 * 1024, FileOptions.Asynchronous | FileOptions.SequentialScan);
-        if (file.Length is <= 0 or > LocalAccountExportStore.MaximumSnapshot) throw new InvalidDataException("Invalid snapshot size.");
-        var bytes = new byte[(int)file.Length];
-        await file.ReadExactlyAsync(bytes, token).ConfigureAwait(false);
-        if (!item.Name.EndsWith("-" + Hash(bytes) + ".json", StringComparison.Ordinal))
-            throw new InvalidDataException("The saved snapshot changed.");
-        using var snapshot = JsonDocument.Parse(bytes);
-        return snapshot.RootElement.Clone();
-    }
+    public Task<JsonElement> ReadSnapshotAsync(PendingAccountUpload item, CancellationToken token) =>
+        LocalAccountProfiles.ReadAsync(root, item.Name, token);
 }

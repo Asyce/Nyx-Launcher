@@ -77,6 +77,61 @@ public sealed class LocalAccountExportTests : IDisposable
     }
 
     private string[] Saved() => Directory.GetFiles(LocalAccountExportStore.GetAccountFolder(LocalRoot), "*.json");
+    [Fact]
+    public async Task Profile_listing_separates_servers_and_unknown_roles_and_revalidates_each_selected_copy()
+    {
+        var folder = LocalAccountExportStore.GetAccountFolder(LocalRoot);
+        string Fixture(string? server, string? legacyId = null, string kind = "pulls")
+        {
+            var profile = new JsonObject { ["game"] = "hsr", ["server"] = server, ["uid"] = "700000001" };
+            if (legacyId is not null) profile["legacyId"] = legacyId;
+            var bytes = JsonSerializer.SerializeToUtf8Bytes(new
+            {
+                format = 1,
+                profile,
+                kind,
+                source = "launcher",
+                completeness = "partial",
+                observedAt = DateTimeOffset.UtcNow,
+                payload = new { pulls = Array.Empty<string>() }
+            });
+            var file = "hsr-" + kind + "-" + Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(bytes)) + ".json";
+            File.WriteAllBytes(Path.Combine(folder, file), bytes);
+            return file;
+        }
+        var original = Fixture("eu");
+        Fixture("us"); Fixture(null, Guid.NewGuid().ToString("D")); Fixture(null, Guid.NewGuid().ToString("D"));
+        Fixture("eu", kind: "achievements");
+        Fixture(null); // Missing ambiguity discriminator.
+        File.WriteAllText(Path.Combine(folder, "old-file.json"), "{}");
+        var list = await LocalAccountProfiles.ListAsync(LocalRoot, default);
+        Assert.Equal(5, list.Copies.Count);
+        Assert.Equal(4, list.Copies.Select(row => row.Profile).Distinct().Count());
+        Assert.Equal(2, list.Unreadable);
+        Assert.False(list.Limited);
+        Assert.Equal(Path.Combine(folder, original), await LocalAccountProfiles.ResolveVerifiedPathAsync(LocalRoot, original, default));
+        File.WriteAllText(Path.Combine(folder, original), "{}");
+        await Assert.ThrowsAsync<InvalidDataException>(() => LocalAccountProfiles.ResolveVerifiedPathAsync(LocalRoot, original, default));
+        await Assert.ThrowsAsync<InvalidDataException>(() => LocalAccountProfiles.ResolveVerifiedPathAsync(LocalRoot, "../old-file.json", default));
+        var after = await LocalAccountProfiles.ListAsync(LocalRoot, default);
+        Assert.Equal(4, after.Copies.Count);
+        Assert.Equal(3, after.Unreadable);
+        Assert.Equal("{}", File.ReadAllText(Path.Combine(folder, original)));
+    }
+
+    [Fact]
+    public async Task Profile_listing_limits_unrecognized_files_and_honors_cancellation()
+    {
+        var dir = LocalAccountExportStore.GetAccountFolder(LocalRoot);
+        for (var i = 0; i < 129; i++) File.WriteAllText(Path.Combine(dir, i + ".json"), "{}");
+        var scanned = await LocalAccountProfiles.ListAsync(LocalRoot, default);
+        Assert.True(scanned.Limited);
+        Assert.Equal(128, scanned.Unreadable);
+        Assert.Empty(scanned.Copies);
+        using var cancellation = new CancellationTokenSource();
+        cancellation.Cancel();
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => LocalAccountProfiles.ListAsync(LocalRoot, cancellation.Token));
+    }
     private ExportArtifactMetadata MakeOriginal(string folder, string filename, string text, string kind, string format)
     {
         var dir = Directory.CreateDirectory(Path.Combine(OriginalRoot, folder));
