@@ -59,15 +59,15 @@ public sealed partial class MainWindow : Window
         App.SetLaunchStage("main-window-size");
         if (AppWindow.Presenter is OverlappedPresenter presenter)
         {
-            presenter.IsResizable = false;
-            presenter.IsMaximizable = false;
+            presenter.IsResizable = true;
+            presenter.IsMaximizable = true;
         }
-        ConfigureFixedClientSize();
+        ConfigureInitialClientSize();
 
         App.SetLaunchStage("main-window-titlebar");
         ConfigureTitleBar();
         RemoveSystemFrame();
-        ConfigureFixedClientSize();
+        ConfigureInitialClientSize();
         Activated += (_, _) => RemoveSystemFrame();
         App.SetLaunchStage("main-page-navigation");
         RootFrame.Navigate(typeof(MainPage));
@@ -84,7 +84,7 @@ public sealed partial class MainWindow : Window
     {
         var windowHandle = WinRT.Interop.WindowNative.GetWindowHandle(this);
         var style = GetWindowLongW(windowHandle, WindowLongStyle);
-        var borderlessStyle = style & ~WindowStyleCaption & ~WindowStyleThickFrame;
+        var borderlessStyle = (style & ~WindowStyleCaption) | WindowStyleThickFrame;
         if (borderlessStyle != style)
             _ = SetWindowLongW(windowHandle, WindowLongStyle, borderlessStyle);
         _ = SetWindowPos(
@@ -101,17 +101,20 @@ public sealed partial class MainWindow : Window
             | SetWindowPositionFrameChanged);
     }
 
-    private void ConfigureFixedClientSize()
+    private void ConfigureInitialClientSize()
     {
         var windowHandle = WinRT.Interop.WindowNative.GetWindowHandle(this);
         var dpi = GetDpiForWindow(windowHandle);
         var target = CalculateClientSizeForDpi(LauncherSize, dpi);
+        var area = DisplayArea.GetFromWindowId(AppWindow.Id, DisplayAreaFallback.Nearest).WorkArea;
+        target.Width = Math.Min(target.Width, Math.Max(480, area.Width - 32));
+        target.Height = Math.Min(target.Height, Math.Max(400, area.Height - 32));
         AppWindow.Resize(target);
         var actual = AppWindow.ClientSize;
         if (actual.Width != target.Width || actual.Height != target.Height)
         {
             // Resize accepts outer pixels on older runtimes. Correct once by
-            // the observed client delta, then leave the fixed presenter alone.
+            // the observed client delta; later user resizing remains unconstrained.
             AppWindow.Resize(new SizeInt32(
                 target.Width + (target.Width - actual.Width),
                 target.Height + (target.Height - actual.Height)));

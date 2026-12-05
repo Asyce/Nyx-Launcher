@@ -310,6 +310,7 @@ internal sealed class WindowsHoyoPlayProcessStarter : IHoyoPlayProcessStarter
             "gi" => request.Arguments.Count == 0,
             "hsr" => request.Arguments.SequenceEqual(["--game=hkrpg_global"], StringComparer.Ordinal),
             "zzz" => request.Arguments.SequenceEqual(["--game=nap_global"], StringComparer.Ordinal),
+            "pp" => request.Arguments.SequenceEqual(["--game=hyg_global"], StringComparer.Ordinal),
             _ => false,
         };
         if (!argumentsAreExact

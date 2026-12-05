@@ -120,6 +120,10 @@ internal static class UpdaterProgram
         catch (UpdateContractException exception)
         {
             Console.Error.WriteLine($"NYX_UPDATE=REJECTED CODE={exception.Code}");
+            if (exception.Code == "FileInUse")
+            {
+                Console.Error.WriteLine("Close the application holding the file and rerun the same command to continue.");
+            }
             return 3;
         }
         catch (UnauthorizedAccessException)

@@ -247,6 +247,7 @@ public static class LauncherSettingsStateMerge
         {
             IconPath = MergeValue(latest.IconPath, opened.IconPath, edited.IconPath),
             BackgroundPath = MergeValue(latest.BackgroundPath, opened.BackgroundPath, edited.BackgroundPath),
+            BackgroundAnimationId = MergeValue(latest.BackgroundAnimationId, opened.BackgroundAnimationId, edited.BackgroundAnimationId),
         };
 
     private static T MergeValue<T>(T latest, T opened, T edited) =>

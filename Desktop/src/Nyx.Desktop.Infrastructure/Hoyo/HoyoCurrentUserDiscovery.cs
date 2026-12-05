@@ -8,6 +8,7 @@ public enum HoyoCurrentGameRecord
 {
     HsrGlobal,
     ZzzGlobal,
+    PetitPlanetGlobal,
 }
 
 internal sealed record HoyoRegistryCandidate(string? GameInstallPath, string? GameBiz);
@@ -39,6 +40,7 @@ public sealed class HoyoCurrentUserDiscovery
         {
             [HoyoCurrentGameRecord.HsrGlobal] = new("hsr", "hkrpg_global"),
             [HoyoCurrentGameRecord.ZzzGlobal] = new("zzz", "nap_global"),
+            [HoyoCurrentGameRecord.PetitPlanetGlobal] = new("pp", "hyg_global"),
         };
 
     private readonly IHoyoCurrentUserRegistryReader registryReader;
@@ -117,6 +119,7 @@ internal sealed class WindowsHoyoCurrentUserRegistryReader : IHoyoCurrentUserReg
         {
             [HoyoCurrentGameRecord.HsrGlobal] = @"Software\Cognosphere\HYP\1_0\hkrpg_global",
             [HoyoCurrentGameRecord.ZzzGlobal] = @"Software\Cognosphere\HYP\1_0\nap_global",
+            [HoyoCurrentGameRecord.PetitPlanetGlobal] = @"Software\Cognosphere\HYP\1_0\hyg_global",
         };
 
     public IReadOnlyList<HoyoRegistryCandidate> Read(HoyoCurrentGameRecord record)

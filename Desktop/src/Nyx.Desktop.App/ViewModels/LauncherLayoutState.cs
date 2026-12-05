@@ -38,12 +38,13 @@ public static class LauncherBackgroundSourceProjection
     public static string? From(LauncherState state, string gameId)
     {
         ArgumentNullException.ThrowIfNull(state);
+        if (Nyx.Desktop.Core.Games.GameCatalog.TryGet(gameId, out _))
+            return state.Appearance.TryGetValue(gameId, out var official) ? official.BackgroundPath : null;
         var custom = state.CustomGames.FirstOrDefault(game =>
             string.Equals(game.Id, gameId, StringComparison.Ordinal));
         if (custom is null) return null;
         return state.Appearance.TryGetValue(gameId, out var appearance)
-            ? appearance.BackgroundPath
-            : custom.BackgroundPath;
+            ? appearance.BackgroundPath : custom.BackgroundPath;
     }
 }
 public static class PublisherAccountDisplayProjection

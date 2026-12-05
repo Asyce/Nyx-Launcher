@@ -145,6 +145,9 @@ public static class LauncherStateMigrations
                 {
                     IconPath = NullIfWhiteSpace(pair.Value?.IconPath),
                     BackgroundPath = NullIfWhiteSpace(pair.Value?.BackgroundPath),
+                    BackgroundAnimationId = pair.Value?.BackgroundAnimationId is { Length: 64 } animationId
+                        && animationId.All(static value => value is >= '0' and <= '9' or >= 'a' and <= 'f')
+                            ? animationId : null,
                 };
             }
         }
@@ -259,6 +262,7 @@ public static class LauncherStateMigrations
             {
                 IconPath = pair.Value.IconPath,
                 BackgroundPath = pair.Value.BackgroundPath,
+                BackgroundAnimationId = pair.Value.BackgroundAnimationId,
             }, StringComparer.Ordinal),
         Export = new ExportDto
         {
@@ -683,6 +687,7 @@ public static class LauncherStateMigrations
     {
         public string? IconPath { get; set; }
         public string? BackgroundPath { get; set; }
+        public string? BackgroundAnimationId { get; set; }
         // Read-only legacy fields: old primary and backup state must still load,
         // but current state never carries retired character splash/pin data.
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]

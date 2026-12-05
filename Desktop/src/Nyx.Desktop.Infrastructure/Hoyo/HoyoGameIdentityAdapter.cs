@@ -34,6 +34,10 @@ public sealed class HoyoGameIdentityAdapter
                 "hoyoverse_PC",
                 "Star Rail",
                 RequiresVersionInfo: false),
+            // Retail HoYoPlay chunk installs do not contain pkg_version. The
+            // signed executable, exact Unity app identity and launch config are
+            // checked instead; the other profiles retain their manifest checks.
+            ["pp"] = new("pp", "PetitPlanet.exe", "PetitPlanet_Data", "0", "mihoyo", "PetitPlanet", RequiresVersionInfo: false),
             ["zzz"] = new(
                 "zzz",
                 "ZenlessZoneZero.exe",
@@ -80,7 +84,9 @@ public sealed class HoyoGameIdentityAdapter
         {
             var executablePath = Path.Combine(root, profile.ExecutableName);
             var dataDirectoryPath = Path.Combine(root, profile.DataDirectoryName);
-            var manifestPath = Path.Combine(root, "pkg_version");
+            var manifestPath = profile.GameId == "pp"
+                ? Path.Combine(dataDirectoryPath, "app.info")
+                : Path.Combine(root, "pkg_version");
             var configPath = Path.Combine(root, "config.ini");
 
             var requiredResult = CheckRequiredEntries(
@@ -94,6 +100,12 @@ public sealed class HoyoGameIdentityAdapter
             {
                 return requiredResult;
             }
+
+            var appIdentity = profile.GameId == "pp"
+                ? ReadBoundedText(manifestPath, 256, detectEncodingFromByteOrderMarks: false) : null;
+            if (appIdentity is not null && (appIdentity.TooLarge
+                || appIdentity.Text?.Replace("\r\n", "\n").TrimEnd('\n') != "miHoYo\nPetitPlanet"))
+                return Review(profile.GameId, HoyoInspectionReason.ProductIdentityMismatch, root);
 
             var configFirst = ReadConfig(configPath);
             if (configFirst.Reason is not HoyoInspectionReason.None)
@@ -110,7 +122,7 @@ public sealed class HoyoGameIdentityAdapter
             }
 
             var gameVersion = values["game_version"];
-            if (!IsDottedNumericVersion(gameVersion))
+            if (!IsDottedNumericVersion(gameVersion) || (profile.GameId == "pp" && gameVersion.StartsWith("0.", StringComparison.Ordinal)))
             {
                 return Review(profile.GameId, HoyoInspectionReason.GameVersionInvalid, root);
             }
@@ -157,6 +169,8 @@ public sealed class HoyoGameIdentityAdapter
                 return Review(profile.GameId, metadataReason, root);
             }
 
+            if (appIdentity is not null && appIdentity != ReadBoundedText(manifestPath, 256, detectEncodingFromByteOrderMarks: false))
+                return Review(profile.GameId, HoyoInspectionReason.TargetChangedDuringInspection, root);
             var configSecond = ReadConfig(configPath);
             var versionInfoSecond = profile.RequiresVersionInfo
                 ? ReadBoundedText(
@@ -401,7 +415,7 @@ public sealed class HoyoGameIdentityAdapter
             return HoyoInspectionReason.PublisherMismatch;
         }
 
-        if (profile.GameId == "zzz" && string.IsNullOrWhiteSpace(metadata.ProductName))
+        if (profile.GameId is "zzz" or "pp" && string.IsNullOrWhiteSpace(metadata.ProductName))
         {
             return HoyoInspectionReason.None;
         }

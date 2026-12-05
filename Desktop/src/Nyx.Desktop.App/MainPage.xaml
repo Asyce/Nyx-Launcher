@@ -8,7 +8,15 @@
     Background="{ThemeResource VoidBrush}"
     mc:Ignorable="d">
 
-    <Grid x:Name="RootShell" Background="{ThemeResource VoidBrush}">
+    <Page.Resources>
+        <MenuFlyout x:Key="ExportFolderMenu">
+            <MenuFlyoutItem Text="Open original exports" Click="OpenExportsButton_Click" />
+            <MenuFlyoutItem Text="Saved game profiles" Click="SavedGameProfiles_Click" />
+            <MenuFlyoutItem Text="Open local Accounts copies" Click="OpenLocalAccountFolder_Click" />
+            <MenuFlyoutItem Text="Pengo account" Click="PengoAccount_Click" />
+        </MenuFlyout>
+    </Page.Resources>
+    <Grid x:Name="RootShell" SizeChanged="RootShell_SizeChanged" Background="{ThemeResource VoidBrush}">
         <Image
             x:Name="BackgroundArtwork"
             IsHitTestVisible="False"
@@ -52,6 +60,7 @@
             <Grid.RowDefinitions>
                 <RowDefinition x:Name="RailRow" Height="0" />
                 <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
             </Grid.RowDefinitions>
             <Grid.ColumnDefinitions>
                 <ColumnDefinition x:Name="RailColumn" Width="132" />
@@ -78,8 +87,7 @@
                     </Grid.RowDefinitions>
 
                     <Grid
-                        Width="124"
-                        Height="104"
+                        Height="96"
                         Margin="4,0,4,0"
                         HorizontalAlignment="Center"
                         VerticalAlignment="Top">
@@ -149,7 +157,7 @@
                                     x:Name="GameRailItemLayout"
                                     Width="{Binding ItemExtent}"
                                     Height="{Binding ItemExtent}"
-                                    AutomationProperties.Name="{Binding AccessibilityName}">
+                                    AutomationProperties.Name="{Binding AccessibleName}">
                                     <Border
                                         x:Name="GameRailItemBacking"
                                         Background="Transparent"
@@ -210,7 +218,23 @@
                 </Grid>
             </Border>
 
-            <Grid
+
+
+            <ScrollViewer x:Name="DashboardScrollViewer" Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2"
+                Margin="20,40,20,0" HorizontalContentAlignment="Stretch"
+                HorizontalScrollMode="Disabled" HorizontalScrollBarVisibility="Disabled"
+                VerticalScrollMode="Enabled" VerticalScrollBarVisibility="Auto">
+                <Grid x:Name="DashboardGrid" ColumnSpacing="20" RowSpacing="16" Padding="0,0,8,12">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition x:Name="DashboardMainColumn" Width="3*" />
+                        <ColumnDefinition x:Name="DashboardSideColumn" Width="2*" />
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <Grid
                 x:Name="BannerContentRegion"
                 Grid.RowSpan="2"
                 Grid.Column="1"
@@ -277,11 +301,10 @@
                             <ScrollViewer
                                 x:Name="BannerCycleScrollViewer"
                                 Grid.Row="1"
-                                MaxHeight="330"
                                 AutomationProperties.Name="Current and upcoming banner details"
                                 HorizontalScrollMode="Disabled"
-                                VerticalScrollBarVisibility="Auto"
-                                VerticalScrollMode="Auto">
+                                VerticalScrollBarVisibility="Disabled"
+                                VerticalScrollMode="Disabled">
                                 <Grid
                                     x:Name="BannerCycleColumns"
                                     Margin="14,0,14,10"
@@ -305,11 +328,11 @@
                                         <TextBlock
                                             x:Name="BannerCycleTiming"
                                             Margin="0,0,0,2"
-                                            HorizontalAlignment="Left"
+                                            HorizontalAlignment="Stretch"
                                             VerticalAlignment="Center"
                                             FontFamily="{StaticResource NyxDataFont}"
                                             FontSize="17"
-                                            FontWeight="Bold"
+                                            FontWeight="Bold" TextWrapping="Wrap"
                                             Foreground="{ThemeResource IrisBrush}" />
                                         <ItemsControl
                                             x:Name="BannerCharacterList"
@@ -325,18 +348,17 @@
                                             <ItemsControl.ItemTemplate>
                                                 <DataTemplate>
                                                     <ItemsControl
-                                                        HorizontalContentAlignment="Left"
+                                                        HorizontalContentAlignment="Stretch"
                                                         ItemsSource="{Binding}">
                                                         <ItemsControl.ItemsPanel>
                                                             <ItemsPanelTemplate>
-                                                                <StackPanel Orientation="Horizontal" Spacing="12" />
+                                                                <StackPanel Orientation="Vertical" Spacing="4" />
                                                             </ItemsPanelTemplate>
                                                         </ItemsControl.ItemsPanel>
                                                         <ItemsControl.ItemTemplate>
                                                             <DataTemplate>
                                                                 <Grid
-                                                                    MaxWidth="400"
-                                                                    MinHeight="38"
+                                                                                                                                        MinHeight="38"
                                                                     Margin="0,0,0,2"
                                                                     HorizontalAlignment="Left"
                                                                     ColumnSpacing="4"
@@ -367,15 +389,12 @@
                                                                             Source="{Binding PortraitSource}"
                                                                             Stretch="UniformToFill" />
                                                                     </Border>
-                                                                    <Viewbox
+                                                                    <Grid
                                                                         Grid.Column="1"
-                                                                        MaxWidth="354"
                                                                         Margin="2,0"
-                                                                        HorizontalAlignment="Left"
+                                                                        HorizontalAlignment="Stretch"
                                                                         VerticalAlignment="Center"
                                                                         IsHitTestVisible="False"
-                                                                        Stretch="Uniform"
-                                                                        StretchDirection="DownOnly"
                                                                         Visibility="{Binding PrimaryVisibility}">
                                                                         <TextBlock
                                                                             x:Name="CurrentBannerNameLabel"
@@ -383,9 +402,9 @@
                                                                             FontSize="15"
                                                                             Foreground="{ThemeResource MoonBrush}"
                                                                             Text="{Binding Name}"
-                                                                            TextWrapping="NoWrap"
+                                                                            TextWrapping="Wrap"
                                                                             ToolTipService.ToolTip="{Binding Name}" />
-                                                                    </Viewbox>
+                                                                    </Grid>
                                                                     <Button
                                                                         x:Name="CurrentBannerNameButton"
                                                                         Grid.Column="1"
@@ -469,7 +488,7 @@
                                                     Margin="0,1,0,0"
                                                     FontFamily="{StaticResource NyxDataFont}"
                                                     FontSize="15"
-                                                    FontWeight="Bold"
+                                                    FontWeight="Bold" TextWrapping="Wrap"
                                                     Foreground="{ThemeResource IrisBrush}"
                                                     Text="{Binding Timing}" />
                                                     <ItemsControl
@@ -488,14 +507,13 @@
                                                                     ItemsSource="{Binding}">
                                                                     <ItemsControl.ItemsPanel>
                                                                         <ItemsPanelTemplate>
-                                                                            <StackPanel Orientation="Horizontal" Spacing="12" />
+                                                                            <StackPanel Orientation="Vertical" Spacing="4" />
                                                                         </ItemsPanelTemplate>
                                                                     </ItemsControl.ItemsPanel>
                                                                     <ItemsControl.ItemTemplate>
                                                                         <DataTemplate>
                                                                             <Grid
-                                                                                MaxWidth="400"
-                                                                                MinHeight="38"
+                                                                                                                                                                MinHeight="38"
                                                                                 Margin="0,0,0,2"
                                                                                 HorizontalAlignment="Left"
                                                                                 ColumnSpacing="4">
@@ -525,15 +543,12 @@
                                                                                         Source="{Binding PortraitSource}"
                                                                                         Stretch="UniformToFill" />
                                                                                 </Border>
-                                                                                <Viewbox
+                                                                                <Grid
                                                                                     Grid.Column="1"
-                                                                                    MaxWidth="354"
                                                                                     Margin="2,0"
-                                                                                    HorizontalAlignment="Left"
+                                                                                    HorizontalAlignment="Stretch"
                                                                                     VerticalAlignment="Center"
                                                                                     IsHitTestVisible="False"
-                                                                                    Stretch="Uniform"
-                                                                                    StretchDirection="DownOnly"
                                                                                     Visibility="{Binding PrimaryVisibility}">
                                                                                     <TextBlock
                                                                                         x:Name="UpcomingBannerNameLabel"
@@ -541,9 +556,9 @@
                                                                                         FontSize="15"
                                                                                         Foreground="{ThemeResource MoonBrush}"
                                                                                         Text="{Binding Name}"
-                                                                                        TextWrapping="NoWrap"
+                                                                                        TextWrapping="Wrap"
                                                                                         ToolTipService.ToolTip="{Binding Name}" />
-                                                                                </Viewbox>
+                                                                                </Grid>
                                                                                 <Button
                                                                                     x:Name="UpcomingBannerNameButton"
                                                                                     Grid.Column="1"
@@ -551,7 +566,7 @@
                                                                                     Padding="0"
                                                                                     HorizontalAlignment="Stretch"
                                                                                     VerticalAlignment="Stretch"
-                                                                                    AutomationProperties.Name="{Binding AccessibilityName}"
+                                                                                    AutomationProperties.Name="{Binding AccessibleName}"
                                                                                     Background="Transparent"
                                                                                     BorderThickness="0"
                                                                                     Click="CharacterLink_Click"
@@ -607,28 +622,7 @@
                     </Border>
                 </Grid>
             </Grid>
-
-            <Border
-                x:Name="LowerActionRegion"
-                Grid.RowSpan="2"
-                Grid.Column="1"
-                Grid.ColumnSpan="2"
-                Height="304"
-                Margin="0"
-                Padding="26,10"
-                HorizontalAlignment="Stretch"
-                VerticalAlignment="Bottom"
-                Background="Transparent"
-                BorderThickness="0"
-                CornerRadius="0">
-                <Grid x:Name="LowerActionGrid" ColumnSpacing="16">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="280" />
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="405" />
-                    </Grid.ColumnDefinitions>
-
-                    <Border
+<Border
                         x:Name="CombinedStatusPanel"
                         Grid.Column="0"
                         Margin="0,8,0,0"
@@ -676,7 +670,7 @@
                                     HorizontalAlignment="Left"
                                     VerticalAlignment="Center"
                                     FontFamily="{StaticResource NyxDataFont}"
-                                    FontSize="8"
+                                    FontSize="12"
                                     Foreground="{ThemeResource MistBrush}"
                                     Text=""
                                     Visibility="Collapsed"
@@ -840,8 +834,354 @@
 
                         </Grid>
                     </Border>
+<Grid
+                        x:Name="AccountAndToolsPanel"
+                        Grid.Column="1"
+                        Margin="0,8,0,0"
+                        VerticalAlignment="Bottom"
+                        RowSpacing="3"
+                        AutomationProperties.Name="Account and export controls">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                        </Grid.RowDefinitions>
 
-                    <Grid
+                        <Border
+                            x:Name="AccountToolsBacking"
+                            Grid.RowSpan="2"
+                            Margin="0"
+                            IsHitTestVisible="False"
+                            Background="{ThemeResource LauncherInfoSurfaceBrush}"
+                            BorderBrush="{ThemeResource DeckBorderBrush}"
+                            BorderThickness="1"
+                            CornerRadius="10" />
+
+                        <Grid x:Name="AccountHeaderGrid" Margin="12,2,12,0" ColumnSpacing="7" RowSpacing="2">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+                            <Grid Grid.Row="0" Grid.ColumnSpan="4" ColumnSpacing="7">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock
+                                    x:Name="AccountAndToolsProviderText"
+                                    VerticalAlignment="Center"
+                                    Style="{StaticResource NyxEyebrowTextStyle}"
+                                    CharacterSpacing="100"
+                                    FontSize="14"
+                                    Foreground="{ThemeResource IrisBrush}"
+                                    Text="HOYOLAB" />
+                                <Button
+                                    x:Name="AccountConnectionButton"
+                                    Grid.Column="1"
+                                    Height="28"
+                                    MinHeight="28"
+                                    Padding="8,0"
+                                    AutomationProperties.Name="Connect or review the selected publisher account"
+                                    Click="AccountConnectionButton_Click"
+                                    Content="Disconnected"
+                                    Style="{StaticResource NyxOfficialLauncherStyle}" />
+                                <Button
+                                    x:Name="ChangePublisherAccountButton"
+                                    Grid.Column="2"
+                                    Height="28"
+                                    MinHeight="28"
+                                    HorizontalAlignment="Right"
+                                    Padding="8,0"
+                                    AutomationProperties.Name="Change region or account"
+                                    Click="ChangePublisherAccountButton_Click"
+                                    Content="Accounts"
+                                    FontFamily="{StaticResource NyxBodyFont}"
+                                    FontSize="12"
+                                    Style="{StaticResource NyxOfficialLauncherStyle}" />
+                                <Button
+                                    x:Name="AccountCollapseButton"
+                                    Grid.Column="3"
+                                    Width="28"
+                                    Height="28"
+                                    MinWidth="28"
+                                    MinHeight="28"
+                                    Padding="0"
+                                    AutomationProperties.Name="Collapse Account"
+                                    Click="SectionCollapseButton_Click"
+                                    Content="&#xE70D;"
+                                    FontFamily="Segoe Fluent Icons"
+                                    Style="{StaticResource NyxQuietActionStyle}"
+                                    Tag="account"
+                                    ToolTipService.ToolTip="Collapse Account" />
+                            </Grid>
+                            <TextBlock
+                                x:Name="AccountAndToolsIdentityText"
+                                Grid.Row="1"
+                                Grid.ColumnSpan="4"
+                                FontFamily="{StaticResource NyxDataFont}"
+                                FontSize="12"
+                                Foreground="{ThemeResource MistBrush}"
+                                MaxLines="1"
+                                Text="Choose Region"
+                                TextTrimming="CharacterEllipsis"
+                                AutomationProperties.Name="HoYoLAB character identity"
+                                AutomationProperties.LiveSetting="Polite" />
+                            <Button
+                                x:Name="HoyoLabSyncButton"
+                                Grid.Row="2"
+                                Grid.ColumnSpan="4"
+                                HorizontalAlignment="Left"
+                                MinHeight="28"
+                                Padding="8,0"
+                                FontFamily="{StaticResource NyxBodyFont}"
+                                FontSize="12"
+                                Style="{StaticResource NyxOfficialLauncherStyle}"
+                                AutomationProperties.Name="Selected game sync, deletion status and My HoYo"
+                                Click="HoyoLabSyncButton_Click"
+                                Content="Sync &amp; My HoYo"
+                                Visibility="Collapsed" />
+                            <Button x:Name="AccountRemindersButton" Grid.Row="3" Grid.ColumnSpan="4"
+                                HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" MinHeight="40"
+                                Padding="8,4" Style="{StaticResource NyxOfficialLauncherStyle}"
+                                Visibility="Collapsed"
+                                AutomationProperties.Name="Review current event and endgame deadlines"
+                                Click="AccountRemindersButton_Click">
+                                <TextBlock x:Name="AccountRemindersButtonText" Text="Events &amp; resets" TextWrapping="Wrap" />
+                            </Button>
+                        </Grid>
+
+                        <Grid
+                            x:Name="AccountSectionContent"
+                            Grid.Row="1"
+                            RowSpacing="3">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+
+                        <StackPanel x:Name="OnLaunchPanel" Grid.Row="0" Margin="12,0" Spacing="2">
+                            <Border
+                                x:Name="OnLaunchDivider"
+                                Height="1"
+                                Background="{ThemeResource HairlineBrush}"
+                                IsHitTestVisible="False" />
+                            <TextBlock
+                                x:Name="OnLaunchHeading"
+                                Style="{StaticResource NyxEyebrowTextStyle}"
+                                CharacterSpacing="140"
+                                FontSize="12"
+                                Foreground="{ThemeResource IrisBrush}"
+                                Text="ON LAUNCH" />
+                            <StackPanel Orientation="Horizontal" Spacing="12">
+                                <CheckBox
+                                    x:Name="AutomaticDailyCheckInToggle"
+                                    Height="28"
+                                    MinHeight="28"
+                                    HorizontalAlignment="Left"
+                                    VerticalContentAlignment="Center"
+                                    AutomationProperties.Name="Automatically complete the daily web check-in when this game launches"
+                                    Click="AutomaticDailyCheckInToggle_Click"
+                                    Content="Daily Web check-in"
+                                    FontFamily="{StaticResource NyxBodyFont}"
+                                    FontSize="12"
+                                    Foreground="{ThemeResource MoonBrush}" />
+                                <CheckBox
+                                    x:Name="Fps120Toggle"
+                                    Height="28"
+                                    MinHeight="28"
+                                    AutomationProperties.Name="Set 120 FPS on launch"
+                                    Click="Fps120Toggle_Click"
+                                    Content="Set 120 FPS"
+                                    FontFamily="{StaticResource NyxBodyFont}"
+                                    FontSize="12"
+                                    Foreground="{ThemeResource MoonBrush}"
+                                    VerticalContentAlignment="Center"
+                                    ToolTipService.ToolTip="Set the selected game to 120 FPS before launch. Genshin Impact and Star Rail use separate saved settings."
+                                    Visibility="Collapsed" />
+                            </StackPanel>
+                        </StackPanel>
+
+                        <Grid x:Name="ExportHeaderGrid" Grid.Row="1" Margin="12,0">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="1" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+                            <Border
+                                x:Name="ExportDivider"
+                                Height="1"
+                                Background="{ThemeResource HairlineBrush}"
+                                IsHitTestVisible="False" />
+                            <TextBlock
+                                x:Name="StableExportHeading"
+                                Grid.Row="1"
+                                VerticalAlignment="Center"
+                                Style="{StaticResource NyxEyebrowTextStyle}"
+                                CharacterSpacing="140"
+                                FontSize="12"
+                                Foreground="{ThemeResource IrisBrush}"
+                                Text="EXPORT"
+                                AutomationProperties.Name="Export" />
+                            <Button
+                                x:Name="PermanentOpenExportsButton"
+                                ContextFlyout="{StaticResource ExportFolderMenu}"
+                                Grid.Row="1"
+                                HorizontalAlignment="Right"
+                                Height="28"
+                                MinHeight="28"
+                                Padding="8,0"
+                                AutomationProperties.Name="Open the fixed Pengo Exports folder"
+                                Click="OpenExportsButton_Click"
+                                Content="Open Export Folder"
+                                FontFamily="{StaticResource NyxBodyFont}"
+                                FontSize="12"
+                                Style="{StaticResource NyxOfficialLauncherStyle}" />
+                        </Grid>
+
+                        <Grid x:Name="ExportOptionsGrid" Grid.Row="2" Margin="12,0" ColumnSpacing="8">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Grid
+                                x:Name="AchievementExportCard"
+                                Grid.Column="1">
+                                <Border
+                                    x:Name="AchievementCardBacking"
+                                    Background="Transparent"
+                                    BorderThickness="0"
+                                    IsHitTestVisible="False" />
+                                <Grid Margin="8,0">
+                                    <Grid ColumnSpacing="3">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <CheckBox
+                                            x:Name="StableAchievementExportToggle"
+                                            MinHeight="25"
+                                            Padding="4,0"
+                                            VerticalContentAlignment="Center"
+                                            Click="StableAchievementExportToggle_Click"
+                                            Content="Achievements"
+                                            FontFamily="{StaticResource NyxBodyFont}"
+                                            FontSize="12"
+                                            Foreground="{ThemeResource MoonBrush}" />
+                                        <Button
+                                            x:Name="AchievementExportHelpButton"
+                                            Grid.Column="1"
+                                            AutomationProperties.Name="Explain achievement export"
+                                            Click="AchievementExportHelpButton_Click"
+                                            Content="?"
+                                            Style="{StaticResource NyxHelpButtonStyle}"
+                                            ToolTipService.ToolTip="Explain achievement export" />
+                                    </Grid>
+                                </Grid>
+                            </Grid>
+                            <Grid x:Name="PullExportCard">
+                                <Border
+                                    x:Name="PullCardBacking"
+                                    Background="Transparent"
+                                    BorderThickness="0"
+                                    IsHitTestVisible="False" />
+                                <Grid Margin="8,0">
+                                    <Grid ColumnSpacing="3">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <CheckBox
+                                            x:Name="StablePullExportToggle"
+                                            MinHeight="25"
+                                            Padding="4,0"
+                                            VerticalContentAlignment="Center"
+                                            Click="StablePullExportToggle_Click"
+                                            Content="Pull History"
+                                            FontFamily="{StaticResource NyxBodyFont}"
+                                            FontSize="12"
+                                            Foreground="{ThemeResource MoonBrush}" />
+                                        <Button
+                                            x:Name="PullExportHelpButton"
+                                            Grid.Column="1"
+                                             AutomationProperties.Name="Explain pull history export"
+                                             Click="PullExportHelpButton_Click"
+                                             Content="?"
+                                             Style="{StaticResource NyxHelpButtonStyle}"
+                                             ToolTipService.ToolTip="Explain pull history export" />
+                                    </Grid>
+                                </Grid>
+                            </Grid>
+                            <Grid
+                                x:Name="AchievementSourceOptionsPanel"
+                                Grid.Row="1"
+                                Grid.ColumnSpan="2"
+                                Margin="8,0"
+                                HorizontalAlignment="Stretch"
+                                ColumnSpacing="4">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock
+                                    x:Name="AchievementSourcePrefix"
+                                    VerticalAlignment="Center"
+                                    FontFamily="{StaticResource NyxDataFont}"
+                                    FontSize="12"
+                                    Foreground="{ThemeResource MistBrush}"
+                                    Text="Export from:" />
+                                <RadioButton
+                                    x:Name="GameAchievementSourceRadio"
+                                    Grid.Column="1"
+                                    MinHeight="28"
+                                    Padding="4,0"
+                                    VerticalContentAlignment="Center"
+                                    GroupName="AchievementSource"
+                                    Click="StableAchievementSourceRadio_Click"
+                                    Content="Game"
+                                    FontFamily="{StaticResource NyxDataFont}"
+                                    FontSize="12"
+                                    Tag="game" />
+                                <RadioButton
+                                    x:Name="HoyoLabAchievementSourceRadio"
+                                    Grid.Column="2"
+                                    MinHeight="28"
+                                    Padding="4,0"
+                                    VerticalContentAlignment="Center"
+                                    GroupName="AchievementSource"
+                                    Click="StableAchievementSourceRadio_Click"
+                                    Content="HoYoLAB"
+                                    FontFamily="{StaticResource NyxDataFont}"
+                                    FontSize="12"
+                                    Tag="hoyolab" />
+                            </Grid>
+                        </Grid>
+
+                        <TextBlock
+                            x:Name="StableExportStatusText"
+                            Grid.Row="3"
+                            Margin="12,0"
+                            AutomationProperties.LiveSetting="Polite"
+                            FontFamily="{StaticResource NyxBodyFont}"
+                            FontSize="12"
+                            Foreground="{ThemeResource MistBrush}"
+                            Text=""
+                            TextWrapping="Wrap"
+                            Visibility="Collapsed" />
+                        </Grid>
+                    </Grid>
+<Grid
                         x:Name="NyxToolsPanel"
                         Grid.Column="1"
                         VerticalAlignment="Bottom"
@@ -885,7 +1225,7 @@
                                         HorizontalAlignment="Right"
                                         VerticalAlignment="Center"
                                         FontFamily="{StaticResource NyxDataFont}"
-                                        FontSize="9"
+                                        FontSize="12"
                                         Foreground="{ThemeResource MistBrush}"
                                         Text="OPT IN"
                                         TextTrimming="CharacterEllipsis"
@@ -939,11 +1279,10 @@
                                     x:Name="AccountConnectionWarningText"
                                     VerticalAlignment="Center"
                                     FontFamily="{StaticResource NyxDataFont}"
-                                    FontSize="8"
+                                    FontSize="12"
                                     Foreground="{ThemeResource MistBrush}"
                                     Text="Unofficial local connection · may stop working."
                                     TextWrapping="Wrap"
-                                    MaxLines="2"
                                     Visibility="Collapsed" />
                                 <Grid x:Name="PublisherAccountActionGrid" Grid.Row="1" ColumnSpacing="8">
                                     <Grid.ColumnDefinitions>
@@ -964,7 +1303,7 @@
                                             x:Name="WuWaAccountMetricsText"
                                             VerticalAlignment="Center"
                                             FontFamily="{StaticResource NyxDataFont}"
-                                            FontSize="9"
+                                            FontSize="12"
                                             Foreground="{ThemeResource MoonBrush}"
                                             Text="Account status is off"
                                             TextTrimming="CharacterEllipsis" />
@@ -974,7 +1313,7 @@
                                             HorizontalAlignment="Right"
                                             VerticalAlignment="Center"
                                             FontFamily="{StaticResource NyxDataFont}"
-                                            FontSize="9"
+                                            FontSize="12"
                                             Foreground="{ThemeResource MoonBrush}"
                                             Text=""
                                             TextTrimming="None"
@@ -1059,7 +1398,7 @@
                                     AutomationProperties.Name="Choose the Star Rail achievement source"
                                     Content="HOYOLAB &#x25BE;"
                                     FontFamily="{StaticResource NyxDataFont}"
-                                    FontSize="8"
+                                    FontSize="12"
                                     Style="{StaticResource NyxQuietActionStyle}"
                                     Visibility="Collapsed">
                                     <Button.Flyout>
@@ -1115,6 +1454,7 @@
                                 Visibility="Collapsed" />
                             <Button
                                 x:Name="OpenExportsButton"
+                                ContextFlyout="{StaticResource ExportFolderMenu}"
                                 Height="42"
                                 MinHeight="42"
                                 Padding="8,0"
@@ -1129,7 +1469,7 @@
                             Grid.Row="3"
                             Margin="0,5,0,0"
                             FontFamily="{StaticResource NyxBodyFont}"
-                            FontSize="10"
+                            FontSize="12"
                             Foreground="{ThemeResource MistBrush}"
                             MaxLines="1"
                             Text=""
@@ -1137,345 +1477,32 @@
                             TextWrapping="Wrap"
                             AutomationProperties.LiveSetting="Polite" />
                     </Grid>
+                </Grid>
+            </ScrollViewer>
+            <Border
+                x:Name="LowerActionRegion"
+                Grid.RowSpan="2"
+                Grid.Column="1"
+                Grid.ColumnSpan="2"
+                Margin="0"
+                Padding="26,10"
+                HorizontalAlignment="Stretch"
+                VerticalAlignment="Bottom"
+                Background="Transparent"
+                BorderThickness="0"
+                CornerRadius="0">
+                <Grid x:Name="LowerActionGrid" ColumnSpacing="16">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="280" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="405" />
+                    </Grid.ColumnDefinitions>
 
-                    <Grid
-                        x:Name="AccountAndToolsPanel"
-                        Grid.Column="1"
-                        Margin="0,8,0,0"
-                        VerticalAlignment="Bottom"
-                        RowSpacing="3"
-                        AutomationProperties.Name="Account and export controls">
-                        <Grid.RowDefinitions>
-                            <RowDefinition Height="Auto" />
-                            <RowDefinition Height="*" />
-                        </Grid.RowDefinitions>
 
-                        <Border
-                            x:Name="AccountToolsBacking"
-                            Grid.RowSpan="2"
-                            Margin="0"
-                            IsHitTestVisible="False"
-                            Background="{ThemeResource LauncherInfoSurfaceBrush}"
-                            BorderBrush="{ThemeResource DeckBorderBrush}"
-                            BorderThickness="1"
-                            CornerRadius="10" />
 
-                        <Grid x:Name="AccountHeaderGrid" Margin="12,2,12,0" ColumnSpacing="7" RowSpacing="2">
-                            <Grid.RowDefinitions>
-                                <RowDefinition Height="Auto" />
-                                <RowDefinition Height="Auto" />
-                                <RowDefinition Height="Auto" />
-                            </Grid.RowDefinitions>
-                            <Grid Grid.Row="0" Grid.ColumnSpan="4" ColumnSpacing="7">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="Auto" />
-                                    <ColumnDefinition Width="Auto" />
-                                    <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="Auto" />
-                                </Grid.ColumnDefinitions>
-                                <TextBlock
-                                    x:Name="AccountAndToolsProviderText"
-                                    VerticalAlignment="Center"
-                                    Style="{StaticResource NyxEyebrowTextStyle}"
-                                    CharacterSpacing="100"
-                                    FontSize="14"
-                                    Foreground="{ThemeResource IrisBrush}"
-                                    Text="HOYOLAB" />
-                                <Button
-                                    x:Name="AccountConnectionButton"
-                                    Grid.Column="1"
-                                    Height="28"
-                                    MinHeight="28"
-                                    Padding="8,0"
-                                    AutomationProperties.Name="Connect or review the selected publisher account"
-                                    Click="AccountConnectionButton_Click"
-                                    Content="Disconnected"
-                                    Style="{StaticResource NyxOfficialLauncherStyle}" />
-                                <Button
-                                    x:Name="ChangePublisherAccountButton"
-                                    Grid.Column="2"
-                                    Height="28"
-                                    MinHeight="28"
-                                    HorizontalAlignment="Right"
-                                    Padding="8,0"
-                                    AutomationProperties.Name="Change region or account"
-                                    Click="ChangePublisherAccountButton_Click"
-                                    Content="Accounts"
-                                    FontFamily="{StaticResource NyxBodyFont}"
-                                    FontSize="9"
-                                    Style="{StaticResource NyxOfficialLauncherStyle}" />
-                                <Button
-                                    x:Name="AccountCollapseButton"
-                                    Grid.Column="3"
-                                    Width="28"
-                                    Height="28"
-                                    MinWidth="28"
-                                    MinHeight="28"
-                                    Padding="0"
-                                    AutomationProperties.Name="Collapse Account"
-                                    Click="SectionCollapseButton_Click"
-                                    Content="&#xE70D;"
-                                    FontFamily="Segoe Fluent Icons"
-                                    Style="{StaticResource NyxQuietActionStyle}"
-                                    Tag="account"
-                                    ToolTipService.ToolTip="Collapse Account" />
-                            </Grid>
-                            <TextBlock
-                                x:Name="AccountAndToolsIdentityText"
-                                Grid.Row="1"
-                                Grid.ColumnSpan="4"
-                                FontFamily="{StaticResource NyxDataFont}"
-                                FontSize="9"
-                                Foreground="{ThemeResource MistBrush}"
-                                MaxLines="1"
-                                Text="Choose Region"
-                                TextTrimming="CharacterEllipsis"
-                                AutomationProperties.Name="HoYoLAB character identity"
-                                AutomationProperties.LiveSetting="Polite" />
-                            <Button
-                                x:Name="HoyoLabSyncButton"
-                                Grid.Row="2"
-                                Grid.ColumnSpan="4"
-                                HorizontalAlignment="Left"
-                                MinHeight="28"
-                                Padding="8,0"
-                                FontFamily="{StaticResource NyxBodyFont}"
-                                FontSize="10"
-                                Style="{StaticResource NyxOfficialLauncherStyle}"
-                                AutomationProperties.Name="Selected game sync, deletion status and My HoYo"
-                                Click="HoyoLabSyncButton_Click"
-                                Content="Sync &amp; My HoYo"
-                                Visibility="Collapsed" />
-                        </Grid>
 
-                        <Grid
-                            x:Name="AccountSectionContent"
-                            Grid.Row="1"
-                            RowSpacing="3">
-                            <Grid.RowDefinitions>
-                                <RowDefinition Height="Auto" />
-                                <RowDefinition Height="Auto" />
-                                <RowDefinition Height="Auto" />
-                                <RowDefinition Height="Auto" />
-                            </Grid.RowDefinitions>
 
-                        <StackPanel x:Name="OnLaunchPanel" Grid.Row="0" Margin="12,0" Spacing="2">
-                            <Border
-                                x:Name="OnLaunchDivider"
-                                Height="1"
-                                Background="{ThemeResource HairlineBrush}"
-                                IsHitTestVisible="False" />
-                            <TextBlock
-                                x:Name="OnLaunchHeading"
-                                Style="{StaticResource NyxEyebrowTextStyle}"
-                                CharacterSpacing="140"
-                                FontSize="10"
-                                Foreground="{ThemeResource IrisBrush}"
-                                Text="ON LAUNCH" />
-                            <StackPanel Orientation="Horizontal" Spacing="12">
-                                <CheckBox
-                                    x:Name="AutomaticDailyCheckInToggle"
-                                    Height="28"
-                                    MinHeight="28"
-                                    HorizontalAlignment="Left"
-                                    VerticalContentAlignment="Center"
-                                    AutomationProperties.Name="Automatically complete the daily web check-in when this game launches"
-                                    Click="AutomaticDailyCheckInToggle_Click"
-                                    Content="Daily Web check-in"
-                                    FontFamily="{StaticResource NyxBodyFont}"
-                                    FontSize="10"
-                                    Foreground="{ThemeResource MoonBrush}" />
-                                <CheckBox
-                                    x:Name="Fps120Toggle"
-                                    Height="28"
-                                    MinHeight="28"
-                                    AutomationProperties.Name="Set 120 FPS on launch"
-                                    Click="Fps120Toggle_Click"
-                                    Content="Set 120 FPS"
-                                    FontFamily="{StaticResource NyxBodyFont}"
-                                    FontSize="10"
-                                    Foreground="{ThemeResource MoonBrush}"
-                                    VerticalContentAlignment="Center"
-                                    ToolTipService.ToolTip="Set the selected game to 120 FPS before launch. Genshin Impact and Star Rail use separate saved settings."
-                                    Visibility="Collapsed" />
-                            </StackPanel>
-                        </StackPanel>
 
-                        <Grid x:Name="ExportHeaderGrid" Grid.Row="1" Margin="12,0">
-                            <Grid.RowDefinitions>
-                                <RowDefinition Height="1" />
-                                <RowDefinition Height="Auto" />
-                            </Grid.RowDefinitions>
-                            <Border
-                                x:Name="ExportDivider"
-                                Height="1"
-                                Background="{ThemeResource HairlineBrush}"
-                                IsHitTestVisible="False" />
-                            <TextBlock
-                                x:Name="StableExportHeading"
-                                Grid.Row="1"
-                                VerticalAlignment="Center"
-                                Style="{StaticResource NyxEyebrowTextStyle}"
-                                CharacterSpacing="140"
-                                FontSize="10"
-                                Foreground="{ThemeResource IrisBrush}"
-                                Text="EXPORT"
-                                AutomationProperties.Name="Export" />
-                            <Button
-                                x:Name="PermanentOpenExportsButton"
-                                Grid.Row="1"
-                                HorizontalAlignment="Right"
-                                Height="28"
-                                MinHeight="28"
-                                Padding="8,0"
-                                AutomationProperties.Name="Open the fixed Pengo Exports folder"
-                                Click="OpenExportsButton_Click"
-                                Content="Open Export Folder"
-                                FontFamily="{StaticResource NyxBodyFont}"
-                                FontSize="9"
-                                Style="{StaticResource NyxOfficialLauncherStyle}" />
-                        </Grid>
-
-                        <Grid x:Name="ExportOptionsGrid" Grid.Row="2" Margin="12,0" ColumnSpacing="8">
-                            <Grid.RowDefinitions>
-                                <RowDefinition Height="Auto" />
-                                <RowDefinition Height="Auto" />
-                            </Grid.RowDefinitions>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="*" />
-                            </Grid.ColumnDefinitions>
-                            <Grid
-                                x:Name="AchievementExportCard"
-                                Grid.Column="1">
-                                <Border
-                                    x:Name="AchievementCardBacking"
-                                    Background="Transparent"
-                                    BorderThickness="0"
-                                    IsHitTestVisible="False" />
-                                <Grid Margin="8,0">
-                                    <Grid ColumnSpacing="3">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="Auto" />
-                                            <ColumnDefinition Width="Auto" />
-                                            <ColumnDefinition Width="*" />
-                                        </Grid.ColumnDefinitions>
-                                        <CheckBox
-                                            x:Name="StableAchievementExportToggle"
-                                            MinHeight="25"
-                                            Padding="4,0"
-                                            VerticalContentAlignment="Center"
-                                            Click="StableAchievementExportToggle_Click"
-                                            Content="Achievements"
-                                            FontFamily="{StaticResource NyxBodyFont}"
-                                            FontSize="11"
-                                            Foreground="{ThemeResource MoonBrush}" />
-                                        <Button
-                                            x:Name="AchievementExportHelpButton"
-                                            Grid.Column="1"
-                                            AutomationProperties.Name="Explain achievement export"
-                                            Click="AchievementExportHelpButton_Click"
-                                            Content="?"
-                                            Style="{StaticResource NyxHelpButtonStyle}"
-                                            ToolTipService.ToolTip="Explain achievement export" />
-                                    </Grid>
-                                </Grid>
-                            </Grid>
-                            <Grid x:Name="PullExportCard">
-                                <Border
-                                    x:Name="PullCardBacking"
-                                    Background="Transparent"
-                                    BorderThickness="0"
-                                    IsHitTestVisible="False" />
-                                <Grid Margin="8,0">
-                                    <Grid ColumnSpacing="3">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="Auto" />
-                                            <ColumnDefinition Width="Auto" />
-                                            <ColumnDefinition Width="*" />
-                                        </Grid.ColumnDefinitions>
-                                        <CheckBox
-                                            x:Name="StablePullExportToggle"
-                                            MinHeight="25"
-                                            Padding="4,0"
-                                            VerticalContentAlignment="Center"
-                                            Click="StablePullExportToggle_Click"
-                                            Content="Pull History"
-                                            FontFamily="{StaticResource NyxBodyFont}"
-                                            FontSize="11"
-                                            Foreground="{ThemeResource MoonBrush}" />
-                                        <Button
-                                            x:Name="PullExportHelpButton"
-                                            Grid.Column="1"
-                                             AutomationProperties.Name="Explain pull history export"
-                                             Click="PullExportHelpButton_Click"
-                                             Content="?"
-                                             Style="{StaticResource NyxHelpButtonStyle}"
-                                             ToolTipService.ToolTip="Explain pull history export" />
-                                    </Grid>
-                                </Grid>
-                            </Grid>
-                            <Grid
-                                x:Name="AchievementSourceOptionsPanel"
-                                Grid.Row="1"
-                                Grid.ColumnSpan="2"
-                                Margin="8,0"
-                                HorizontalAlignment="Stretch"
-                                ColumnSpacing="4">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="Auto" />
-                                    <ColumnDefinition Width="Auto" />
-                                    <ColumnDefinition Width="Auto" />
-                                    <ColumnDefinition Width="*" />
-                                </Grid.ColumnDefinitions>
-                                <TextBlock
-                                    x:Name="AchievementSourcePrefix"
-                                    VerticalAlignment="Center"
-                                    FontFamily="{StaticResource NyxDataFont}"
-                                    FontSize="8"
-                                    Foreground="{ThemeResource MistBrush}"
-                                    Text="Export from:" />
-                                <RadioButton
-                                    x:Name="GameAchievementSourceRadio"
-                                    Grid.Column="1"
-                                    MinHeight="28"
-                                    Padding="4,0"
-                                    VerticalContentAlignment="Center"
-                                    GroupName="AchievementSource"
-                                    Click="StableAchievementSourceRadio_Click"
-                                    Content="Game"
-                                    FontFamily="{StaticResource NyxDataFont}"
-                                    FontSize="8"
-                                    Tag="game" />
-                                <RadioButton
-                                    x:Name="HoyoLabAchievementSourceRadio"
-                                    Grid.Column="2"
-                                    MinHeight="28"
-                                    Padding="4,0"
-                                    VerticalContentAlignment="Center"
-                                    GroupName="AchievementSource"
-                                    Click="StableAchievementSourceRadio_Click"
-                                    Content="HoYoLAB"
-                                    FontFamily="{StaticResource NyxDataFont}"
-                                    FontSize="8"
-                                    Tag="hoyolab" />
-                            </Grid>
-                        </Grid>
-
-                        <TextBlock
-                            x:Name="StableExportStatusText"
-                            Grid.Row="3"
-                            Margin="12,0"
-                            AutomationProperties.LiveSetting="Polite"
-                            FontFamily="{StaticResource NyxBodyFont}"
-                            FontSize="9"
-                            Foreground="{ThemeResource MistBrush}"
-                            MaxLines="2"
-                            Text=""
-                            TextWrapping="Wrap"
-                            Visibility="Collapsed" />
-                        </Grid>
-                    </Grid>
 
                     <Grid
                         x:Name="LaunchStack"
@@ -1512,7 +1539,7 @@
                             VerticalAlignment="Center"
                             IsHitTestVisible="False"
                             FontFamily="{StaticResource NyxDataFont}"
-                            FontSize="11"
+                            FontSize="12"
                             Foreground="{ThemeResource LavenderBrush}"
                             MaxLines="1"
                             Text="Official files verified."
@@ -1576,7 +1603,7 @@
                                     x:Name="LaunchPrimaryResourceValueText"
                                     VerticalAlignment="Center"
                                     FontFamily="{StaticResource NyxDataFont}"
-                                    FontSize="11"
+                                    FontSize="12"
                                     Foreground="{ThemeResource MoonBrush}"
                                     Text="67/300" />
                             </StackPanel>
@@ -1597,7 +1624,7 @@
                                     x:Name="LaunchReserveResourceValueText"
                                     VerticalAlignment="Center"
                                     FontFamily="{StaticResource NyxDataFont}"
-                                    FontSize="11"
+                                    FontSize="12"
                                     Foreground="{ThemeResource MoonBrush}"
                                     Text="86" />
                             </StackPanel>
@@ -1620,7 +1647,7 @@
                                     x:Name="LaunchRecoveryResourceValueText"
                                     VerticalAlignment="Center"
                                     FontFamily="{StaticResource NyxDataFont}"
-                                    FontSize="11"
+                                    FontSize="12"
                                     Foreground="{ThemeResource MoonBrush}"
                                     Text="23H 12M" />
                             </StackPanel>
@@ -1643,7 +1670,7 @@
                                     x:Name="LaunchDailyResourceValueText"
                                     VerticalAlignment="Center"
                                     FontFamily="{StaticResource NyxDataFont}"
-                                    FontSize="11"
+                                    FontSize="12"
                                     Foreground="{ThemeResource MoonBrush}"
                                     Text="100/100" />
                             </StackPanel>
@@ -1839,42 +1866,7 @@
                                      <MenuFlyout x:Name="OfficialToolsMenuFlyout" />
                                  </Button.Flyout>
                              </Button>
-                             <Border
-                                 x:Name="LaunchPlayTimeDisplay"
-                                 Grid.Row="1"
-                                 Grid.Column="1"
-                                 Height="28"
-                                 Padding="4,2"
-                                 HorizontalAlignment="Stretch"
-                                 VerticalAlignment="Center"
-                                 Background="{ThemeResource LauncherUiBackdropBrush}"
-                                 BorderBrush="{ThemeResource DeckBorderBrush}"
-                                 BorderThickness="1">
-                                 <Grid>
-                                     <TextBlock
-                                         x:Name="LaunchPlayTimeOutlineText"
-                                         AutomationProperties.AccessibilityView="Raw"
-                                         FontFamily="{StaticResource NyxDataFont}"
-                                         FontSize="11.5"
-                                         Foreground="Black"
-                                         HorizontalAlignment="Center"
-                                         IsHitTestVisible="False"
-                                         Text="Play Time: 0m"
-                                         TextWrapping="NoWrap"
-                                         VerticalAlignment="Center" />
-                                     <TextBlock
-                                         x:Name="LaunchPlayTimeText"
-                                         AutomationProperties.Name="Play Time: 0m. Counted only after Nyx launched this game on this PC while Nyx remained open; earlier, outside-Nyx, and other-device time is excluded."
-                                         FontFamily="{StaticResource NyxDataFont}"
-                                         FontSize="10"
-                                         Foreground="{ThemeResource MoonBrush}"
-                                         HorizontalAlignment="Center"
-                                         Text="Play Time: 0m"
-                                         TextWrapping="NoWrap"
-                                         VerticalAlignment="Center"
-                                         ToolTipService.ToolTip="Counted only after Nyx launched this game on this PC while Nyx remained open; earlier, outside-Nyx, and other-device time is excluded." />
-                                 </Grid>
-                             </Border>
+
                          </Grid>
                     </Grid>
                 </Grid>

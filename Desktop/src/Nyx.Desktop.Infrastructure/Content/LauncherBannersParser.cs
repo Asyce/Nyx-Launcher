@@ -7,6 +7,8 @@ namespace Nyx.Desktop.Infrastructure.Content;
 
 public static class LauncherBannersManifestParser
 {
+    internal static IReadOnlyList<LauncherOfficialTool> PetitPlanetTools =>
+        ApprovedOfficialTools.Where(tool => tool.Game == "pp").ToArray();
     public const int MaximumBytes = 2 * 1024 * 1024;
     public const int MaximumDepth = 20;
     public static readonly TimeSpan MaximumRemoteAge = TimeSpan.FromDays(7);
@@ -25,6 +27,8 @@ public static class LauncherBannersManifestParser
         new("hsr", "upgrade-guide", "Upgrade Guide", new Uri("https://act.hoyolab.com/sr/event/cultivation-tool/#/tools/suggestion")),
         new("zzz", "wiki", "Wiki", new Uri("https://wiki.hoyolab.com/pc/zzz/home")),
         new("zzz", "battle-records", "Battle Records", new Uri("https://act.hoyolab.com/app/zzz-game-record/index.html")),
+        new("pp", "official-site", "Official website", new Uri("https://planet.hoyoverse.com/en-us/")),
+        new("pp", "pengo", "Petit Planet on Pengo", new Uri("https://pengo.gg/petit-planet")),
         new("ae", "wiki", "Wiki", new Uri("https://wiki.skport.com/endfield")),
         new("ae", "material-calculator", "Material Calculator", new Uri("https://game.skport.com/tools/endfield/cost-calculator?header=0")),
         new("ae", "team-recommendations", "Team Recommendations", new Uri("https://game.skport.com/tools/endfield/rec-team")),
@@ -111,9 +115,25 @@ public static class LauncherBannersManifestParser
     {
         using var document = ParseJson(payload);
         var root = document.RootElement;
-        RequireProperties(root, "schemaVersion", "generatedAt", "tools");
         var version = RequiredInt(root, "schemaVersion");
-        if (version != 1) throw new InvalidDataException("Unsupported launcher tools schema.");
+        if (version == 1) RequireProperties(root, "schemaVersion", "generatedAt", "tools");
+        else if (version == 2)
+        {
+            RequireProperties(root, "schemaVersion", "generatedAt", "games", "tools");
+            string[] catalogGames = [.. Games, "pp"];
+            if (!root.TryGetProperty("games", out var catalog) || catalog.ValueKind != JsonValueKind.Object
+                || catalog.EnumerateObject().Count() != catalogGames.Length) throw new InvalidDataException("Expected the six-game content catalog.");
+            foreach (var game in catalogGames)
+            {
+                if (!catalog.TryGetProperty(game, out var item)) throw new InvalidDataException("Missing launcher catalog game.");
+                RequireProperties(item, "bannerFeed");
+                if (!item.TryGetProperty("bannerFeed", out var feed)
+                    || (game == "pp" ? feed.ValueKind != JsonValueKind.Null
+                        : feed.ValueKind != JsonValueKind.String || feed.GetString() != new Uri(LauncherBannersTransport.ProductionV2Endpoint).AbsolutePath))
+                    throw new InvalidDataException("Unreviewed game banner feed.");
+            }
+        }
+        else throw new InvalidDataException("Unsupported launcher tools schema.");
         var generatedAt = RequiredDate(root, "generatedAt");
         var observed = observedAt ?? DateTimeOffset.UtcNow;
         if (generatedAt > observed + MaximumFutureSkew
@@ -138,6 +158,8 @@ public static class LauncherBannersManifestParser
             if (!selected.Add((game, id))) throw new InvalidDataException("Duplicate launcher tool.");
         }
 
+        if (version == 2 && selected.Count != ApprovedOfficialTools.Length)
+            throw new InvalidDataException("Incomplete reviewed launcher content.");
         return new LauncherToolsManifest(
             version,
             generatedAt,

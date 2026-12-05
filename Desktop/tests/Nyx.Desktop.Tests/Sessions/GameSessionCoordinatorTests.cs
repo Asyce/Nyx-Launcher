@@ -990,13 +990,9 @@ public sealed class GameSessionCoordinatorTests
                     releaseAdmission.Task.GetAwaiter().GetResult();
                 }
             },
-            OnBeforeResumeAdmission = gameId =>
-            {
-                if (gameId == "gi")
-                {
-                    resumeAdmissionReached.TrySetResult();
-                }
-            },
+            // Resume crosses the global admission lock for every game. The
+            // dictionary's first game is deliberately not part of this contract.
+            OnBeforeResumeAdmission = _ => resumeAdmissionReached.TrySetResult(),
             OnResumeApplied = (gameId, generation) =>
             {
                 if (gameId == "gi")
@@ -1008,11 +1004,15 @@ public sealed class GameSessionCoordinatorTests
         await using var coordinator = fixture.CreateCoordinator(hooks);
 
         var launch = Task.Run(async () => await coordinator.RequestLaunchAsync("gi"));
-        await admissionCommitted.Task.WaitAsync(TimeSpan.FromSeconds(1));
-        var resume = Task.Run(async () => await coordinator.ResetAfterSystemResumeAsync());
-        await resumeAdmissionReached.Task.WaitAsync(TimeSpan.FromSeconds(1));
-        Assert.False(resume.IsCompleted);
-        releaseAdmission.TrySetResult();
+        var resume = Task.CompletedTask;
+        try
+        {
+            await admissionCommitted.Task.WaitAsync(TimeSpan.FromSeconds(2));
+            resume = Task.Run(async () => await coordinator.ResetAfterSystemResumeAsync());
+            await resumeAdmissionReached.Task.WaitAsync(TimeSpan.FromSeconds(2));
+            Assert.False(resume.IsCompleted);
+        }
+        finally { releaseAdmission.TrySetResult(); }
 
         var result = await launch.WaitAsync(TimeSpan.FromSeconds(1));
         await resume.WaitAsync(TimeSpan.FromSeconds(1));

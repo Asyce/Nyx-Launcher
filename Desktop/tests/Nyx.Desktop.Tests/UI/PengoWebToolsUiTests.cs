@@ -85,7 +85,8 @@ public sealed class PengoWebToolsUiTests
         Assert.DoesNotContain("ContentDialog", handler, StringComparison.Ordinal);
         Assert.DoesNotContain("LaunchUriAsync", handler, StringComparison.Ordinal);
         Assert.Contains("public static bool IsApprovedOfficialTool", parser, StringComparison.Ordinal);
-        Assert.Contains("toolsEndpoint: new Uri(LauncherBannersTransport.ProductionToolsEndpoint)", app, StringComparison.Ordinal);
+        Assert.Contains("toolsEndpoint: new Uri(LauncherBannersTransport.ProductionContentEndpoint)", app, StringComparison.Ordinal);
+        Assert.Contains("bundledContentPayload: ReadBundledContent(bannerContentDirectory)", app, StringComparison.Ordinal);
     }
 
     [Fact]

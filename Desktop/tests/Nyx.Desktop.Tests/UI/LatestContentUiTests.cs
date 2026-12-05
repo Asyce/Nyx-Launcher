@@ -104,68 +104,20 @@ public sealed class BannerCycleUiTests
     }
 
     [Fact]
-    public void Banner_panel_uses_one_compact_timeline_with_intrinsic_single_line_character_names()
+    public void Banner_content_wraps_and_uses_the_dashboard_scroll_viewport()
     {
-        var xaml = ReadAppFile("MainPage.xaml");
-        var code = ReadAppFile("MainPage.xaml.cs");
-        var columns = Slice(xaml, "x:Name=\"BannerCycleColumns\"", "x:Name=\"LowerActionRegion\"");
-        var bannerRegion = Slice(xaml, "x:Name=\"BannerCycleRegion\"", "x:Name=\"BannerCycleStack\"");
-        var scrollViewer = Slice(xaml, "x:Name=\"BannerCycleScrollViewer\"", "x:Name=\"BannerCycleColumns\"");
-
-        Assert.DoesNotContain(" Width=\"704\"", xaml, StringComparison.Ordinal);
-        Assert.DoesNotContain(" Height=\"390\"", xaml, StringComparison.Ordinal);
-        Assert.Contains("MaxWidth=\"848\"", xaml, StringComparison.Ordinal);
-        Assert.DoesNotContain("BannerContentRegion.Width = bannerWidth", code, StringComparison.Ordinal);
-        Assert.Contains("BannerContentRegion.VerticalAlignment = VerticalAlignment.Top", code, StringComparison.Ordinal);
-        Assert.DoesNotContain("BannerCycleRegion.Height =", code, StringComparison.Ordinal);
-        Assert.Contains("BorderBrush=\"{ThemeResource DeckBorderBrush}\"", bannerRegion, StringComparison.Ordinal);
-        Assert.Contains("MaxHeight=\"330\"", scrollViewer, StringComparison.Ordinal);
-        Assert.Contains("AutomationProperties.Name=\"Current and upcoming banner details\"", scrollViewer, StringComparison.Ordinal);
-        Assert.Contains("HorizontalScrollMode=\"Disabled\"", scrollViewer, StringComparison.Ordinal);
-        Assert.Contains("VerticalScrollBarVisibility=\"Auto\"", scrollViewer, StringComparison.Ordinal);
-        Assert.Contains("VerticalScrollMode=\"Auto\"", scrollViewer, StringComparison.Ordinal);
-        Assert.DoesNotContain(" Height=", scrollViewer, StringComparison.Ordinal);
-        Assert.Contains("Margin=\"14,0,14,10\"", columns, StringComparison.Ordinal);
-        Assert.DoesNotContain("CurrentBannerColumn", xaml + code, StringComparison.Ordinal);
-        Assert.DoesNotContain("UpcomingBannerColumn", xaml + code, StringComparison.Ordinal);
-        Assert.DoesNotContain("BannerColumnDivider", xaml + code, StringComparison.Ordinal);
-        Assert.Contains("x:Name=\"BannerCharacterList\"", xaml, StringComparison.Ordinal);
-        Assert.Contains("ItemsSource=\"{x:Bind BannerCharacterRows, Mode=OneWay}\"", xaml, StringComparison.Ordinal);
-        Assert.Contains("x:Name=\"UpcomingBannerList\"", xaml, StringComparison.Ordinal);
-        Assert.Contains("ItemsSource=\"{x:Bind UpcomingBannerGroups, Mode=OneWay}\"", xaml, StringComparison.Ordinal);
-        Assert.Contains("ItemsSource=\"{Binding}\"", columns, StringComparison.Ordinal);
-        Assert.Contains("ItemsSource=\"{Binding CharacterRows}\"", columns, StringComparison.Ordinal);
-        Assert.Contains("Orientation=\"Vertical\"", columns, StringComparison.Ordinal);
-        Assert.Contains("Orientation=\"Horizontal\"", columns, StringComparison.Ordinal);
-        Assert.DoesNotContain("Width=\"160\"", columns, StringComparison.Ordinal);
-        Assert.DoesNotContain("Width=\"132\"", columns, StringComparison.Ordinal);
-        Assert.Equal(2, columns.Split("Spacing=\"12\"", StringSplitOptions.None).Length - 1);
-        Assert.Equal(2, columns.Split("MaxWidth=\"400\"", StringSplitOptions.None).Length - 1);
-        Assert.Equal(2, columns.Split("MaxWidth=\"354\"", StringSplitOptions.None).Length - 1);
-        Assert.Equal(2, columns.Split("StretchDirection=\"DownOnly\"", StringSplitOptions.None).Length - 1);
-        Assert.Contains("MinHeight=\"38\"", columns, StringComparison.Ordinal);
-        Assert.Contains("Width=\"38\"", columns, StringComparison.Ordinal);
-        Assert.Contains("Height=\"38\"", columns, StringComparison.Ordinal);
-        Assert.Contains("Width=\"34\"", columns, StringComparison.Ordinal);
-        Assert.Contains("Height=\"34\"", columns, StringComparison.Ordinal);
-        Assert.Contains("FontSize=\"15\"", columns, StringComparison.Ordinal);
-        Assert.DoesNotContain("LineHeight=\"20\"", columns, StringComparison.Ordinal);
-        Assert.DoesNotContain("LineStackingStrategy=\"BlockLineHeight\"", columns, StringComparison.Ordinal);
-        Assert.Equal(2, columns.Split("TextWrapping=\"NoWrap\"", StringSplitOptions.None).Length - 1);
-        Assert.DoesNotContain("MaxLines=\"1\"", columns, StringComparison.Ordinal);
-        Assert.DoesNotContain("TextTrimming=\"CharacterEllipsis\"", columns, StringComparison.Ordinal);
-        Assert.DoesNotContain("DisplayFontSize", xaml + code, StringComparison.Ordinal);
-        Assert.DoesNotContain("ItemWidth", xaml + code, StringComparison.Ordinal);
-        Assert.Contains("private const int MaximumDisplayedCurrentBannerCharacters = 10", code, StringComparison.Ordinal);
-        Assert.Contains("private const int MaximumDisplayedBannerCharactersPerPhase = 10", code, StringComparison.Ordinal);
-        Assert.Contains("OrderBannerCharacters(characters)", code, StringComparison.Ordinal);
-        Assert.Contains("DisplayCharacters(phase.Characters)", code, StringComparison.Ordinal);
-        Assert.Contains("RenderUpcomingBannerGroups(selected.Id, current, upcoming, now, launcherGame.Concurrent)", code, StringComparison.Ordinal);
-        Assert.Contains("launcherGame.UpcomingForDisplayAt(now, 5)", code, StringComparison.Ordinal);
-        Assert.Contains("rows.Chunk(2)", code, StringComparison.Ordinal);
-        Assert.Contains("CharacterRows = Characters.Chunk(2).ToArray()", code, StringComparison.Ordinal);
-        Assert.Contains("CreateOverflow", code, StringComparison.Ordinal);
-        Assert.DoesNotContain("x:Name=\"UpcomingPhaseDivider\"", columns, StringComparison.Ordinal);
+        var xaml = System.Xml.Linq.XDocument.Parse(ReadAppFile("MainPage.xaml"));
+        System.Xml.Linq.XNamespace names = "http://schemas.microsoft.com/winfx/2006/xaml";
+        var viewport = xaml.Descendants().Single(element => (string?)element.Attribute(names + "Name") == "DashboardScrollViewer");
+        foreach (var name in new[] { "BannerCycleTiming", "UpcomingBannerTiming", "CurrentBannerNameLabel", "UpcomingBannerNameLabel" })
+        {
+            var label = viewport.Descendants().Single(element => (string?)element.Attribute(names + "Name") == name);
+            Assert.Equal("Wrap", (string?)label.Attribute("TextWrapping"));
+            Assert.DoesNotContain(label.Ancestors(), element => element.Name.LocalName == "Viewbox");
+        }
+        var banners = viewport.Descendants().Single(element => (string?)element.Attribute(names + "Name") == "BannerCycleScrollViewer");
+        Assert.Null(banners.Attribute("MaxHeight"));
+        Assert.Equal("Disabled", (string?)banners.Attribute("VerticalScrollMode"));
     }
 
     [Fact]
@@ -226,7 +178,7 @@ public sealed class BannerCycleUiTests
         Assert.Contains("Grid.ColumnSpan=\"2\"", redeem, StringComparison.Ordinal);
         Assert.Contains("IsHitTestVisible=\"False\"", reward, StringComparison.Ordinal);
         Assert.Contains("x:Key=\"NyxCodeCopyButtonStyle\"", controls, StringComparison.Ordinal);
-        Assert.Contains("SetRedemptionCodeRowHeight(30)", code, StringComparison.Ordinal);
+        Assert.Contains("SetRedemptionCodeRowHeight(36)", ReadAppFile("MainPage.Layout.cs"), StringComparison.Ordinal);
         Assert.Contains("copiedCodeRow?.MarkCopied()", code, StringComparison.Ordinal);
         Assert.Contains("Glyph=\"{Binding CopyGlyph}\"", xaml, StringComparison.Ordinal);
         Assert.Contains("CopyGlyph = CopiedActionGlyph", code, StringComparison.Ordinal);

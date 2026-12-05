@@ -9,6 +9,37 @@ namespace Nyx.Desktop.Tests.Exports;
 public sealed class ExportCoordinatorTests
 {
     [Theory]
+    [InlineData(true, true, false, 1, LocalAccountSave.Saved)]
+    [InlineData(true, true, true, 1, LocalAccountSave.OriginalOnly)]
+    [InlineData(true, false, false, 0, LocalAccountSave.Unrequested)]
+    [InlineData(false, false, false, 0, LocalAccountSave.Unrequested)]
+    public async Task Account_copy_requires_an_actual_new_Nyx_launch_and_keeps_export_success_independent(
+        bool admitted, bool actuallyStarted, bool failure, int calls, LocalAccountSave expected)
+    {
+        var account = new RecordingLocalStore(failure);
+        await using var coordinator = new ExportCoordinator(new FakePullProvider { OutputPath = "fixture.json" },
+            new FakeAchievementProvider(), localAccounts: account);
+        var result = await coordinator.RunForLaunchAsync(new("gi", true, false), _ => ValueTask.FromResult(admitted),
+            startedByNyx: () => actuallyStarted);
+        var end = await coordinator.WaitForCompletionAsync(result.JobId);
+        Assert.Equal(calls, account.Calls);
+        if (admitted)
+        {
+            Assert.Equal(ExportTaskState.Succeeded, end.Pulls.State);
+            Assert.Equal(expected, end.Pulls.Artifact!.AccountSave);
+        }
+    }
+
+    private sealed class RecordingLocalStore(bool reject) : ILocalAccountExportStore
+    {
+        public int Calls;
+        public ValueTask<LocalAccountSave> SaveAsync(string gameId, ExportArtifactMetadata artifact, CancellationToken token)
+        {
+            Interlocked.Increment(ref Calls);
+            return reject ? ValueTask.FromException<LocalAccountSave>(new IOException("fixture")) : ValueTask.FromResult(LocalAccountSave.Saved);
+        }
+    }
+    [Theory]
     [InlineData(false, false, false)]
     [InlineData(false, true, true)]
     [InlineData(true, true, true)]
@@ -692,6 +723,7 @@ public sealed class ExportCoordinatorTests
 
     private sealed class FakePullProvider : IPullExportProvider
     {
+        public string? OutputPath;
         public int PrepareCalls;
         public int Calls;
         public int Canceled;
@@ -721,7 +753,7 @@ public sealed class ExportCoordinatorTests
                     catch (OperationCanceledException) { Interlocked.Increment(ref owner.Canceled); throw; }
                 }
                 if (owner.Failure is not null) throw owner.Failure;
-                return new("pulls", 1, 1, "json", DateTimeOffset.UtcNow);
+                return new("pulls", 1, 1, "json", DateTimeOffset.UtcNow, owner.OutputPath);
             }
 
             public ValueTask DisposeAsync()
