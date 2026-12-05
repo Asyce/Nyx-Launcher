@@ -141,6 +141,36 @@ public sealed class LauncherBackgroundHistoryTests
         Assert.Empty(Directory.GetFiles(root.Path, "*.tmp-*", SearchOption.AllDirectories));
     }
 
+    [Theory]
+    [InlineData("wuwa")]
+    [InlineData("ae")]
+    public async Task Publisher_catalog_pins_survive_offline_with_their_still_and_do_not_replace_hoyo_history(string game)
+    {
+        using var root = new TestRoot();
+        var fixture = new Fixture { WithPoster = true, PublisherGame = game };
+        using var http = new HttpClient(fixture);
+        await using var cache = new LauncherVisualsCache(root.Path, http);
+        Assert.Single(await cache.GetBackgroundChoicesAsync("hsr"));
+        Assert.Single(await cache.GetBackgroundChoicesAsync(game));
+        await cache.DownloadBackgroundAsync(game, fixture.Id);
+        fixture.Offline = true;
+        Assert.Single(await cache.GetBackgroundChoicesAsync("hsr"));
+        Assert.Single(await cache.GetBackgroundChoicesAsync(game));
+        Assert.NotNull(cache.TryLoadBackground(game, fixture.Id));
+        Assert.Empty(await cache.GetBackgroundChoicesAsync(game == "ae" ? "wuwa" : "ae"));
+    }
+
+    [Fact]
+    public async Task Publisher_archive_rejects_an_unqualified_origin_before_media_fetch()
+    {
+        using var root = new TestRoot();
+        var fixture = new Fixture { PublisherGame = "ae", SourceOverride = "https://example.com/unqualified.mp4" };
+        using var http = new HttpClient(fixture);
+        await using var cache = new LauncherVisualsCache(root.Path, http);
+        Assert.Empty(await cache.GetBackgroundChoicesAsync("ae"));
+        Assert.Equal(0, fixture.MediaRequests);
+    }
+
     private sealed class Fixture : HttpMessageHandler
     {
         public byte[] Video { get; } = [0, 0, 0, 24, 102, 116, 121, 112, 105, 115, 111, 109, 0, 0, 0, 0, 105, 115, 111, 109, 109, 112, 52, 50];
@@ -152,6 +182,8 @@ public sealed class LauncherBackgroundHistoryTests
         public bool OmitEntry { get; set; }
         public string? Failure { get; set; }
         public string? AssetUrl { get; set; }
+        public string? PublisherGame { get; set; }
+        public string? SourceOverride { get; set; }
         public int MediaRequests { get; private set; }
         public bool BlockMedia { get; set; }
         public TaskCompletionSource MediaStarted { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -164,17 +196,23 @@ public sealed class LauncherBackgroundHistoryTests
         {
             cancellationToken.ThrowIfCancellationRequested();
             if (Offline) throw new HttpRequestException("Offline fixture");
-            if (request.RequestUri == LauncherVisualsCache.BackgroundCatalogUri)
+            bool publisher = request.RequestUri == LauncherVisualsCache.PublisherBackgroundCatalogUri;
+            if (publisher || request.RequestUri == LauncherVisualsCache.BackgroundCatalogUri)
             {
                 var json = JsonSerializer.Serialize(new
                 {
                     schema = 1,
                     revision = new string('a', 64),
                     entries = OmitEntry ? [] : new[] { new {
-                    game = "hsr", id = Id, label = "Official animation · 2026-10-30", date = "2026-10-30",
+                    game = publisher ? PublisherGame : "hsr", id = Id, label = "Official animation · 2026-10-30", date = "2026-10-30",
                     asset = new { url = AssetUrl ?? $"https://assets.pengo.gg/launcher-visuals/{Id}.mp4", sha256 = Id, size = Video.Length, mediaType = "video/mp4" },
                     poster = WithPoster ? new { url = $"https://assets.pengo.gg/launcher-visuals/{PosterId}.webp", sha256 = PosterId, size = Poster.Length, mediaType = "image/webp" } : null,
-                    source = new { url = $"https://fastcdn.hoyoverse.com/static-resource-v2/2026/10/30/{new string('b', 32)}_12.webm", md5 = new string('b', 32), sha256 = new string('c', 64) },
+                    source = new { url = publisher ? SourceOverride ?? (PublisherGame == "wuwa" ?
+                        "https://hw-pcdownload-qcloud.aki-game.net/launcher/clientUpload/abcd5678.mp4" :
+                        $"https://gl-utils-public.hg-cdn.com/hg-utils/prod/eppcsuwqpaueijqk/YDUTE5gscDZ229CW/aa/bb/{new string('b', 32)}.mp4") :
+                        $"https://fastcdn.hoyoverse.com/static-resource-v2/2026/10/30/{new string('b', 32)}_12.webm",
+                        backgroundId = publisher && PublisherGame == "wuwa" ? "abcd5678" : null,
+                        md5 = new string('b', 32), sha256 = publisher ? Id : new string('c', 64) },
                 } }
                 });
                 return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent(json, Encoding.UTF8, "application/json") });

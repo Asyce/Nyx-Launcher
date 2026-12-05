@@ -9,9 +9,11 @@ public sealed record LauncherBackgroundChoice(string GameId, string Id, string L
 public sealed partial class LauncherVisualsCache
 {
     public static readonly Uri BackgroundCatalogUri = new("https://assets.pengo.gg/launcher-backgrounds-v1.json");
+    public static readonly Uri PublisherBackgroundCatalogUri = new("https://assets.pengo.gg/launcher-backgrounds-publishers-v1.json");
+    private static bool UsesPublisherCatalog(string gameId) => gameId is "wuwa" or "ae";
     private const int MaximumCatalogBytes = 512 * 1024;
     private readonly SemaphoreSlim historyChanges = new(1, 1);
-    private string CatalogPath => Path.Combine(root, "backgrounds-v1.json");
+    private string CatalogPath(string gameId) => Path.Combine(root, UsesPublisherCatalog(gameId) ? "backgrounds-publishers-v1.json" : "backgrounds-v1.json");
 
     public async Task<IReadOnlyList<LauncherBackgroundChoice>> GetBackgroundChoicesAsync(
         string gameId, CancellationToken cancellationToken = default)
@@ -23,8 +25,9 @@ public sealed partial class LauncherVisualsCache
             IReadOnlyList<HistoryEntry> entries;
             try
             {
-                using var response = await http.GetAsync(BackgroundCatalogUri, HttpCompletionOption.ResponseHeadersRead, cancellationToken);
-                RejectRedirect(response, BackgroundCatalogUri);
+                var catalogUri = UsesPublisherCatalog(gameId) ? PublisherBackgroundCatalogUri : BackgroundCatalogUri;
+                using var response = await http.GetAsync(catalogUri, HttpCompletionOption.ResponseHeadersRead, cancellationToken);
+                RejectRedirect(response, catalogUri);
                 response.EnsureSuccessStatusCode();
                 if (response.Content.Headers.ContentType?.MediaType != "application/json"
                     || response.Content.Headers.ContentLength > MaximumCatalogBytes)
@@ -33,12 +36,12 @@ public sealed partial class LauncherVisualsCache
                 using var memory = new MemoryStream();
                 await CopyBoundedAsync(stream, memory, MaximumCatalogBytes, cancellationToken);
                 var bytes = memory.ToArray();
-                entries = ParseHistory(bytes);
+                entries = ParseHistory(bytes, gameId);
                 await historyChanges.WaitAsync(cancellationToken);
                 try
                 {
                     // Upgrade previously downloaded pins before replacing the only catalog that describes them.
-                    foreach (var old in ReadSavedHistory())
+                    foreach (var old in ReadSavedHistory(gameId))
                     {
                         var video = ArchiveAssetPath(old.Choice.GameId, old.Asset);
                         var descriptor = DescriptorPath(old.Choice.GameId, old.Choice.Id);
@@ -46,14 +49,14 @@ public sealed partial class LauncherVisualsCache
                             SaveDescriptor(old);
                     }
                     cancellationToken.ThrowIfCancellationRequested();
-                    WriteHistoryFile(CatalogPath, bytes);
+                    WriteHistoryFile(CatalogPath(gameId), bytes);
                 }
                 finally { historyChanges.Release(); }
             }
             catch (Exception exception) when (!cancellationToken.IsCancellationRequested && IsExpectedFailure(exception))
             {
                 LastFailure = "The background catalog is offline; showing saved choices.";
-                entries = ReadSavedHistory();
+                entries = ReadSavedHistory(gameId);
             }
             return entries.Where(entry => entry.Choice.GameId == gameId)
                 .OrderByDescending(entry => entry.Choice.Date, StringComparer.Ordinal).Select(entry => entry.Choice).ToArray();
@@ -70,7 +73,7 @@ public sealed partial class LauncherVisualsCache
             await historyChanges.WaitAsync(cancellationToken);
             try
             {
-                var entry = ReadSavedHistory().SingleOrDefault(entry => entry.Choice.GameId == gameId && entry.Choice.Id == id)
+                var entry = ReadSavedHistory(gameId).SingleOrDefault(entry => entry.Choice.GameId == gameId && entry.Choice.Id == id)
                     ?? throw new InvalidDataException("That background is not in the verified catalog.");
                 var file = await AcquireAsync(Path.Combine(gameId, "archive"), entry.Asset, cancellationToken,
                     new DownloadProgress(value => progress?.Report(value * 0.95)));
@@ -204,25 +207,25 @@ public sealed partial class LauncherVisualsCache
 
     private HistoryEntry? FindPinnedEntry(string gameId, string id)
     {
-        var descriptor = ReadHistoryFile(DescriptorPath(gameId, id), MaximumStateBytes);
+        var descriptor = ReadHistoryFile(DescriptorPath(gameId, id), MaximumStateBytes, gameId);
         if (descriptor.Count == 1 && descriptor[0].Choice.GameId == gameId && descriptor[0].Choice.Id == id) return descriptor[0];
-        return ReadSavedHistory().SingleOrDefault(entry => entry.Choice.GameId == gameId && entry.Choice.Id == id);
+        return ReadSavedHistory(gameId).SingleOrDefault(entry => entry.Choice.GameId == gameId && entry.Choice.Id == id);
     }
 
-    private IReadOnlyList<HistoryEntry> ReadSavedHistory() => ReadHistoryFile(CatalogPath, MaximumCatalogBytes);
+    private IReadOnlyList<HistoryEntry> ReadSavedHistory(string gameId) => ReadHistoryFile(CatalogPath(gameId), MaximumCatalogBytes, gameId);
 
-    private IReadOnlyList<HistoryEntry> ReadHistoryFile(string file, int maximum)
+    private IReadOnlyList<HistoryEntry> ReadHistoryFile(string file, int maximum, string gameId)
     {
         try
         {
             EnsureSafeCachePath(file);
             if (!IsRegularFile(file) || new FileInfo(file).Length > maximum) return [];
-            return ParseHistory(File.ReadAllBytes(file));
+            return ParseHistory(File.ReadAllBytes(file), gameId);
         }
         catch (Exception exception) when (IsExpectedFailure(exception)) { return []; }
     }
 
-    private static IReadOnlyList<HistoryEntry> ParseHistory(byte[] bytes)
+    private static IReadOnlyList<HistoryEntry> ParseHistory(byte[] bytes, string gameId)
     {
         var dto = JsonSerializer.Deserialize<HistoryDto>(bytes, ManifestJson);
         if (dto?.Schema != 1 || !IsLowerHash(dto.Revision) || dto.Entries is not { Count: <= 512 } entries)
@@ -235,20 +238,33 @@ public sealed partial class LauncherVisualsCache
             var asset = ParseAsset(entry.Asset);
             var poster = entry.Poster is null ? null : ParseAsset(entry.Poster);
             if (poster is not null && poster.MediaType != "image/webp") throw new InvalidDataException("Invalid background still image.");
-            if (entry.Game is not ("gi" or "hsr" or "zzz" or "pp") || !IsLowerHash(entry.Id)
+            if (entry.Game is null || !Games.Contains(entry.Game) || UsesPublisherCatalog(entry.Game) != UsesPublisherCatalog(gameId) || !IsLowerHash(entry.Id)
                 || asset.Sha256 != entry.Id || asset.MediaType != "video/mp4" || !seen.Add(entry.Game + "/" + entry.Id)
                 || !DateOnly.TryParseExact(entry.Date, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out _)
                 || entry.Label != "Official animation · " + entry.Date
                 || entry.Source is not { } source || !IsLowerHash(source.Sha256)
                 || source.Md5 is null || !Regex.IsMatch(source.Md5, "\\A[a-f0-9]{32}\\z", RegexOptions.CultureInvariant)
-                || ParseHoyoVideo(source.Url) is not { } video
-                || video.Url.AbsolutePath.Split('/')[^1].Split('_')[0] != source.Md5
-                || !video.Url.AbsolutePath.Contains("/" + entry.Date!.Replace('-', '/') + "/", StringComparison.Ordinal))
+                || !ValidHistorySource(entry, source))
                 throw new InvalidDataException("Invalid background catalog entry.");
             result.Add(new(new(entry.Game, entry.Id!, entry.Label!, entry.Date!, asset.Size + (poster?.Size ?? 0), poster is not null),
                 asset, poster, entry, dto.Revision!));
         }
         return result;
+    }
+
+    private static bool ValidHistorySource(HistoryEntryDto entry, HistorySourceDto source)
+    {
+        if (entry.Game == "wuwa")
+            return source.Sha256 == entry.Id && source.BackgroundId is { } id && IsAsciiToken(id, 8, 80)
+                && TryParseWuwaVideo(source.Url, out _);
+        if (entry.Game == "ae")
+            return source.Sha256 == entry.Id && ParseEndfieldAssetUrl(source.Url, ".mp4") is { } uri
+                && source.Url == $"https://{EndfieldAssetHost}{uri.AbsolutePath}"
+                && Regex.IsMatch(uri.AbsolutePath[EndfieldAssetPathPrefix.Length..],
+                    @"\A[a-f0-9]{2}/[a-f0-9]{2}/[a-f0-9]{32}\.mp4\z", RegexOptions.CultureInvariant);
+        return ParseHoyoVideo(source.Url) is { } video
+            && video.Url.AbsolutePath.Split('/')[^1].Split('_')[0] == source.Md5
+            && video.Url.AbsolutePath.Contains("/" + entry.Date!.Replace('-', '/') + "/", StringComparison.Ordinal);
     }
 
     private sealed record HistoryEntry(LauncherBackgroundChoice Choice, Asset Asset, Asset? Poster, HistoryEntryDto Metadata, string CatalogRevision);
@@ -267,5 +283,5 @@ public sealed partial class LauncherVisualsCache
         public AssetDto? Poster { get; set; }
         public HistorySourceDto? Source { get; set; }
     }
-    private sealed class HistorySourceDto { public string? Url { get; set; } public string? Md5 { get; set; } public string? Sha256 { get; set; } }
+    private sealed class HistorySourceDto { public string? BackgroundId { get; set; } public string? Url { get; set; } public string? Md5 { get; set; } public string? Sha256 { get; set; } }
 }
