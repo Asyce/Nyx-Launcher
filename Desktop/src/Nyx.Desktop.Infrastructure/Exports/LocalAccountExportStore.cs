@@ -31,8 +31,11 @@ public sealed class LocalAccountExportStore(Func<string> exportsDirectory, strin
         var source = Path.GetFullPath(artifact.OutputPath);
         var folder = gameId switch
         {
-            "gi" => "Genshin Impact", "hsr" => "Honkai Star Rail", "zzz" => "Zenless Zone Zero",
-            "wuwa" => "Wuthering Waves", "ae" => "Arknights Endfield",
+            "gi" => "Genshin Impact",
+            "hsr" => "Honkai Star Rail",
+            "zzz" => "Zenless Zone Zero",
+            "wuwa" => "Wuthering Waves",
+            "ae" => "Arknights Endfield",
             _ => throw new InvalidDataException("Unsupported game."),
         };
         if (!string.Equals(Path.GetDirectoryName(source), Path.Combine(root, folder), StringComparison.OrdinalIgnoreCase) ||

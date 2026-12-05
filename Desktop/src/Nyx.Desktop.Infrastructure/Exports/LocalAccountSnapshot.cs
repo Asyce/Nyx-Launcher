@@ -59,8 +59,10 @@ internal static class LocalAccountSnapshot
             {
                 var key = (game, artifact.Format) switch
                 {
-                    ("gi", "UIGF v4.2 JSON") => "hk4e", ("hsr", "UIGF v4.2 JSON") => "hkrpg",
-                    ("zzz", "UIGF v4.2 JSON") => "nap", ("wuwa", "WWGF JSON") => "ww",
+                    ("gi", "UIGF v4.2 JSON") => "hk4e",
+                    ("hsr", "UIGF v4.2 JSON") => "hkrpg",
+                    ("zzz", "UIGF v4.2 JSON") => "nap",
+                    ("wuwa", "WWGF JSON") => "ww",
                     _ => throw Invalid(),
                 };
                 var accounts = root.GetProperty(key);
@@ -93,8 +95,13 @@ internal static class LocalAccountSnapshot
                     };
                     records.Add(new JsonObject
                     {
-                        ["id"] = id, ["banner"] = banner, ["rank"] = rank, ["time"] = stamp,
-                        ["name"] = Text(item, "name", 512), ["itemId"] = itemId, ["itemType"] = itemType,
+                        ["id"] = id,
+                        ["banner"] = banner,
+                        ["rank"] = rank,
+                        ["time"] = stamp,
+                        ["name"] = Text(item, "name", 512),
+                        ["itemId"] = itemId,
+                        ["itemType"] = itemType,
                     });
                 }
             }
@@ -107,21 +114,33 @@ internal static class LocalAccountSnapshot
         // account history. The shared store merges cumulative observations.
         return JsonSerializer.SerializeToUtf8Bytes(new
         {
-            format = 1, profile, kind = artifact.Kind, source = "launcher", completeness = "partial",
-            observedAt = artifact.CreatedAt.ToUniversalTime().ToString("O", CultureInfo.InvariantCulture), payload,
+            format = 1,
+            profile,
+            kind = artifact.Kind,
+            source = "launcher",
+            completeness = "partial",
+            observedAt = artifact.CreatedAt.ToUniversalTime().ToString("O", CultureInfo.InvariantCulture),
+            payload,
         });
     }
 
     private static string Banner(string game, string code) => (game, code) switch
     {
         ("gi", "301") or ("hsr", "11") or ("zzz", "2") or ("wuwa", "1") => "character",
-        ("gi", "400") => "character2", ("gi", "302") or ("wuwa", "2") => "weapon",
-        ("gi", "500") => "chronicled", ("hsr", "12") => "lightcone",
-        ("hsr", "21") => "collab", ("hsr", "22") => "collab_lc",
+        ("gi", "400") => "character2",
+        ("gi", "302") or ("wuwa", "2") => "weapon",
+        ("gi", "500") => "chronicled",
+        ("hsr", "12") => "lightcone",
+        ("hsr", "21") => "collab",
+        ("hsr", "22") => "collab_lc",
         ("gi", "200") or ("hsr", "1") or ("zzz", "1") or ("wuwa", "3") => "standard",
         ("gi", "100") or ("hsr", "2") or ("wuwa", "5") => "beginner",
-        ("zzz", "3") => "wengine", ("zzz", "5") => "bangboo", ("wuwa", "4") => "standard_wpn",
-        ("wuwa", "6") => "beginner_sel", ("wuwa", "7") => "beginner_sel2", _ => throw Invalid(),
+        ("zzz", "3") => "wengine",
+        ("zzz", "5") => "bangboo",
+        ("wuwa", "4") => "standard_wpn",
+        ("wuwa", "6") => "beginner_sel",
+        ("wuwa", "7") => "beginner_sel2",
+        _ => throw Invalid(),
     };
 
     private static string Text(JsonElement element, string key, int max = 256)
