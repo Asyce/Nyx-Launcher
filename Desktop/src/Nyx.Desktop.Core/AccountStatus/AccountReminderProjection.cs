@@ -13,6 +13,10 @@ public sealed record AccountReminder(string Id, string Name, DateTimeOffset Star
 
 public static class AccountReminderProjection
 {
+    public static bool IsDueSoon(AccountReminder reminder, DateTimeOffset now, bool manuallyDone) =>
+        !manuallyDone && now >= reminder.Start && now < reminder.End
+        && reminder.End - now <= TimeSpan.FromHours(24);
+
     // Saved legacy calendars do not establish all reward tiers. A clear flag is
     // retained separately and never converted into verified full completion.
     public static IReadOnlyList<AccountReminder> Project(string game, HoyoLabGameBundleRole role, DateTimeOffset now)

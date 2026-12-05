@@ -13,6 +13,36 @@ public sealed class AccountReminderTests
     private static readonly AccountReminder Reminder = new("period-1", "Event", Start, End, Now, false, true);
 
     [Theory]
+    [InlineData(-864000000001L, false)]
+    [InlineData(-864000000000L, true)]
+    [InlineData(-863999999999L, true)]
+    [InlineData(-1L, true)]
+    [InlineData(0L, false)]
+    [InlineData(1L, false)]
+    public void Urgency_uses_exact_24_hour_boundary_and_active_period(long ticksFromEnd, bool expected)
+    {
+        var current = End.AddTicks(ticksFromEnd);
+        Assert.Equal(expected, AccountReminderProjection.IsDueSoon(Reminder, current, manuallyDone: false));
+        Assert.False(AccountReminderProjection.IsDueSoon(Reminder, current, manuallyDone: true));
+        Assert.False(AccountReminderProjection.IsDueSoon(Reminder with { Start = current.AddTicks(1) }, current, manuallyDone: false));
+    }
+
+    [Fact]
+    public void Manual_done_suppresses_urgency_and_undo_restores_it_only_during_the_period()
+    {
+        using var root = new TestRoot();
+        var store = new AccountReminderStore(root.Path);
+        var key = AccountReminderProjection.MarkerKey(new string('a', 32), "gi", Binding, Reminder);
+        var current = End.AddHours(-24);
+        Assert.True(AccountReminderProjection.IsDueSoon(Reminder, current, store.IsDone(key, Reminder, current)));
+        store.SetDone(key, Reminder, true, current);
+        Assert.False(AccountReminderProjection.IsDueSoon(Reminder, current, store.IsDone(key, Reminder, current)));
+        store.SetDone(key, Reminder, false, current);
+        Assert.True(AccountReminderProjection.IsDueSoon(Reminder, current, store.IsDone(key, Reminder, current)));
+        Assert.False(AccountReminderProjection.IsDueSoon(Reminder, End, store.IsDone(key, Reminder, End)));
+    }
+
+    [Theory]
     [InlineData("gi")]
     [InlineData("hsr")]
     [InlineData("zzz")]
