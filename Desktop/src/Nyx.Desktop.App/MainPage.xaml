@@ -1281,7 +1281,7 @@
                                     FontFamily="{StaticResource NyxDataFont}"
                                     FontSize="12"
                                     Foreground="{ThemeResource MistBrush}"
-                                    Text="Unofficial local connection Â· may stop working."
+                                    Text="Unofficial local connection · may stop working."
                                     TextWrapping="Wrap"
                                     Visibility="Collapsed" />
                                 <Grid x:Name="PublisherAccountActionGrid" Grid.Row="1" ColumnSpacing="8">
@@ -1406,11 +1406,11 @@
                                             <MenuFlyoutItem
                                                 Click="AchievementSource_Click"
                                                 Tag="hoyolab"
-                                                Text="HoYoLAB â€” export now, without opening the game" />
+                                                Text="HoYoLAB — export now, without opening the game" />
                                             <MenuFlyoutItem
                                                 Click="AchievementSource_Click"
                                                 Tag="game"
-                                                Text="Game â€” capture after entering the world" />
+                                                Text="Game — capture after entering the world" />
                                         </MenuFlyout>
                                     </Button.Flyout>
                                 </Button>
