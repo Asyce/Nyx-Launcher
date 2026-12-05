@@ -12,6 +12,51 @@ namespace Nyx.Desktop.Tests.Content;
 public sealed class LauncherBannersContentTests
 {
     [Fact]
+    public async Task Packaged_six_game_content_refreshes_through_the_normal_reader_and_recovers_offline()
+    {
+        var directory = new DirectoryInfo(AppContext.BaseDirectory);
+        const string filename = "launcher-content-v2.json";
+        while (directory is not null && !File.Exists(Path.Combine(directory.FullName, "Site", "src", "data", "generated", filename))) directory = directory.Parent;
+        Assert.NotNull(directory);
+        var payload = File.ReadAllBytes(Path.Combine(directory!.FullName, "Site", "src", "data", "generated", filename));
+        var json = JsonNode.Parse(payload)!.AsObject();
+        var now = DateTimeOffset.Parse(json["generatedAt"]!.GetValue<string>()).AddMinutes(1);
+        var parsed = LauncherBannersManifestParser.ParseTools(payload, observedAt: now);
+        Assert.Equal(2, parsed.SchemaVersion);
+        Assert.Equal(6, json["games"]!.AsObject().Count);
+        var root = Path.Combine(Path.GetTempPath(), "nyx-content-catalog-" + Guid.NewGuid().ToString("N"));
+        var source = new Uri(LauncherBannersTransport.ProductionContentEndpoint);
+        try
+        {
+            var transport = new RoutedToolsTransport(tools: [new HttpRequestException("not deployed"), ToolsJson(now.AddDays(-1)), payload]);
+            await using (var service = new LauncherBannersContentService(ManifestJson(null), root, transport: transport,
+                clock: () => now, toolsEndpoint: source, bundledContentPayload: payload))
+            {
+                Assert.Equal(2, service.OfficialToolsFor("pp").Count);
+                await service.RefreshAsync();
+                Assert.Equal(LauncherBannersTransport.ProductionToolsEndpoint, transport.ToolsEndpoint!.AbsoluteUri);
+                Assert.True(File.Exists(new LauncherBannersCache(root).LastKnownGoodToolsPath));
+                await service.RefreshAsync();
+                Assert.Equal(source, transport.ToolsEndpoint);
+                Assert.Equal(parsed.Tools.Where(t => t.Game == "gi"), service.OfficialToolsFor("gi"));
+                Assert.Equal(parsed.Tools.Where(t => t.Game == "pp"), service.OfficialToolsFor("pp"));
+                Assert.Equal(payload, File.ReadAllBytes(new LauncherBannersCache(root).LastKnownGoodContentPath));
+            }
+            json["games"]!["pp"]!["bannerFeed"] = "/dist/launcher-banners-v2.json";
+            var invalid = JsonSerializer.SerializeToUtf8Bytes(json);
+            Assert.Throws<InvalidDataException>(() => LauncherBannersManifestParser.ParseTools(invalid, observedAt: now));
+            var failed = new RoutedToolsTransport(tools: [invalid, new HttpRequestException("offline")]);
+            await using var restart = new LauncherBannersContentService(ManifestJson(null), root, transport: failed, clock: () => now, toolsEndpoint: source);
+            await restart.RefreshAsync();
+            await restart.RefreshAsync();
+            Assert.Equal(2, failed.ToolsRequests);
+            Assert.Equal(payload, File.ReadAllBytes(new LauncherBannersCache(root).LastKnownGoodContentPath));
+            Assert.Equal(parsed.Tools.Where(t => t.Game == "pp"), restart.OfficialToolsFor("pp"));
+        }
+        finally { if (Directory.Exists(root)) Directory.Delete(root, true); }
+    }
+
+    [Fact]
     public void Production_https_endpoint_uses_its_implicit_default_port()
     {
         LauncherBannersTransport.ValidateEndpoint(
@@ -2398,7 +2443,8 @@ public sealed class LauncherBannersContentTests
         public Task<byte[]> GetManifestAsync(Uri endpoint, int maximumBytes, CancellationToken cancellationToken)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            if (endpoint.AbsolutePath.EndsWith("/launcher-tools-v1.json", StringComparison.Ordinal))
+            if (endpoint.AbsolutePath.EndsWith("/launcher-tools-v1.json", StringComparison.Ordinal)
+                || endpoint.AbsoluteUri == LauncherBannersTransport.ProductionContentEndpoint)
             {
                 ToolsRequests++;
                 ToolsEndpoint = endpoint;

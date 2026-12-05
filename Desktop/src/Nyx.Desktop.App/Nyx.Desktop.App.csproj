@@ -65,6 +65,10 @@
       <Link>Assets\Content\launcher-banners-v2.json</Link>
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
+    <Content Include="..\..\..\Site\src\data\generated\launcher-content-v2.json">
+      <Link>Assets\Content\launcher-content-v2.json</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
     <Content Include="..\..\..\contracts\achievements-hsr-catalog.json">
       <Link>Assets\Content\Achievements\hsr\catalog.json</Link>
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>

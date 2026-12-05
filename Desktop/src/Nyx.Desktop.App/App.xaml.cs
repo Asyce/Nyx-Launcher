@@ -95,6 +95,12 @@ public partial class App : Application
         }
     }
 
+    private static byte[]? ReadBundledContent(string directory)
+    {
+        try { return File.ReadAllBytes(Path.Combine(directory, "launcher-content-v2.json")); }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException) { return null; }
+    }
+
     private static string FormatSafeExceptionChain(Exception exception)
     {
         var lines = new List<string>();
@@ -305,7 +311,8 @@ public partial class App : Application
             Path.Combine(LauncherState.DataDirectory, "ContentCache"),
             new Uri(LauncherBannersTransport.ProductionV2Endpoint),
             codesEndpoint: new Uri(LauncherBannersTransport.ProductionCodesEndpoint),
-            toolsEndpoint: new Uri(LauncherBannersTransport.ProductionToolsEndpoint));
+            toolsEndpoint: new Uri(LauncherBannersTransport.ProductionContentEndpoint),
+            bundledContentPayload: ReadBundledContent(bannerContentDirectory));
         var accountFlags = LauncherState.Snapshot.Preferences.FeatureFlags;
         _publisherAccounts = new PublisherAccountService(
             Path.Combine(LauncherState.DataDirectory, "PublisherProfiles"),

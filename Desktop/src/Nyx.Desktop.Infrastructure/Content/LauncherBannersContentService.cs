@@ -21,6 +21,7 @@ public sealed class LauncherBannersContentService : IAsyncDisposable
     private LauncherBannersManifest current;
     private LauncherCodesManifest? currentCodes;
     private LauncherToolsManifest? currentTools;
+    private readonly LauncherToolsManifest? bundledContent;
     private Task? refresh;
     private Task<CodesRefreshResult>? codesRefresh;
     private Task? pump;
@@ -37,7 +38,8 @@ public sealed class LauncherBannersContentService : IAsyncDisposable
         TimeSpan? interval = null,
         string? bundledAssetsDirectory = null,
         Uri? codesEndpoint = null,
-        Uri? toolsEndpoint = null)
+        Uri? toolsEndpoint = null,
+        byte[]? bundledContentPayload = null)
         : this(
             bundledPayload,
             new LauncherBannersCache(cacheDirectory),
@@ -47,7 +49,8 @@ public sealed class LauncherBannersContentService : IAsyncDisposable
             interval,
             bundledAssetsDirectory,
             codesEndpoint,
-            toolsEndpoint)
+            toolsEndpoint,
+            bundledContentPayload)
     {
     }
 
@@ -60,7 +63,8 @@ public sealed class LauncherBannersContentService : IAsyncDisposable
         TimeSpan? interval,
         string? bundledAssetsDirectory,
         Uri? codesEndpoint = null,
-        Uri? toolsEndpoint = null)
+        Uri? toolsEndpoint = null,
+        byte[]? bundledContentPayload = null)
     {
         this.bundledPayload = bundledPayload?.ToArray() ?? throw new ArgumentNullException(nameof(bundledPayload));
         this.cache = cache ?? throw new ArgumentNullException(nameof(cache));
@@ -87,7 +91,21 @@ public sealed class LauncherBannersContentService : IAsyncDisposable
             bundledManifest);
         currentCodes = cache.TryLoadLastKnownGoodCodes(this.clock());
         if (currentCodes is not null) current = ApplyCodes(current, currentCodes);
-        currentTools = cache.TryLoadLastKnownGoodTools(observedAt);
+        if (this.toolsEndpoint?.AbsoluteUri == LauncherBannersTransport.ProductionContentEndpoint)
+            currentTools = cache.TryLoadLastKnownGoodTools(observedAt, contentCatalog: true);
+        currentTools ??= cache.TryLoadLastKnownGoodTools(observedAt);
+        if (bundledContentPayload is not null)
+        {
+            try
+            {
+                var packaged = LauncherBannersManifestParser.ParseTools(bundledContentPayload, fallback: true, observedAt);
+                if (packaged.SchemaVersion == 2) bundledContent = packaged;
+            }
+            catch (Exception exception) when (exception is IOException or InvalidDataException or ArgumentException or System.Text.Json.JsonException)
+            {
+                // A missing or unreadable optional snapshot still permits cached content and normal refresh.
+            }
+        }
     }
 
     public LauncherBannersManifest Current
@@ -114,12 +132,16 @@ public sealed class LauncherBannersContentService : IAsyncDisposable
     public IReadOnlyList<LauncherOfficialTool> OfficialToolsFor(string gameId)
     {
         if (string.IsNullOrEmpty(gameId)) return [];
-        // Basic launcher support does not change the five-game v1/v2 feeds.
-        if (gameId == "pp") return LauncherBannersManifestParser.PetitPlanetTools;
         lock (sync)
-            return (currentTools?.Tools ?? [])
+        {
+            var snapshot = currentTools;
+            if (bundledContent is not null && (snapshot is null || gameId == "pp" && snapshot.SchemaVersion != 2
+                || snapshot.SchemaVersion == 2 && snapshot.GeneratedAt < bundledContent.GeneratedAt)) snapshot = bundledContent;
+            if (gameId == "pp" && snapshot?.SchemaVersion != 2) return LauncherBannersManifestParser.PetitPlanetTools;
+            return (snapshot?.Tools ?? [])
                 .Where(tool => string.Equals(tool.Game, gameId, StringComparison.Ordinal))
                 .ToArray();
+        }
     }
 
     public string? TryResolveManagedAsset(LauncherBannersAsset asset) =>
@@ -226,15 +248,11 @@ public sealed class LauncherBannersContentService : IAsyncDisposable
             {
                 try
                 {
-                    var payload = await transport.GetManifestAsync(
-                        toolsEndpoint,
-                        LauncherBannersTransport.MaximumManifestBytes,
-                        shutdown.Token).ConfigureAwait(false);
-                    var tools = LauncherBannersManifestParser.ParseTools(payload, fallback: false, clock());
+                    var (payload, tools) = await LoadToolsAsync(toolsEndpoint).ConfigureAwait(false);
                     var unchanged = false;
                     lock (sync)
                     {
-                        if (currentTools is not null)
+                        if (currentTools is not null && currentTools.SchemaVersion == tools.SchemaVersion)
                         {
                             if (tools.GeneratedAt < currentTools.GeneratedAt)
                                 throw new InvalidDataException("Launcher tools generation moved backwards.");
@@ -253,7 +271,7 @@ public sealed class LauncherBannersContentService : IAsyncDisposable
                         {
                             lock (sync)
                             {
-                                changed |= !(currentTools?.Tools ?? []).SequenceEqual(tools.Tools);
+                                changed |= currentTools?.SchemaVersion != tools.SchemaVersion || !(currentTools?.Tools ?? []).SequenceEqual(tools.Tools);
                                 currentTools = tools;
                             }
                         }
@@ -278,6 +296,26 @@ public sealed class LauncherBannersContentService : IAsyncDisposable
         finally
         {
             Volatile.Write(ref lastRefreshDurationTicks, Stopwatch.GetElapsedTime(started).Ticks);
+        }
+    }
+
+    private async Task<(byte[] Payload, LauncherToolsManifest Tools)> LoadToolsAsync(Uri source)
+    {
+        async Task<(byte[], LauncherToolsManifest)> Fetch(Uri uri, int expected)
+        {
+            var bytes = await transport.GetManifestAsync(uri, LauncherBannersTransport.MaximumManifestBytes, shutdown.Token).ConfigureAwait(false);
+            var parsed = LauncherBannersManifestParser.ParseTools(bytes, fallback: false, clock());
+            if (parsed.SchemaVersion != expected) throw new InvalidDataException("Launcher content schema differs from its endpoint.");
+            return (bytes, parsed);
+        }
+        if (source.AbsoluteUri != LauncherBannersTransport.ProductionContentEndpoint)
+            return await Fetch(source, 1).ConfigureAwait(false);
+        try { return await Fetch(source, 2).ConfigureAwait(false); }
+        catch (Exception exception) when (exception is HttpRequestException or IOException or InvalidDataException or System.Text.Json.JsonException
+            || exception is OperationCanceledException && !shutdown.IsCancellationRequested)
+        {
+            lock (sync) if (currentTools?.SchemaVersion == 2) throw;
+            return await Fetch(new Uri(LauncherBannersTransport.ProductionToolsEndpoint), 1).ConfigureAwait(false);
         }
     }
 
