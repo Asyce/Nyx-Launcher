@@ -1155,6 +1155,7 @@ public sealed partial class MainPage : Page
                 RenderSelection();
                 return;
             }
+            var startedByNyx = false;
             var exportResult = await exports.RunForLaunchAsync(
                 arm,
                 async cancellationToken =>
@@ -1173,6 +1174,7 @@ public sealed partial class MainPage : Page
                         }
                     }
                     var result = await sessions.RequestLaunchAsync(gameId, cancellationToken);
+                    startedByNyx = result.Outcome is GameLaunchRequestOutcome.Accepted;
                     _ = sessionUiLifetime.TryRun(lease, () =>
                     {
                         if (GameSelector?.SelectedItem is GameLauncherItem current
@@ -1202,7 +1204,8 @@ public sealed partial class MainPage : Page
                         or GameLaunchRequestOutcome.AlreadyRunning
                         or GameLaunchRequestOutcome.AlreadyStarting;
                 },
-                lease.CancellationToken);
+                lease.CancellationToken,
+                startedByNyx: () => startedByNyx);
             if (arm.RequestedKinds != ExportKind.None)
             {
                 var completion = exports.WaitForCompletionAsync(exportResult.JobId).AsTask();
@@ -5654,6 +5657,17 @@ public sealed partial class MainPage : Page
         }
     }
 
+    private async void OpenLocalAccountFolder_Click(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            var folder = LocalAccountExportStore.GetAccountFolder(launcherState.DataDirectory);
+            if (await Windows.System.Launcher.LaunchFolderPathAsync(folder)) return;
+        }
+        catch (Exception) { }
+        NyxToolsStatusText.Text = "Windows could not open your local Accounts folder.";
+    }
+
     private void CancelExportButton_Click(object sender, RoutedEventArgs e)
     {
         if (GameSelector?.SelectedItem is GameLauncherItem selected
@@ -7190,7 +7204,7 @@ public sealed partial class MainPage : Page
                 && job.Pulls.Artifact is { ItemCount: var count, OutputPath: { Length: > 0 } path }
                     ? $" {count} pulls saved as {Path.GetFileName(path)}."
                     : string.Empty;
-            return handoff switch
+            var summary = handoff switch
             {
                 AchievementHandoffUiState.Opening => $"Export complete.{pullSummary} Opening the Pengo preview...",
                 AchievementHandoffUiState.Waiting => $"Export complete.{pullSummary} Waiting for the Pengo preview...",
@@ -7199,6 +7213,13 @@ public sealed partial class MainPage : Page
                     $"Export complete.{pullSummary} The browser could not receive it automatically. Use Open Export Folder to view the file.",
                 _ => $"Export complete.{pullSummary} The files are in Pengo Exports.",
             };
+            if (job.Pulls.Artifact?.AccountSave == LocalAccountSave.OriginalOnly ||
+                job.Achievements.Artifact?.AccountSave == LocalAccountSave.OriginalOnly)
+                return summary + " A local Accounts copy could not be saved. Your original export is available.";
+            if (job.Pulls.Artifact?.AccountSave == LocalAccountSave.Saved ||
+                job.Achievements.Artifact?.AccountSave == LocalAccountSave.Saved)
+                return summary + " Saved on this device. Choose Open local Accounts copies from the Export Folder button's menu.";
+            return summary;
         }
         if (job.State == ExportJobState.Canceled) return "Export canceled. No unfinished file was kept.";
         if (job.State == ExportJobState.Unsupported) return "This game’s export provider is coming later.";

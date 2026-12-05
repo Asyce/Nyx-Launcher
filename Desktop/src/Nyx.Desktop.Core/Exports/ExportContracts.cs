@@ -184,6 +184,15 @@ public sealed record ExportArtifactMetadata(
 {
     public bool IsHandoffCurrent =>
         HandoffAuthority?.IsCurrent ?? true;
+
+    public LocalAccountSave AccountSave { get; init; }
+}
+
+public enum LocalAccountSave { Unrequested, Saved, OriginalOnly }
+
+public interface ILocalAccountExportStore
+{
+    ValueTask SaveAsync(string gameId, ExportArtifactMetadata artifact, CancellationToken cancellationToken);
 }
 
 public sealed class ExportProviderException : Exception
@@ -282,6 +291,7 @@ public sealed class ExportCoordinator : IAsyncDisposable
     private readonly IPullExportProvider pulls;
     private readonly IAchievementExportProvider achievements;
     private readonly IExportStatusSink statusSink;
+    private readonly ILocalAccountExportStore? localAccounts;
     private readonly TimeSpan achievementPrepareTimeout;
     private readonly Dictionary<string, JobEntry> jobs = new(StringComparer.Ordinal);
     private readonly object lifetimeSync = new();
@@ -293,11 +303,13 @@ public sealed class ExportCoordinator : IAsyncDisposable
         IPullExportProvider pulls,
         IAchievementExportProvider achievements,
         IExportStatusSink? statusSink = null,
-        TimeSpan? achievementPrepareTimeout = null)
+        TimeSpan? achievementPrepareTimeout = null,
+        ILocalAccountExportStore? localAccounts = null)
     {
         this.pulls = pulls ?? throw new ArgumentNullException(nameof(pulls));
         this.achievements = achievements ?? throw new ArgumentNullException(nameof(achievements));
         this.statusSink = statusSink ?? new NullExportStatusSink();
+        this.localAccounts = localAccounts;
         this.achievementPrepareTimeout = achievementPrepareTimeout ?? TimeSpan.FromSeconds(20);
         if (this.achievementPrepareTimeout <= TimeSpan.Zero) throw new ArgumentOutOfRangeException(nameof(achievementPrepareTimeout));
     }
@@ -328,7 +340,8 @@ public sealed class ExportCoordinator : IAsyncDisposable
     public async ValueTask<ExportLaunchResult> RunForLaunchAsync(
         ExportArmSnapshot arm,
         Func<CancellationToken, ValueTask<bool>> launchAdmission,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken = default,
+        Func<bool>? startedByNyx = null)
     {
         ArgumentNullException.ThrowIfNull(arm);
         ArgumentNullException.ThrowIfNull(launchAdmission);
@@ -440,6 +453,7 @@ public sealed class ExportCoordinator : IAsyncDisposable
                 return new(false, entry.Snapshot.JobId, entry.Snapshot);
             }
 
+            entry.SaveLocalAccounts = localAccounts is not null && startedByNyx?.Invoke() == true;
             entry.MarkRunning();
             entry.SetLaunchSettled(
                 admitted: true,
@@ -579,6 +593,7 @@ public sealed class ExportCoordinator : IAsyncDisposable
             entry.SetPulls(ExportTaskState.Running);
             await PublishAsync(entry, "pulls", ExportTaskState.Running.ToString(), null, CancellationToken.None).ConfigureAwait(false);
             var artifact = await session.ExportAsync(entry.Token).ConfigureAwait(false);
+            artifact = await SaveLocalAccountAsync(entry, artifact).ConfigureAwait(false);
             entry.SetPulls(ExportTaskState.Succeeded, artifact);
             await PublishAsync(entry, "pulls", ExportTaskState.Succeeded.ToString(), null, CancellationToken.None).ConfigureAwait(false);
         }
@@ -602,6 +617,7 @@ public sealed class ExportCoordinator : IAsyncDisposable
             var artifact = await session.Completion.ConfigureAwait(false);
             if (!artifact.IsHandoffCurrent)
                 throw new ExportProviderException("achievement-publish-not-authorized");
+            artifact = await SaveLocalAccountAsync(entry, artifact).ConfigureAwait(false);
             entry.SetAchievements(ExportTaskState.Succeeded, artifact);
             await PublishAsync(
                 entry,
@@ -620,6 +636,22 @@ public sealed class ExportCoordinator : IAsyncDisposable
         {
             try { await session.DisposeAsync().ConfigureAwait(false); }
             finally { entry.TryComplete(); }
+        }
+    }
+
+    private async ValueTask<ExportArtifactMetadata> SaveLocalAccountAsync(JobEntry entry, ExportArtifactMetadata artifact)
+    {
+        if (!entry.SaveLocalAccounts || localAccounts is null || string.IsNullOrEmpty(artifact.OutputPath)) return artifact;
+        try
+        {
+            await localAccounts.SaveAsync(entry.GameId, artifact, entry.Token).ConfigureAwait(false);
+            return artifact with { AccountSave = LocalAccountSave.Saved };
+        }
+        catch (Exception)
+        {
+            // The provider already published the user's original. A local save failure
+            // must not change its success, prevent the handoff or interfere with play.
+            return artifact with { AccountSave = LocalAccountSave.OriginalOnly };
         }
     }
 
@@ -657,6 +689,7 @@ public sealed class ExportCoordinator : IAsyncDisposable
         public Guid JobId { get; }
         public string GameId { get; }
         public ExportArmSnapshot Arm { get; }
+        public bool SaveLocalAccounts { get; set; }
         public CancellationToken Token => cancellation.Token;
         public Task Completion => completion.Task;
         private readonly TaskCompletionSource completion = new(TaskCreationOptions.RunContinuationsAsynchronously);

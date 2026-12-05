@@ -362,7 +362,9 @@ public partial class App : Application
                 gameId => LauncherState.Snapshot.Export.Games.TryGetValue(gameId, out var configured)
                     ? configured.AchievementSource
                     : null),
-            achievementPrepareTimeout: TimeSpan.FromSeconds(30));
+            achievementPrepareTimeout: TimeSpan.FromSeconds(30),
+            localAccounts: new LocalAccountExportStore(() => Path.Combine(WindowsDocumentsDirectory.Get(), "Pengo Exports"),
+                LauncherState.DataDirectory));
         _achievementExportHandoffs = new BoundedAchievementExportHandoffOwner(
             _exports,
             new AchievementImportBridge(

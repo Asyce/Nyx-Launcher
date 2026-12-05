@@ -49,21 +49,22 @@ public sealed class HoyoLiveSessionUiTests
     [Fact]
     public void Delayed_launch_admission_stays_bound_to_the_captured_game()
     {
-        var page = ReadAppFile("MainPage.xaml.cs");
+        var page = ReadAppFile("MainPage.xaml.cs").Replace("\r\n", "\n", StringComparison.Ordinal);
         var launch = Slice(page, "private async void LaunchButton_Click", "private async void WuWaAccountStatusToggle_Click");
         var admission = Slice(
             launch,
             "async cancellationToken =>",
-            "lease.CancellationToken);");
+            "},\n                lease.CancellationToken");
 
         Assert.Contains("var gameId = selected.Id;", launch, StringComparison.Ordinal);
         Assert.Contains("var admissionSnapshot = sessions.GetSnapshot(gameId);", admission, StringComparison.Ordinal);
         Assert.Contains("admissionSnapshot.Status is LocalGameStatus.Running", admission, StringComparison.Ordinal);
         Assert.Contains("sessions.RequestLaunchAsync(gameId, cancellationToken)", admission, StringComparison.Ordinal);
         Assert.DoesNotContain("gameSnapshot?.Status", launch, StringComparison.Ordinal);
-        Assert.True(
-            admission.IndexOf("sessions.GetSnapshot(gameId)", StringComparison.Ordinal)
-            < admission.IndexOf("sessions.RequestLaunchAsync(gameId", StringComparison.Ordinal));
+        var checkedAt = admission.IndexOf("sessions.GetSnapshot(gameId)", StringComparison.Ordinal);
+        var launchedAt = admission.IndexOf("sessions.RequestLaunchAsync(gameId", StringComparison.Ordinal);
+        var ownerBoundAt = admission.IndexOf("startedByNyx = result.Outcome is GameLaunchRequestOutcome.Accepted;", StringComparison.Ordinal);
+        Assert.True(checkedAt >= 0 && checkedAt < launchedAt && launchedAt < ownerBoundAt);
     }
 
     [Fact]

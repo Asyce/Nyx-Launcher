@@ -8,6 +8,12 @@
     Background="{ThemeResource VoidBrush}"
     mc:Ignorable="d">
 
+    <Page.Resources>
+        <MenuFlyout x:Key="ExportFolderMenu">
+            <MenuFlyoutItem Text="Open original exports" Click="OpenExportsButton_Click" />
+            <MenuFlyoutItem Text="Open local Accounts copies" Click="OpenLocalAccountFolder_Click" />
+        </MenuFlyout>
+    </Page.Resources>
     <Grid x:Name="RootShell" SizeChanged="RootShell_SizeChanged" Background="{ThemeResource VoidBrush}">
         <Image
             x:Name="BackgroundArtwork"
@@ -1020,6 +1026,7 @@
                                 AutomationProperties.Name="Export" />
                             <Button
                                 x:Name="PermanentOpenExportsButton"
+                                ContextFlyout="{StaticResource ExportFolderMenu}"
                                 Grid.Row="1"
                                 HorizontalAlignment="Right"
                                 Height="28"
@@ -1445,6 +1452,7 @@
                                 Visibility="Collapsed" />
                             <Button
                                 x:Name="OpenExportsButton"
+                                ContextFlyout="{StaticResource ExportFolderMenu}"
                                 Height="42"
                                 MinHeight="42"
                                 Padding="8,0"
