@@ -33,10 +33,10 @@ public sealed class ExportCoordinatorTests
     private sealed class RecordingLocalStore(bool reject) : ILocalAccountExportStore
     {
         public int Calls;
-        public ValueTask SaveAsync(string gameId, ExportArtifactMetadata artifact, CancellationToken token)
+        public ValueTask<LocalAccountSave> SaveAsync(string gameId, ExportArtifactMetadata artifact, CancellationToken token)
         {
             Interlocked.Increment(ref Calls);
-            return reject ? ValueTask.FromException(new IOException("fixture")) : ValueTask.CompletedTask;
+            return reject ? ValueTask.FromException<LocalAccountSave>(new IOException("fixture")) : ValueTask.FromResult(LocalAccountSave.Saved);
         }
     }
     [Theory]

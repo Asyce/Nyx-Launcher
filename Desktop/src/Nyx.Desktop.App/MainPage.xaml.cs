@@ -7216,6 +7216,12 @@ public sealed partial class MainPage : Page
             if (job.Pulls.Artifact?.AccountSave == LocalAccountSave.OriginalOnly ||
                 job.Achievements.Artifact?.AccountSave == LocalAccountSave.OriginalOnly)
                 return summary + " A local Accounts copy could not be saved. Your original export is available.";
+            if (job.Pulls.Artifact?.AccountSave == LocalAccountSave.SavedNeedsReview ||
+                job.Achievements.Artifact?.AccountSave == LocalAccountSave.SavedNeedsReview)
+                return summary + " Saved on this device. Review this export in Pengo Accounts before backing it up.";
+            if (job.Pulls.Artifact?.AccountSave == LocalAccountSave.SavedForBackup ||
+                job.Achievements.Artifact?.AccountSave == LocalAccountSave.SavedForBackup)
+                return summary + " Saved on this device. Open Pengo account to check backup status.";
             if (job.Pulls.Artifact?.AccountSave == LocalAccountSave.Saved ||
                 job.Achievements.Artifact?.AccountSave == LocalAccountSave.Saved)
                 return summary + " Saved on this device. Choose Open local Accounts copies from the Export Folder button's menu.";

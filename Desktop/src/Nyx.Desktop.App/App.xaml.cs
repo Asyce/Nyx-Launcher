@@ -42,6 +42,7 @@ public partial class App : Application
     private LauncherCacheService? _cache;
     private LauncherRecoveryService? _recovery;
     private ExportCoordinator? _exports;
+    private Nyx.Desktop.Infrastructure.Accounts.LauncherAccountClient? _pengoAccounts;
     private BoundedAchievementExportHandoffOwner? _achievementExportHandoffs;
     private RoutedPullExportProvider? _pullExports;
     private HoyoPublisherStatusSource? _hoyoPublisherStatus;
@@ -354,6 +355,7 @@ public partial class App : Application
                 achievementHelperPath,
                 AchievementHelperPackageIdentity.Sha256,
                 new ProcessAchievementHelperRunner()));
+        _pengoAccounts = new Nyx.Desktop.Infrastructure.Accounts.LauncherAccountClient(LauncherState.DataDirectory);
         _exports = new ExportCoordinator(
             _pullExports,
             new RoutedAchievementExportProvider(
@@ -364,7 +366,7 @@ public partial class App : Application
                     : null),
             achievementPrepareTimeout: TimeSpan.FromSeconds(30),
             localAccounts: new LocalAccountExportStore(() => Path.Combine(WindowsDocumentsDirectory.Get(), "Pengo Exports"),
-                LauncherState.DataDirectory));
+                LauncherState.DataDirectory, _pengoAccounts));
         _achievementExportHandoffs = new BoundedAchievementExportHandoffOwner(
             _exports,
             new AchievementImportBridge(
@@ -392,6 +394,7 @@ public partial class App : Application
         _ = TryRegisterSuspendResumeNotifications();
         _sessionRefresh.Start();
         _launcherBanners.Start();
+        _ = Task.Run(_pengoAccounts.RetryWhenAvailableAsync);
         StartEndfieldSiblingDiscovery(wuwaRootLocator);
         _launchStage = "running";
     }
@@ -735,6 +738,9 @@ public partial class App : Application
 
     internal ExportCoordinator Exports =>
         _exports ?? throw new InvalidOperationException("Export coordinator is not initialized.");
+
+    internal Nyx.Desktop.Infrastructure.Accounts.LauncherAccountClient PengoAccounts =>
+        _pengoAccounts ?? throw new InvalidOperationException("Pengo Accounts is not initialized.");
 
     internal BoundedAchievementExportHandoffOwner AchievementExportHandoffs =>
         _achievementExportHandoffs
@@ -1114,6 +1120,8 @@ public partial class App : Application
         _launcherBanners = null;
         _hoyoPublisherStatus = null;
         _wuwaAccountStatus = null;
+        _pengoAccounts?.Dispose();
+        _pengoAccounts = null;
         _publisherAccounts = null;
         _exports = null;
         _pullExports = null;

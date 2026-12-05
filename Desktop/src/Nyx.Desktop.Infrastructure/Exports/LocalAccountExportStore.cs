@@ -2,13 +2,16 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using Nyx.Desktop.Core.Exports;
+using Nyx.Desktop.Infrastructure.Accounts;
 
 namespace Nyx.Desktop.Infrastructure.Exports;
 
 // Only completed, user-armed exports enter this device-local folder. An Accounts
 // snapshot is also an ordinary file that the website can import offline.
-public sealed class LocalAccountExportStore(Func<string> exportsDirectory, string dataDirectory) : ILocalAccountExportStore
+public sealed class LocalAccountExportStore(Func<string> exportsDirectory, string dataDirectory,
+    LauncherAccountClient? accounts = null) : ILocalAccountExportStore
 {
+    private LauncherAccountDevice? target;
     private const int MaximumInput = 16 * 1024 * 1024;
     internal const int MaximumSnapshot = 2 * 1024 * 1024;
     private const int MaximumFiles = 128;
@@ -20,7 +23,14 @@ public sealed class LocalAccountExportStore(Func<string> exportsDirectory, strin
         return folder;
     }
 
-    public async ValueTask SaveAsync(string gameId, ExportArtifactMetadata artifact, CancellationToken cancellationToken)
+    public ILocalAccountExportStore BindLaunch()
+    {
+        if (accounts is null) return this;
+        try { return new LocalAccountExportStore(exportsDirectory, dataDirectory, accounts) { target = accounts.CaptureDevice() }; }
+        catch (Exception) { return new LocalAccountExportStore(exportsDirectory, dataDirectory); }
+    }
+
+    public async ValueTask<LocalAccountSave> SaveAsync(string gameId, ExportArtifactMetadata artifact, CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
         if (artifact.OutputPath is null || !Path.IsPathFullyQualified(artifact.OutputPath) ||
@@ -67,7 +77,7 @@ public sealed class LocalAccountExportStore(Func<string> exportsDirectory, strin
             if (new FileInfo(target).Length != normalized.Length ||
                 !(await File.ReadAllBytesAsync(target, cancellationToken).ConfigureAwait(false)).AsSpan().SequenceEqual(normalized))
                 throw new InvalidDataException("Existing account snapshot could not be verified.");
-            return;
+            return QueueIfRequested();
         }
         var size = 0L;
         var count = 0;
@@ -99,6 +109,20 @@ public sealed class LocalAccountExportStore(Func<string> exportsDirectory, strin
                 throw new InvalidOperationException("The account export approval expired.");
         }
         finally { File.Delete(temporary); }
+        return QueueIfRequested();
+
+        LocalAccountSave QueueIfRequested()
+        {
+            if (this.target is null || accounts is null) return LocalAccountSave.Saved;
+            try
+            {
+                if (!artifact.IsHandoffCurrent || !accounts.Queue(this.target, Path.GetFileName(target), normalized))
+                    return LocalAccountSave.SavedNeedsReview;
+                _ = Task.Run(accounts.RetryWhenAvailableAsync);
+                return LocalAccountSave.SavedForBackup;
+            }
+            catch (Exception) { return LocalAccountSave.SavedNeedsReview; }
+        }
     }
 
     private static async Task<FileStream> AcquireWriterAsync(string path, CancellationToken token)

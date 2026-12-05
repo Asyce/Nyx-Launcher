@@ -188,11 +188,12 @@ public sealed record ExportArtifactMetadata(
     public LocalAccountSave AccountSave { get; init; }
 }
 
-public enum LocalAccountSave { Unrequested, Saved, OriginalOnly }
+public enum LocalAccountSave { Unrequested, Saved, OriginalOnly, SavedForBackup, SavedNeedsReview }
 
 public interface ILocalAccountExportStore
 {
-    ValueTask SaveAsync(string gameId, ExportArtifactMetadata artifact, CancellationToken cancellationToken);
+    ILocalAccountExportStore BindLaunch() => this;
+    ValueTask<LocalAccountSave> SaveAsync(string gameId, ExportArtifactMetadata artifact, CancellationToken cancellationToken);
 }
 
 public sealed class ExportProviderException : Exception
@@ -380,6 +381,11 @@ public sealed class ExportCoordinator : IAsyncDisposable
 
         try
         {
+            if (requested != ExportKind.None && startedByNyx is not null && localAccounts is not null)
+            {
+                try { entry.AccountStore = localAccounts.BindLaunch(); }
+                catch (Exception) { /* Account configuration cannot block the game launch. */ }
+            }
             await PublishAsync(entry, "job", ExportJobState.PendingLaunch.ToString(), null, cancellationToken).ConfigureAwait(false);
 
             // Pull baseline and achievement preparation are independent preflights.
@@ -453,7 +459,7 @@ public sealed class ExportCoordinator : IAsyncDisposable
                 return new(false, entry.Snapshot.JobId, entry.Snapshot);
             }
 
-            entry.SaveLocalAccounts = localAccounts is not null && startedByNyx?.Invoke() == true;
+            entry.SaveLocalAccounts = entry.AccountStore is not null && startedByNyx?.Invoke() == true;
             entry.MarkRunning();
             entry.SetLaunchSettled(
                 admitted: true,
@@ -641,11 +647,11 @@ public sealed class ExportCoordinator : IAsyncDisposable
 
     private async ValueTask<ExportArtifactMetadata> SaveLocalAccountAsync(JobEntry entry, ExportArtifactMetadata artifact)
     {
-        if (!entry.SaveLocalAccounts || localAccounts is null || string.IsNullOrEmpty(artifact.OutputPath)) return artifact;
+        if (!entry.SaveLocalAccounts || entry.AccountStore is null || string.IsNullOrEmpty(artifact.OutputPath)) return artifact;
         try
         {
-            await localAccounts.SaveAsync(entry.GameId, artifact, entry.Token).ConfigureAwait(false);
-            return artifact with { AccountSave = LocalAccountSave.Saved };
+            var result = await entry.AccountStore.SaveAsync(entry.GameId, artifact, entry.Token).ConfigureAwait(false);
+            return artifact with { AccountSave = result };
         }
         catch (Exception)
         {
@@ -690,6 +696,7 @@ public sealed class ExportCoordinator : IAsyncDisposable
         public string GameId { get; }
         public ExportArmSnapshot Arm { get; }
         public bool SaveLocalAccounts { get; set; }
+        public ILocalAccountExportStore? AccountStore { get; set; }
         public CancellationToken Token => cancellation.Token;
         public Task Completion => completion.Task;
         private readonly TaskCompletionSource completion = new(TaskCreationOptions.RunContinuationsAsynchronously);
