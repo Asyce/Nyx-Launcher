@@ -159,7 +159,7 @@ public sealed class UninstallAndMigrationTests
     }
 
     [Fact]
-    public async Task Transient_file_sharing_during_uninstall_recovers_without_reopening_a_bound_parent()
+    public void Transient_file_sharing_during_uninstall_recovers_without_reopening_a_bound_parent()
     {
         using var fixture = new PackageFixture();
         var target = Path.Combine(fixture.Root, "transient");
@@ -167,15 +167,19 @@ public sealed class UninstallAndMigrationTests
         var path = Path.Combine(target, "held.txt");
         File.WriteAllText(path, "owned");
         using var held = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read);
-        Task release = Task.CompletedTask;
-        SafePaths.DeleteTreeWithoutFollowingLinks(target, (checkpoint, _) =>
+        var rootOpens = 0;
+        var conflicts = 0;
+        SafePaths.DeleteTreeWithoutFollowingLinks(target, (checkpoint, entry) =>
         {
-            if (checkpoint == SafeDeleteCheckpoint.BeforeChildOpen)
+            if (checkpoint == SafeDeleteCheckpoint.RootOpened) rootOpens++;
+            if (checkpoint == SafeDeleteCheckpoint.SharingRetry && entry == path)
             {
-                release = Task.Run(async () => { await Task.Delay(100); held.Dispose(); });
+                conflicts++;
+                held.Dispose();
             }
         });
-        await release;
+        Assert.Equal(1, rootOpens);
+        Assert.Equal(1, conflicts);
         Assert.False(Directory.Exists(target));
     }
 

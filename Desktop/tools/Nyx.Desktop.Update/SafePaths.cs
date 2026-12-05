@@ -265,7 +265,7 @@ public static class SafePaths
         foreach (var child in children)
         {
             checkpoint?.Invoke(SafeDeleteCheckpoint.BeforeChildOpen, child);
-            using var boundChild = OpenBoundPath(child, requireDirectory: false, allowDelete: true, ref sharingRetries);
+            using var boundChild = OpenBoundPath(child, requireDirectory: false, allowDelete: true, ref sharingRetries, checkpoint);
             checkpoint?.Invoke(SafeDeleteCheckpoint.ChildOpened, child);
 
             if (boundChild.IsDirectory)
@@ -282,7 +282,8 @@ public static class SafePaths
         DeleteOpenedHandle(directory.Handle, ref sharingRetries);
     }
 
-    private static BoundPathHandle OpenBoundPath(string path, bool requireDirectory, bool allowDelete, ref int sharingRetries)
+    private static BoundPathHandle OpenBoundPath(string path, bool requireDirectory, bool allowDelete, ref int sharingRetries,
+        Action<SafeDeleteCheckpoint, string>? checkpoint = null)
     {
         SafeFileHandle handle;
         while (true)
@@ -296,6 +297,7 @@ public static class SafePaths
 
             var error = Marshal.GetLastPInvokeError();
             handle.Dispose();
+            if (error is 32 or 33 && sharingRetries > 0) checkpoint?.Invoke(SafeDeleteCheckpoint.SharingRetry, path);
             WaitForSharingRetry(error, ref sharingRetries);
         }
 
@@ -431,6 +433,7 @@ internal enum SafeDeleteCheckpoint
     RootOpened,
     BeforeDirectoryEnumeration,
     BeforeChildOpen,
+    SharingRetry,
     ChildOpened,
     BeforeEntryDelete,
 }
