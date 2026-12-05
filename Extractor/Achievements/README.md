@@ -184,7 +184,10 @@ RSA operation is local packet decryption on the user's own computer, with no
 attacker-observable timing oracle here, and the advisory has no patched
 version. cargo-audit 0.22.1 already fails on vulnerabilities; `--deny warnings`
 also fails unmaintained, unsound, or yanked findings, so it is not
-part of this narrower gate.
+part of this narrower gate. On dependency changes run `cargo audit --file Cargo.lock`
+as well. Record all outstanding advisories and yanked versions in the release
+review and reassess the RSA exception whenever its callers or execution
+environment change. The locked `pin-project-lite` is 0.2.19.
 
 The package build remaps source paths, verifies this exact release image, and
 records its SHA-256 in the generated package identity instead of relying on a
