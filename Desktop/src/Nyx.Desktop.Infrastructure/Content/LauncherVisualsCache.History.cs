@@ -1,16 +1,16 @@
 using System.Globalization;
-using System.Security.Cryptography;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 
 namespace Nyx.Desktop.Infrastructure.Content;
 
-public sealed record LauncherBackgroundChoice(string GameId, string Id, string Label, string Date, long Size);
+public sealed record LauncherBackgroundChoice(string GameId, string Id, string Label, string Date, long Size, bool HasPoster = false);
 
 public sealed partial class LauncherVisualsCache
 {
     public static readonly Uri BackgroundCatalogUri = new("https://assets.pengo.gg/launcher-backgrounds-v1.json");
     private const int MaximumCatalogBytes = 512 * 1024;
+    private readonly SemaphoreSlim historyChanges = new(1, 1);
     private string CatalogPath => Path.Combine(root, "backgrounds-v1.json");
 
     public async Task<IReadOnlyList<LauncherBackgroundChoice>> GetBackgroundChoicesAsync(
@@ -34,20 +34,21 @@ public sealed partial class LauncherVisualsCache
                 await CopyBoundedAsync(stream, memory, MaximumCatalogBytes, cancellationToken);
                 var bytes = memory.ToArray();
                 entries = ParseHistory(bytes);
-                EnsureSafeCachePath(root);
-                Directory.CreateDirectory(root);
-                var temporary = CatalogPath + ".tmp-" + Guid.NewGuid().ToString("N");
+                await historyChanges.WaitAsync(cancellationToken);
                 try
                 {
-                    EnsureSafeCachePath(temporary);
-                    await File.WriteAllBytesAsync(temporary, bytes, cancellationToken);
-                    EnsureSafeCachePath(CatalogPath);
-                    File.Move(temporary, CatalogPath, overwrite: true);
+                    // Upgrade previously downloaded pins before replacing the only catalog that describes them.
+                    foreach (var old in ReadSavedHistory())
+                    {
+                        var video = ArchiveAssetPath(old.Choice.GameId, old.Asset);
+                        var descriptor = DescriptorPath(old.Choice.GameId, old.Choice.Id);
+                        if (!File.Exists(descriptor) && File.Exists(video) && IsRegularFile(video) && new FileInfo(video).Length == old.Asset.Size)
+                            SaveDescriptor(old);
+                    }
+                    cancellationToken.ThrowIfCancellationRequested();
+                    WriteHistoryFile(CatalogPath, bytes);
                 }
-                finally
-                {
-                    try { EnsureSafeCachePath(temporary); File.Delete(temporary); } catch { }
-                }
+                finally { historyChanges.Release(); }
             }
             catch (Exception exception) when (!cancellationToken.IsCancellationRequested && IsExpectedFailure(exception))
             {
@@ -66,15 +67,39 @@ public sealed partial class LauncherVisualsCache
         EnterOperation();
         try
         {
-            var entry = ReadSavedHistory().SingleOrDefault(entry => entry.Choice.GameId == gameId && entry.Choice.Id == id)
-                ?? throw new InvalidDataException("That background is not in the verified catalog.");
-            var file = await AcquireAsync(Path.Combine(gameId, "archive"), entry.Asset, cancellationToken,
-                new DownloadProgress(value => progress?.Report(value * 0.95)));
-            var files = new List<string> { file.Path };
-            if (entry.Poster is { } poster)
-                files.Add((await AcquireAsync(Path.Combine(gameId, "archive"), poster, cancellationToken)).Path);
-            progress?.Report(1);
-            return new(gameId, id, "video", null, files);
+            await historyChanges.WaitAsync(cancellationToken);
+            try
+            {
+                var entry = ReadSavedHistory().SingleOrDefault(entry => entry.Choice.GameId == gameId && entry.Choice.Id == id)
+                    ?? throw new InvalidDataException("That background is not in the verified catalog.");
+                var file = await AcquireAsync(Path.Combine(gameId, "archive"), entry.Asset, cancellationToken,
+                    new DownloadProgress(value => progress?.Report(value * 0.95)));
+                var files = new List<string> { file.Path };
+                if (entry.Poster is { } poster)
+                    files.Add((await AcquireAsync(Path.Combine(gameId, "archive"), poster, cancellationToken)).Path);
+                cancellationToken.ThrowIfCancellationRequested();
+                SaveDescriptor(entry);
+                progress?.Report(1);
+                return new(gameId, id, "video", null, files);
+            }
+            finally { historyChanges.Release(); }
+        }
+        finally { ReleaseOperation(); }
+    }
+
+    public async Task<string?> GetBackgroundPosterAsync(string gameId, string id, CancellationToken cancellationToken = default)
+    {
+        if (!Games.Contains(gameId) || !IsLowerHash(id)) return null;
+        EnterOperation();
+        try
+        {
+            await historyChanges.WaitAsync(cancellationToken);
+            try
+            {
+                if (FindPinnedEntry(gameId, id)?.Poster is not { } poster) return null;
+                return (await AcquireAsync(Path.Combine(gameId, "archive"), poster, cancellationToken)).Path;
+            }
+            finally { historyChanges.Release(); }
         }
         finally { ReleaseOperation(); }
     }
@@ -84,21 +109,15 @@ public sealed partial class LauncherVisualsCache
         if (!Games.Contains(gameId) || !IsLowerHash(id)) return null;
         try
         {
-            var entry = ReadSavedHistory().SingleOrDefault(entry => entry.Choice.GameId == gameId && entry.Choice.Id == id);
+            var entry = FindPinnedEntry(gameId, id!);
             if (entry is null) return null;
-            var file = Path.Combine(GameRoot(gameId), "archive", id! + ".mp4");
-            EnsureSafeCachePath(file);
-            if (!IsRegularFile(file) || new FileInfo(file).Length != entry.Asset.Size || !HasExpectedSignature(file, "video/mp4")) return null;
-            using var stream = File.OpenRead(file);
-            if (!Convert.ToHexStringLower(SHA256.HashData(stream)).Equals(id, StringComparison.Ordinal)) return null;
+            var file = ArchiveAssetPath(gameId, entry.Asset);
+            if (!VerifyHistoryFile(file, entry.Asset)) return null;
             var files = new List<string> { file };
             if (entry.Poster is { } poster)
             {
-                var posterFile = Path.Combine(GameRoot(gameId), "archive", poster.Sha256 + poster.Extension);
-                EnsureSafeCachePath(posterFile);
-                if (!IsRegularFile(posterFile) || new FileInfo(posterFile).Length != poster.Size || !HasExpectedSignature(posterFile, poster.MediaType)) return null;
-                using var posterStream = File.OpenRead(posterFile);
-                if (Convert.ToHexStringLower(SHA256.HashData(posterStream)) != poster.Sha256) return null;
+                var posterFile = ArchiveAssetPath(gameId, poster);
+                if (!VerifyHistoryFile(posterFile, poster)) return null;
                 files.Add(posterFile);
             }
             return new(gameId, id!, "video", null, files);
@@ -110,20 +129,42 @@ public sealed partial class LauncherVisualsCache
     public int RemoveUnusedBackgrounds(string gameId, string? pinnedId)
     {
         if (!Games.Contains(gameId)) return 0;
+        if (!historyChanges.Wait(0)) throw new IOException("A background download or catalog update is in progress.");
+        try { return RemoveUnusedBackgroundFiles(gameId, pinnedId); }
+        finally { historyChanges.Release(); }
+    }
+
+    private int RemoveUnusedBackgroundFiles(string gameId, string? pinnedId)
+    {
         var directory = Path.Combine(GameRoot(gameId), "archive");
         EnsureSafeCachePath(directory);
         if (!Directory.Exists(directory)) return 0;
         var removed = 0;
-        var known = ReadSavedHistory().Where(entry => entry.Choice.GameId == gameId).ToArray();
-        if (pinnedId is not null && !known.Any(entry => entry.Choice.Id == pinnedId)) return 0;
+        var savedPin = pinnedId is not null && IsLowerHash(pinnedId) ? FindPinnedEntry(gameId, pinnedId) : null;
+        if (pinnedId is not null && savedPin is null) return 0;
         foreach (var file in Directory.EnumerateFiles(directory, "*.mp4", SearchOption.TopDirectoryOnly))
         {
             if (Path.GetFileNameWithoutExtension(file) == pinnedId || !IsLowerHash(Path.GetFileNameWithoutExtension(file))) continue;
             try { EnsureSafeCachePath(file); File.Delete(file); removed++; }
             catch (Exception exception) when (exception is IOException or UnauthorizedAccessException) { }
         }
-        var postersToKeep = known.Where(entry => File.Exists(Path.Combine(directory, entry.Choice.Id + ".mp4")))
-            .Select(entry => entry.Poster?.Sha256).ToHashSet(StringComparer.Ordinal);
+        var postersToKeep = new HashSet<string>(StringComparer.Ordinal);
+        if (savedPin?.Poster is { } savedPoster) postersToKeep.Add(savedPoster.Sha256);
+        foreach (var video in Directory.EnumerateFiles(directory, "*.mp4"))
+        {
+            var id = Path.GetFileNameWithoutExtension(video);
+            if (!IsLowerHash(id)) continue;
+            var retained = FindPinnedEntry(gameId, id);
+            if (retained is null) return removed;
+            if (retained.Poster is { } poster) postersToKeep.Add(poster.Sha256);
+        }
+        foreach (var descriptor in Directory.EnumerateFiles(directory, "*.json"))
+        {
+            var id = Path.GetFileNameWithoutExtension(descriptor);
+            if (!IsLowerHash(id) || id == pinnedId || File.Exists(Path.Combine(directory, id + ".mp4"))) continue;
+            try { EnsureSafeCachePath(descriptor); File.Delete(descriptor); }
+            catch (Exception exception) when (exception is IOException or UnauthorizedAccessException) { }
+        }
         foreach (var file in Directory.EnumerateFiles(directory, "*.webp", SearchOption.TopDirectoryOnly))
         {
             var hash = Path.GetFileNameWithoutExtension(file);
@@ -134,13 +175,49 @@ public sealed partial class LauncherVisualsCache
         return removed;
     }
 
-    private IReadOnlyList<HistoryEntry> ReadSavedHistory()
+    private string DescriptorPath(string gameId, string id) => Path.Combine(GameRoot(gameId), "archive", id + ".json");
+
+    private string ArchiveAssetPath(string gameId, Asset asset)
+    {
+        var file = Path.Combine(GameRoot(gameId), "archive", asset.Sha256 + asset.Extension);
+        EnsureSafeCachePath(file);
+        return file;
+    }
+
+    private void SaveDescriptor(HistoryEntry entry) => WriteHistoryFile(DescriptorPath(entry.Choice.GameId, entry.Choice.Id),
+        JsonSerializer.SerializeToUtf8Bytes(new HistoryDto { Schema = 1, Revision = entry.CatalogRevision, Entries = [entry.Metadata] }, ManifestJson));
+
+    private void WriteHistoryFile(string target, byte[] bytes)
+    {
+        EnsureSafeCachePath(target);
+        Directory.CreateDirectory(Path.GetDirectoryName(target)!);
+        var temporary = target + ".tmp-" + Guid.NewGuid().ToString("N");
+        try
+        {
+            EnsureSafeCachePath(temporary);
+            File.WriteAllBytes(temporary, bytes);
+            EnsureSafeCachePath(target);
+            File.Move(temporary, target, overwrite: true);
+        }
+        finally { try { EnsureSafeCachePath(temporary); File.Delete(temporary); } catch (IOException) { } }
+    }
+
+    private HistoryEntry? FindPinnedEntry(string gameId, string id)
+    {
+        var descriptor = ReadHistoryFile(DescriptorPath(gameId, id), MaximumStateBytes);
+        if (descriptor.Count == 1 && descriptor[0].Choice.GameId == gameId && descriptor[0].Choice.Id == id) return descriptor[0];
+        return ReadSavedHistory().SingleOrDefault(entry => entry.Choice.GameId == gameId && entry.Choice.Id == id);
+    }
+
+    private IReadOnlyList<HistoryEntry> ReadSavedHistory() => ReadHistoryFile(CatalogPath, MaximumCatalogBytes);
+
+    private IReadOnlyList<HistoryEntry> ReadHistoryFile(string file, int maximum)
     {
         try
         {
-            EnsureSafeCachePath(CatalogPath);
-            if (!IsRegularFile(CatalogPath) || new FileInfo(CatalogPath).Length > MaximumCatalogBytes) return [];
-            return ParseHistory(File.ReadAllBytes(CatalogPath));
+            EnsureSafeCachePath(file);
+            if (!IsRegularFile(file) || new FileInfo(file).Length > maximum) return [];
+            return ParseHistory(File.ReadAllBytes(file));
         }
         catch (Exception exception) when (IsExpectedFailure(exception)) { return []; }
     }
@@ -168,12 +245,13 @@ public sealed partial class LauncherVisualsCache
                 || video.Url.AbsolutePath.Split('/')[^1].Split('_')[0] != source.Md5
                 || !video.Url.AbsolutePath.Contains("/" + entry.Date!.Replace('-', '/') + "/", StringComparison.Ordinal))
                 throw new InvalidDataException("Invalid background catalog entry.");
-            result.Add(new(new(entry.Game, entry.Id!, entry.Label!, entry.Date!, asset.Size + (poster?.Size ?? 0)), asset, poster));
+            result.Add(new(new(entry.Game, entry.Id!, entry.Label!, entry.Date!, asset.Size + (poster?.Size ?? 0), poster is not null),
+                asset, poster, entry, dto.Revision!));
         }
         return result;
     }
 
-    private sealed record HistoryEntry(LauncherBackgroundChoice Choice, Asset Asset, Asset? Poster);
+    private sealed record HistoryEntry(LauncherBackgroundChoice Choice, Asset Asset, Asset? Poster, HistoryEntryDto Metadata, string CatalogRevision);
     private sealed class DownloadProgress(Action<double> report) : IProgress<double>
     {
         public void Report(double value) => report(value);

@@ -57,6 +57,43 @@ public sealed class LauncherBackgroundHistoryTests
     }
 
     [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task Downloaded_animation_and_poster_survive_catalog_removal_and_offline_restart(bool legacyDownload)
+    {
+        using var root = new TestRoot();
+        var fixture = new Fixture { WithPoster = true };
+        using var http = new HttpClient(fixture);
+        string[] pair;
+        await using (var cache = new LauncherVisualsCache(root.Path, http))
+        {
+            var choice = Assert.Single(await cache.GetBackgroundChoicesAsync("hsr"));
+            Assert.True(choice.HasPoster);
+            var preview = await cache.GetBackgroundPosterAsync("hsr", choice.Id);
+            Assert.Equal(fixture.Poster, File.ReadAllBytes(preview!));
+            Assert.Equal(1, fixture.MediaRequests);
+            Assert.Empty(Directory.GetFiles(Path.GetDirectoryName(preview!)!, "*.mp4"));
+            pair = (await cache.DownloadBackgroundAsync("hsr", choice.Id)).Files.ToArray();
+            if (legacyDownload) File.Delete(Path.ChangeExtension(pair[0], ".json"));
+            fixture.OmitEntry = true;
+            Assert.Empty(await cache.GetBackgroundChoicesAsync("hsr"));
+            Assert.Equal(0, cache.RemoveUnusedBackgrounds("hsr", choice.Id));
+        }
+        fixture.Offline = true;
+        await using var reopened = new LauncherVisualsCache(root.Path, http);
+        Assert.Equal(pair, reopened.TryLoadBackground("hsr", fixture.Id)!.Files);
+        Assert.True(File.Exists(pair[1]));
+        var oldTime = File.GetLastWriteTimeUtc(pair[0]);
+        var different = File.ReadAllBytes(pair[0]);
+        different[^1]++;
+        File.WriteAllBytes(pair[0], different);
+        File.SetLastWriteTimeUtc(pair[0], oldTime);
+        Assert.Null(reopened.TryLoadBackground("hsr", fixture.Id));
+        Assert.Equal(1, reopened.RemoveUnusedBackgrounds("hsr", null));
+        Assert.Empty(Directory.GetFiles(Path.GetDirectoryName(pair[0])!));
+    }
+
+    [Theory]
     [InlineData("hash")]
     [InlineData("truncated")]
     [InlineData("redirect")]
@@ -112,6 +149,7 @@ public sealed class LauncherBackgroundHistoryTests
         public bool WithPoster { get; set; }
         public string Id => Convert.ToHexStringLower(SHA256.HashData(Video));
         public bool Offline { get; set; }
+        public bool OmitEntry { get; set; }
         public string? Failure { get; set; }
         public string? AssetUrl { get; set; }
         public int MediaRequests { get; private set; }
@@ -132,7 +170,7 @@ public sealed class LauncherBackgroundHistoryTests
                 {
                     schema = 1,
                     revision = new string('a', 64),
-                    entries = new[] { new {
+                    entries = OmitEntry ? [] : new[] { new {
                     game = "hsr", id = Id, label = "Official animation · 2026-10-30", date = "2026-10-30",
                     asset = new { url = AssetUrl ?? $"https://assets.pengo.gg/launcher-visuals/{Id}.mp4", sha256 = Id, size = Video.Length, mediaType = "video/mp4" },
                     poster = WithPoster ? new { url = $"https://assets.pengo.gg/launcher-visuals/{PosterId}.webp", sha256 = PosterId, size = Poster.Length, mediaType = "image/webp" } : null,

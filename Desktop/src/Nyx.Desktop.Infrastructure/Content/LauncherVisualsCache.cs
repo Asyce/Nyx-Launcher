@@ -820,8 +820,7 @@ public sealed partial class LauncherVisualsCache : IAsyncDisposable
             _ => "image/png",
         };
         if (stream.Length != size || !HasExpectedSignature(stream, mediaType)) return false;
-        var actual = Convert.ToHexString(SHA256.HashData(stream)).ToLowerInvariant();
-        return actual == hash && IsRegularFile(path) && new FileInfo(path).Length == size;
+        return HasVerifiedHash(stream, path, hash) && IsRegularFile(path) && new FileInfo(path).Length == size;
     }
 
     private static bool TryParseContentAddressedName(string name, out string hash, out string extension)

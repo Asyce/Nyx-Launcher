@@ -1,5 +1,8 @@
 using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Media;
+using Microsoft.UI.Xaml.Media.Imaging;
 using Nyx.Desktop.Infrastructure.Content;
 
 namespace Nyx_Desktop_App;
@@ -55,11 +58,7 @@ public sealed partial class MainPage
                     var entries = await cache.GetBackgroundChoicesAsync(gameId, lifetimeToken);
                     lifetimeToken.ThrowIfCancellationRequested();
                     choices.Items.Clear();
-                    foreach (var entry in entries) choices.Items.Add(new ComboBoxItem
-                    {
-                        Content = $"{entry.Label} · {entry.Size / 1048576d:0.0} MB",
-                        Tag = entry,
-                    });
+                    foreach (var entry in entries) choices.Items.Add(CreateChoice(entry));
                     status.Text = entries.Count == 0 ? "No verified archive is available yet. Your current background is unchanged."
                         : "Choose an animation to download. Date labels do not imply a verified game version.";
                 }
@@ -110,6 +109,39 @@ public sealed partial class MainPage
                 catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
                 { status.Text = "Some animations are in use. Try cleanup after restarting Nyx."; }
             };
+        }
+
+        private ComboBoxItem CreateChoice(LauncherBackgroundChoice entry)
+        {
+            var label = $"{entry.Label} · {entry.Size / 1048576d:0.0} MB";
+            var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
+            if (entry.HasPoster)
+            {
+                var preview = new Image { Width = 72, Height = 40, Stretch = Stretch.UniformToFill };
+                CancellationTokenSource? showing = null;
+                preview.Loaded += async (_, _) =>
+                {
+                    if (showing is not null || preview.Source is not null || lifetimeToken.IsCancellationRequested) return;
+                    using var request = CancellationTokenSource.CreateLinkedTokenSource(lifetimeToken);
+                    showing = request;
+                    try
+                    {
+                        var file = await cache.GetBackgroundPosterAsync(gameId, entry.Id, request.Token);
+                        if (file is not null && !request.IsCancellationRequested)
+                            preview.Source = new BitmapImage { DecodePixelWidth = 144, UriSource = new Uri(file) };
+                    }
+                    catch (OperationCanceledException) { }
+                    catch (ObjectDisposedException) when (lifetimeToken.IsCancellationRequested) { }
+                    catch (Exception exception) when (exception is IOException or HttpRequestException or UnauthorizedAccessException) { }
+                    finally { if (ReferenceEquals(showing, request)) showing = null; }
+                };
+                preview.Unloaded += (_, _) => { showing?.Cancel(); showing = null; };
+                row.Children.Add(preview);
+            }
+            row.Children.Add(new TextBlock { Text = label, VerticalAlignment = VerticalAlignment.Center, TextWrapping = TextWrapping.Wrap });
+            var choice = new ComboBoxItem { Content = row, Tag = entry };
+            AutomationProperties.SetName(choice, label);
+            return choice;
         }
 
         public void ClearSelection() { SelectedId = null; status.Text = "Latest official background, unless you choose a custom image. Save to apply."; }

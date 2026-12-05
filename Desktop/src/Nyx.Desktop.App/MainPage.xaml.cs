@@ -256,6 +256,9 @@ public sealed partial class MainPage : Page
     private long launcherBackgroundTransitionToken;
     private long launcherImageRequestToken;
     private string? launcherVisualRequestedGameId;
+    private string? launcherVisualRequestedPin;
+    private int checkingLauncherVisualGeneration = -1;
+    private bool launcherVisualPinActive;
     private int launcherVisualGeneration;
     private int launcherMotionPrimaryGeneration;
     private int launcherMotionSecondaryGeneration;
@@ -6568,20 +6571,18 @@ public sealed partial class MainPage : Page
     private void ApplySelectedAppearance(string gameId)
     {
         var customBackground = LauncherBackgroundSourceProjection.From(launcherState.Snapshot, gameId);
-        if (customBackground is null
-            && launcherState.Snapshot.Appearance.TryGetValue(gameId, out var saved)
-            && saved.BackgroundAnimationId is { } pinnedId
-            && launcherVisuals.TryLoadBackground(gameId, pinnedId) is { } pinned)
+        var isOfficial = customBackground is null && GameCatalog.TryGet(gameId, out _);
+        var pin = isOfficial && launcherState.Snapshot.Appearance.TryGetValue(gameId, out var saved)
+            ? saved.BackgroundAnimationId : null;
+        if (isOfficial && launcherVisualRequestedGameId == gameId && launcherVisualRequestedPin == pin)
         {
-            if (activeLauncherVisual?.GameId == gameId && activeLauncherVisual.Revision == pinnedId) return;
-            launcherVisualRequestedGameId = null;
-            launcherGalleryTimer.Stop();
-            ApplyLauncherVisual(pinned, ++launcherVisualGeneration);
+            if (pin is not null && checkingLauncherVisualGeneration != launcherVisualGeneration)
+                _ = LoadSelectedAppearanceAsync(gameId, pin, launcherVisualGeneration);
             return;
         }
-        var isOfficial = customBackground is null && GameCatalog.TryGet(gameId, out _);
-        if (isOfficial && launcherVisualRequestedGameId == gameId) return;
-        launcherVisualRequestedGameId = gameId;
+        launcherVisualRequestedGameId = isOfficial ? gameId : null;
+        launcherVisualRequestedPin = pin;
+        launcherVisualPinActive = false;
         var generation = ++launcherVisualGeneration;
         launcherGalleryTimer.Stop();
         activeLauncherVisual = null;
@@ -6589,20 +6590,9 @@ public sealed partial class MainPage : Page
         if (isOfficial)
         {
             launcherImageRequestToken++;
-            if (preloadedLauncherVisuals.TryGetValue(gameId, out var preloaded))
-            {
+            if (pin is null && preloadedLauncherVisuals.TryGetValue(gameId, out var preloaded))
                 ApplyLauncherVisual(preloaded, generation);
-            }
-            else if (launcherVisuals.TryLoadLastGood(gameId) is { } cached)
-            {
-                preloadedLauncherVisuals[gameId] = cached;
-                ApplyLauncherVisual(cached, generation);
-            }
-            else if (LauncherBackgroundSourceProjection.From(launcherState.Snapshot, gameId) is { } fallback)
-            {
-                PrepareLauncherImageBackground(fallback, generation, TimeSpan.FromMilliseconds(380));
-            }
-            if (pageLease is { } lease) StartLauncherVisualPreload(lease);
+            _ = LoadSelectedAppearanceAsync(gameId, pin, generation);
             return;
         }
 
@@ -6611,10 +6601,46 @@ public sealed partial class MainPage : Page
         BackgroundArtwork.Opacity = 1;
     }
 
+    private async Task LoadSelectedAppearanceAsync(string gameId, string? pin, int generation)
+    {
+        checkingLauncherVisualGeneration = generation;
+        try
+        {
+            var pinned = pin is null ? null : await Task.Run(() => launcherVisuals.TryLoadBackground(gameId, pin));
+            if (generation != launcherVisualGeneration) return;
+            if (pinned is not null)
+            {
+                launcherVisualPinActive = true;
+                ApplyLauncherVisual(pinned, generation);
+                return;
+            }
+            if (launcherVisualPinActive)
+            {
+                launcherVisualPinActive = false;
+                activeLauncherVisual = null;
+                pendingLauncherMotionBackground = null;
+                HideLauncherMotionBackgrounds();
+                SetBackgroundSource(null);
+            }
+            if (!preloadedLauncherVisuals.TryGetValue(gameId, out var fallback))
+            {
+                fallback = await Task.Run(() => launcherVisuals.TryLoadLastGood(gameId));
+                if (generation != launcherVisualGeneration) return;
+                if (fallback is not null) preloadedLauncherVisuals.TryAdd(gameId, fallback);
+            }
+            if (preloadedLauncherVisuals.TryGetValue(gameId, out var latest)) ApplyLauncherVisual(latest, generation);
+            if (pageLease is { } lease && (pin is null || launcherVisualPreloadTask is null)) StartLauncherVisualPreload(lease);
+        }
+        finally
+        {
+            if (checkingLauncherVisualGeneration == generation) checkingLauncherVisualGeneration = -1;
+        }
+    }
+
     private void StartLauncherVisualPreload(SessionUiLease lease)
     {
         if (launcherVisualPreloadTask is { IsCompleted: false }) return;
-        launcherVisualPreloadTask = launcherVisuals.RefreshAllAsync(selection =>
+        launcherVisualPreloadTask = Task.Run(() => launcherVisuals.RefreshAllAsync(selection =>
         {
             _ = DispatcherQueue.TryEnqueue(() =>
                 sessionUiLifetime.TryRun(lease, () =>
@@ -6622,12 +6648,12 @@ public sealed partial class MainPage : Page
                     preloadedLauncherVisuals[selection.GameId] = selection;
                     if (GameSelector?.SelectedItem is GameLauncherItem selected
                         && selected.Id == selection.GameId
-                        && !(launcherState.Snapshot.Appearance.TryGetValue(selected.Id, out var appearance)
-                            && launcherVisuals.TryLoadBackground(selected.Id, appearance.BackgroundAnimationId) is not null)
+                        && !launcherVisualPinActive
+                        && !(launcherVisualRequestedPin is not null && checkingLauncherVisualGeneration == launcherVisualGeneration)
                         && LauncherBackgroundSourceProjection.From(launcherState.Snapshot, selected.Id) is null)
                         ApplyLauncherVisual(selection, launcherVisualGeneration);
                 }));
-        }, lease.CancellationToken);
+        }, lease.CancellationToken));
     }
 
     private void ApplyLauncherVisual(LauncherVisualSelection selection, int generation)

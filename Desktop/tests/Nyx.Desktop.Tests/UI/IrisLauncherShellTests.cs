@@ -345,8 +345,8 @@ public sealed class IrisLauncherShellTests
 
         Assert.Contains("RefreshAllAsync", code, StringComparison.Ordinal);
         Assert.Contains("GameCatalog.TryGet(gameId", selectionHandler, StringComparison.Ordinal);
-        Assert.Contains("if (isOfficial && launcherVisualRequestedGameId == gameId) return;", selectionHandler, StringComparison.Ordinal);
-        Assert.Contains("PrepareLauncherImageBackground(fallback, generation", selectionHandler, StringComparison.Ordinal);
+        Assert.Matches(@"if \(isOfficial && launcherVisualRequestedGameId == gameId && launcherVisualRequestedPin == pin\)\s*\{\s*if \(pin is not null && checkingLauncherVisualGeneration != launcherVisualGeneration\)\s*_ = LoadSelectedAppearanceAsync\(gameId, pin, launcherVisualGeneration\);\s*return;", selectionHandler);
+        Assert.Contains("ApplyLauncherVisual(latest, generation)", selectionHandler, StringComparison.Ordinal);
         Assert.DoesNotContain("LauncherMotionBackground.Source = null", selectionHandler, StringComparison.Ordinal);
         Assert.DoesNotContain("SetBackgroundSource(\"ms-appx:///Assets/backgroundnyx.png\")", selectionHandler[..selectionHandler.IndexOf("HideLauncherMotionBackgrounds", StringComparison.Ordinal)], StringComparison.Ordinal);
         Assert.DoesNotContain("backgroundnyx.png", code, StringComparison.Ordinal);
@@ -393,16 +393,19 @@ public sealed class IrisLauncherShellTests
     public void Official_switch_keeps_the_previous_layer_until_cached_or_preloaded_art_is_ready()
     {
         var code = ReadAppFile("MainPage.xaml.cs");
-        var selectionHandler = Slice(code, "private void ApplySelectedAppearance", "private void StartLauncherVisualPreload");
-        var retire = selectionHandler.IndexOf("HideLauncherMotionBackgrounds();", StringComparison.Ordinal);
-        var preload = selectionHandler.IndexOf("preloadedLauncherVisuals.TryGetValue", StringComparison.Ordinal);
-        var cached = selectionHandler.IndexOf("launcherVisuals.TryLoadLastGood", StringComparison.Ordinal);
+        var selectionHandler = Slice(code, "private void ApplySelectedAppearance", "private async Task LoadSelectedAppearanceAsync");
+        var official = Slice(selectionHandler, "if (isOfficial)", "HideLauncherMotionBackgrounds();");
+        var cached = Slice(code, "private async Task LoadSelectedAppearanceAsync", "private void StartLauncherVisualPreload");
 
-        Assert.True(retire >= 0 && preload >= 0 && cached >= 0 && preload < retire && cached < retire);
+        Assert.Contains("ApplyLauncherVisual(preloaded, generation);", official, StringComparison.Ordinal);
+        Assert.Matches(@"LoadSelectedAppearanceAsync\(gameId, pin, generation\);\s*return;\s*\}", official);
+        Assert.DoesNotContain("SetBackgroundSource(", official, StringComparison.Ordinal);
+        Assert.Contains("SetBackgroundSource(customBackground);", selectionHandler, StringComparison.Ordinal);
+        Assert.Matches(@"await Task\.Run\(\(\) => launcherVisuals\.TryLoadLastGood\(gameId\)\);\s*if \(generation != launcherVisualGeneration\) return;", cached);
+        Assert.Contains("ApplyLauncherVisual(latest, generation);", cached, StringComparison.Ordinal);
         Assert.Contains("launcherImageRequestToken++;", selectionHandler, StringComparison.Ordinal);
         Assert.DoesNotContain("BackgroundArtwork.Source = null;", selectionHandler, StringComparison.Ordinal);
         Assert.DoesNotContain("BackgroundArtworkNext.Source = null;", selectionHandler, StringComparison.Ordinal);
-        Assert.Contains("PrepareLauncherImageBackground(fallback, generation", selectionHandler, StringComparison.Ordinal);
         Assert.DoesNotContain("hasVisibleBackground", code, StringComparison.Ordinal);
         Assert.Contains("requestToken != launcherImageRequestToken || generation != launcherVisualGeneration", code, StringComparison.Ordinal);
         Assert.Contains("if (!launcherMotionPaused && uiSettings.AnimationsEnabled) player.Play();", code, StringComparison.Ordinal);
