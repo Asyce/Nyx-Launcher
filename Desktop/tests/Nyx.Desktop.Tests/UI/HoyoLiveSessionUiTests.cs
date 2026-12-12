@@ -9,6 +9,22 @@ public sealed class HoyoLiveSessionUiTests
     private static readonly string WorkspaceRoot = FindWorkspaceRoot();
 
     [Fact]
+    public void Hoyo_refresh_reports_local_results_without_repeating_the_sync_prompt()
+    {
+        var manager = Slice(ReadAppFile("MainPage.xaml.cs"),
+            "private async Task ShowHoyoLabAccountManagerAsync",
+            "private void AutomaticDailyCheckInToggle_Click");
+        var refresh = Slice(manager, "refreshBuilds.Click +=", "RenderManagerSlots(preserveSelection: null)");
+        Assert.DoesNotContain("Use Sync & My HoYo to share the copy", refresh, StringComparison.Ordinal);
+        Assert.DoesNotContain("Do not remember", manager, StringComparison.Ordinal);
+        var confirmations = Regex.Matches(refresh, @"ReadStatus\.Completed => [^\r\n]+");
+        Assert.NotEmpty(confirmations);
+        Assert.All(confirmations,
+            match => Assert.Contains("on this PC", match.Value, StringComparison.Ordinal));
+        Assert.Contains("saved copy", manager, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void App_registers_production_adapters_for_all_five_rows()
     {
         var app = ReadAppFile("App.xaml.cs");
@@ -20,7 +36,8 @@ public sealed class HoyoLiveSessionUiTests
         Assert.Contains("[\"zzz\"] = new(", app, StringComparison.Ordinal);
         Assert.Contains("() => GetManualInstallRoot(\"zzz\")", app, StringComparison.Ordinal);
         Assert.Contains("() => GetHoyoRenderingMode(\"zzz\")", app, StringComparison.Ordinal);
-        Assert.Contains("\"hsr\" or \"zzz\" => HoyoSessions[game.Id]", app, StringComparison.Ordinal);
+        Assert.Contains("\"hsr\" or \"zzz\" or \"pp\" => HoyoSessions[game.Id]", app, StringComparison.Ordinal);
+        Assert.Contains("() => GetManualInstallRoot(\"pp\")", app, StringComparison.Ordinal);
         Assert.Contains("[\"wuwa\"] = new(", app, StringComparison.Ordinal);
         Assert.Contains("[\"ae\"] = new(", app, StringComparison.Ordinal);
         Assert.Contains("\"wuwa\" or \"ae\" => PublisherGameSessions[game.Id]", app, StringComparison.Ordinal);
@@ -48,21 +65,22 @@ public sealed class HoyoLiveSessionUiTests
     [Fact]
     public void Delayed_launch_admission_stays_bound_to_the_captured_game()
     {
-        var page = ReadAppFile("MainPage.xaml.cs");
+        var page = ReadAppFile("MainPage.xaml.cs").Replace("\r\n", "\n", StringComparison.Ordinal);
         var launch = Slice(page, "private async void LaunchButton_Click", "private async void WuWaAccountStatusToggle_Click");
         var admission = Slice(
             launch,
             "async cancellationToken =>",
-            "lease.CancellationToken);");
+            "},\n                lease.CancellationToken");
 
         Assert.Contains("var gameId = selected.Id;", launch, StringComparison.Ordinal);
         Assert.Contains("var admissionSnapshot = sessions.GetSnapshot(gameId);", admission, StringComparison.Ordinal);
         Assert.Contains("admissionSnapshot.Status is LocalGameStatus.Running", admission, StringComparison.Ordinal);
         Assert.Contains("sessions.RequestLaunchAsync(gameId, cancellationToken)", admission, StringComparison.Ordinal);
         Assert.DoesNotContain("gameSnapshot?.Status", launch, StringComparison.Ordinal);
-        Assert.True(
-            admission.IndexOf("sessions.GetSnapshot(gameId)", StringComparison.Ordinal)
-            < admission.IndexOf("sessions.RequestLaunchAsync(gameId", StringComparison.Ordinal));
+        var checkedAt = admission.IndexOf("sessions.GetSnapshot(gameId)", StringComparison.Ordinal);
+        var launchedAt = admission.IndexOf("sessions.RequestLaunchAsync(gameId", StringComparison.Ordinal);
+        var ownerBoundAt = admission.IndexOf("startedByNyx = result.Outcome is GameLaunchRequestOutcome.Accepted;", StringComparison.Ordinal);
+        Assert.True(checkedAt >= 0 && checkedAt < launchedAt && launchedAt < ownerBoundAt);
     }
 
     [Fact]
@@ -990,20 +1008,15 @@ public sealed class HoyoLiveSessionUiTests
     }
 
     [Fact]
-    public void Lower_action_region_reserves_two_line_status_height()
+    public void Dashboard_scrolls_independently_of_the_launch_controls()
     {
-        var xaml = Slice(
-            ReadAppFile("MainPage.xaml"),
-            "x:Name=\"LowerActionRegion\"",
-            "x:Name=\"LowerActionGrid\"");
-        var runtime = Slice(
-            ReadAppFile("MainPage.xaml.cs"),
-            "private void ApplyLowerActionLayout",
-            "private void ApplyCombinedStatusLayout");
-
-        Assert.True(
-            xaml.Contains("Height=\"304\"", StringComparison.Ordinal)
-            && runtime.Contains("LowerActionRegion.Height = Math.Max(profile.DeckHeight, 304);", StringComparison.Ordinal));
+        var xaml = System.Xml.Linq.XDocument.Parse(ReadAppFile("MainPage.xaml"));
+        System.Xml.Linq.XNamespace names = "http://schemas.microsoft.com/winfx/2006/xaml";
+        var viewport = xaml.Descendants().Single(element => (string?)element.Attribute(names + "Name") == "DashboardScrollViewer");
+        var launch = xaml.Descendants().Single(element => (string?)element.Attribute(names + "Name") == "LaunchStack");
+        Assert.Contains(viewport.Descendants(), element => (string?)element.Attribute(names + "Name") == "AccountAndToolsPanel");
+        Assert.DoesNotContain(launch.Ancestors(), element => element == viewport);
+        Assert.Equal("Auto", (string?)viewport.Attribute("VerticalScrollBarVisibility"));
     }
 
     [Fact]
@@ -1138,12 +1151,9 @@ public sealed class HoyoLiveSessionUiTests
         var buildsAt = controls.IndexOf("if ((gameId == \"gi\" && PublisherAccountService.GenshinBuildsAvailable)", StringComparison.Ordinal);
         Assert.True(buildsAt > 0);
         var existingControls = controls[..buildsAt];
-        var explorationAt = controls.IndexOf("if (gameId == \"gi\" && PublisherAccountService.GenshinExplorationAvailable)", StringComparison.Ordinal);
-        Assert.True(explorationAt > buildsAt);
-        var buildControls = controls[buildsAt..explorationAt];
         var eventsAt = controls.IndexOf("if ((gameId == \"gi\" && PublisherAccountService.GenshinEventsAvailable)", StringComparison.Ordinal);
-        Assert.True(eventsAt > explorationAt);
-        var explorationControls = controls[explorationAt..eventsAt];
+        Assert.True(eventsAt > buildsAt);
+        var buildControls = controls[buildsAt..eventsAt];
         var endgameAt = controls.IndexOf("if ((gameId == \"gi\" && PublisherAccountService.GenshinEndgameAvailable)", StringComparison.Ordinal);
         Assert.True(endgameAt > eventsAt);
         var eventControls = controls[eventsAt..endgameAt];
@@ -1153,10 +1163,7 @@ public sealed class HoyoLiveSessionUiTests
         var currencyWarsAt = controls.IndexOf("if (gameId == \"hsr\" && PublisherAccountService.HsrCurrencyWarsAvailable)", StringComparison.Ordinal);
         Assert.True(currencyWarsAt > arbitrationAt);
         var arbitrationControls = controls[arbitrationAt..currencyWarsAt];
-        var divergentUniverseAt = controls.IndexOf("if (gameId == \"hsr\" && PublisherAccountService.HsrDivergentUniverseAvailable)", StringComparison.Ordinal);
-        Assert.True(divergentUniverseAt > currencyWarsAt);
-        var currencyWarsControls = controls[currencyWarsAt..divergentUniverseAt];
-        var divergentUniverseControls = controls[divergentUniverseAt..];
+        var currencyWarsControls = controls[currencyWarsAt..];
         var content = Slice(manager, "var content = new StackPanel", "content.Children.Add(slots)");
         var apply = Slice(manager, "void ApplyCapabilityConsent", "void FailClosedCapabilityConsent");
         var reload = Slice(manager, "async Task ReloadCapabilityConsentAsync", "async Task RunManagerActionAsync");
@@ -1171,21 +1178,23 @@ public sealed class HoyoLiveSessionUiTests
 
         Assert.Equal(2, Regex.Matches(existingControls, "new ToggleSwitch").Count);
         Assert.Single(Regex.Matches(buildControls, "new ToggleSwitch"));
-        Assert.Single(Regex.Matches(explorationControls, "new ToggleSwitch"));
         Assert.Single(Regex.Matches(eventControls, "new ToggleSwitch"));
         Assert.Single(Regex.Matches(endgameControls, "new ToggleSwitch"));
         Assert.Single(Regex.Matches(arbitrationControls, "new ToggleSwitch"));
         Assert.Single(Regex.Matches(currencyWarsControls, "new ToggleSwitch"));
-        Assert.Single(Regex.Matches(divergentUniverseControls, "new ToggleSwitch"));
-        Assert.Equal(9, Regex.Matches(controls, "new ToggleSwitch").Count);
+        Assert.Equal(7, Regex.Matches(controls, "new ToggleSwitch").Count);
+        var sync = ReadAppFile("MainPage.HoyoSync.cs");
+        foreach (var retired in new[] { "Exploration", "DivergentUniverse", "Divergent Universe" })
+        {
+            Assert.DoesNotContain(retired, manager, StringComparison.OrdinalIgnoreCase);
+            Assert.DoesNotContain(retired, sync, StringComparison.OrdinalIgnoreCase);
+        }
         Assert.Contains("Remember Currency Wars", currencyWarsControls, StringComparison.Ordinal);
-        Assert.Contains("Remember Divergent Universe", divergentUniverseControls, StringComparison.Ordinal);
         Assert.Contains("HsrCurrencyWarsAvailable => true", ReadAppFile("PublisherAccountService.HsrCurrencyWars.cs"), StringComparison.Ordinal);
-        Assert.Contains("HsrDivergentUniverseAvailable => true", ReadAppFile("PublisherAccountService.HsrDivergentUniverse.cs"), StringComparison.Ordinal);
+        Assert.Contains("HsrDivergentUniverseAvailable => false", ReadAppFile("PublisherAccountService.HsrDivergentUniverse.cs"), StringComparison.Ordinal);
+        Assert.Contains("if (!HsrDivergentUniverseAvailable", ReadAppFile("PublisherAccountService.HsrDivergentUniverse.cs"), StringComparison.Ordinal);
         Assert.Contains("SetCapabilityConsentAsync(rememberCurrencyWars, HoyoLabGameBundleRules.CurrencyWars)", manager, StringComparison.Ordinal);
-        Assert.Contains("SetCapabilityConsentAsync(rememberDivergentUniverse, HoyoLabGameBundleRules.DivergentUniverse)", manager, StringComparison.Ordinal);
         Assert.Contains("publisherAccounts.RefreshHsrCurrencyWarsAsync(activeSlotId, binding, cancellationToken)", manager, StringComparison.Ordinal);
-        Assert.Contains("publisherAccounts.RefreshHsrDivergentUniverseAsync(activeSlotId, binding, cancellationToken)", manager, StringComparison.Ordinal);
         Assert.Contains("Remember Anomaly Arbitration", arbitrationControls, StringComparison.Ordinal);
         Assert.Contains("HsrArbitrationAvailable => true", ReadAppFile("PublisherAccountService.HsrArbitration.cs"), StringComparison.Ordinal);
         Assert.Contains("SetCapabilityConsentAsync(rememberArbitration, HoyoLabGameBundleRules.Arbitration)", manager, StringComparison.Ordinal);
@@ -1231,9 +1240,7 @@ public sealed class HoyoLiveSessionUiTests
         Assert.Contains("HoyoLabHsrEventsReadStatus.Completed", eventRefresh, StringComparison.Ordinal);
         Assert.Contains("publisherAccounts.RefreshGenshinEventsAsync(activeSlotId, binding, cancellationToken)", eventRefresh, StringComparison.Ordinal);
         Assert.Contains("HoyoLabGenshinEventsReadStatus.Completed", eventRefresh, StringComparison.Ordinal);
-        Assert.Contains("Remember Genshin exploration", explorationControls, StringComparison.Ordinal);
-        Assert.Contains("Refresh exploration", explorationControls, StringComparison.Ordinal);
-        Assert.Contains("GenshinExplorationAvailable => true", ReadAppFile("PublisherAccountService.GenshinExploration.cs"), StringComparison.Ordinal);
+        Assert.Contains("GenshinExplorationAvailable => false", ReadAppFile("PublisherAccountService.GenshinExploration.cs"), StringComparison.Ordinal);
         Assert.Contains("(gameId == \"hsr\" && PublisherAccountService.HsrBuildsAvailable)", buildControls, StringComparison.Ordinal);
         Assert.Contains("GenshinBuildsAvailable => true", File.ReadAllText(Path.Combine(
             WorkspaceRoot,
@@ -1252,7 +1259,7 @@ public sealed class HoyoLiveSessionUiTests
         Assert.Contains("Header = $\"Remember {gameName} {resourceName}\"", controls, StringComparison.Ordinal);
         Assert.Contains("Header = \"Remember Star Rail achievements\"", controls, StringComparison.Ordinal);
         Assert.Contains(
-            "These switches apply to the active HoYoLAB account, not the highlighted account. Turning one off removes only Nyx's extra remembered copy; the existing energy display and earlier achievement exports stay unchanged.",
+            "Only the active HoYoLAB account changes. Turning a switch off removes its saved copy. Energy and past exports stay.",
             controls,
             StringComparison.Ordinal);
         Assert.Contains("TextWrapping = TextWrapping.Wrap", controls, StringComparison.Ordinal);
@@ -1344,7 +1351,6 @@ public sealed class HoyoLiveSessionUiTests
             "rememberResources.IsOn",
             "rememberAchievements.IsOn",
             "rememberBuilds.IsOn",
-            "rememberExploration.IsOn",
             "rememberEvents.IsOn",
             "suppressCapabilityChanged = false",
             "UpdateManagerActionStates()");
@@ -1367,7 +1373,7 @@ public sealed class HoyoLiveSessionUiTests
         Assert.Contains("catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)", setter, StringComparison.Ordinal);
         Assert.Equal(2, Regex.Matches(setter, "catch \\(Exception\\)").Count);
         Assert.Equal(2, Regex.Matches(setter, "FailClosedCapabilityConsent\\(\\)").Count);
-        Assert.Equal(9, Regex.Matches(manager, "_ = SetCapabilityConsentAsync\\(").Count);
+        Assert.Equal(7, Regex.Matches(manager, "_ = SetCapabilityConsentAsync\\(").Count);
         Assert.Contains("if (completed && (!saved || gameBundle is null))", setter, StringComparison.Ordinal);
         Assert.Contains("the switch was reverted", setter, StringComparison.Ordinal);
         Assert.Contains("AutomationProperties.SetLiveSetting(managerStatus", manager, StringComparison.Ordinal);
@@ -1607,7 +1613,7 @@ public sealed class HoyoLiveSessionUiTests
 
         Assert.Contains("Header = \"Locally save Endfield login?\"", settings, StringComparison.Ordinal);
         Assert.Contains(
-            "Keeps your Endfield login saved on this PC. Turning it off removes saved Endfield passwords.",
+            "Turning this off deletes saved Endfield passwords from this PC.",
             settings,
             StringComparison.Ordinal);
         Assert.Contains("ClearSavedSkportPasswordsAsync()", settings, StringComparison.Ordinal);
@@ -1721,7 +1727,8 @@ public sealed class HoyoLiveSessionUiTests
         Assert.Contains("HorizontalContentAlignment = HorizontalAlignment.Stretch", page, StringComparison.Ordinal);
         Assert.Contains("VerticalScrollBarVisibility = ScrollBarVisibility.Auto", page, StringComparison.Ordinal);
         Assert.Contains("AutomationProperties.SetName(roles", page, StringComparison.Ordinal);
-        Assert.Contains("Nyx cannot show the code again", page, StringComparison.Ordinal);
+        Assert.Contains("Save this code before closing. Nyx won’t show it again.", page, StringComparison.Ordinal);
+        Assert.Contains("Without the code or a linked device, you can’t recover the cloud copy.", page, StringComparison.Ordinal);
     }
 
     private static string Slice(string text, string startMarker, string endMarker)

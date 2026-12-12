@@ -8,7 +8,7 @@ namespace Nyx.Desktop.Core.State;
 /// <summary>Versioned, user-owned launcher state. The record contains no process or UI state.</summary>
 public sealed record LauncherState
 {
-    public const int CurrentVersion = 7;
+    public const int CurrentVersion = 8;
 
     public int Version { get; init; } = CurrentVersion;
     public string SelectedGameId { get; init; } = "gi";
@@ -43,6 +43,7 @@ public sealed record OfficialGameLaunchOptions
                 ["gi"] = new(),
                 ["hsr"] = new(),
                 ["zzz"] = new(),
+                ["pp"] = new(),
                 ["wuwa"] = new(),
                 ["ae"] = new(),
             });
@@ -52,6 +53,7 @@ public sealed record GameAppearanceState
 {
     public string? IconPath { get; init; }
     public string? BackgroundPath { get; init; }
+    public string? BackgroundAnimationId { get; init; }
 }
 
 public sealed record ExportArmingState

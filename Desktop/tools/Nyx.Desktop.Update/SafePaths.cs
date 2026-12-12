@@ -164,10 +164,11 @@ public static class SafePaths
             throw new UpdateContractException("UnsafePath");
         }
 
-        using var chain = OpenBoundDirectoryChain(fullPath);
+        var sharingRetries = 12;
+        using var chain = OpenBoundDirectoryChain(fullPath, ref sharingRetries);
         checkpoint?.Invoke(SafeDeleteCheckpoint.RootOpened, fullPath);
         var discovered = 0;
-        DeleteBoundDirectory(chain.Target, ref discovered, checkpoint);
+        DeleteBoundDirectory(chain.Target, ref discovered, ref sharingRetries, checkpoint);
     }
 
     public static string AuditTreeWithoutLinks(string path)
@@ -203,13 +204,13 @@ public static class SafePaths
         return root;
     }
 
-    private static BoundDirectoryChain OpenBoundDirectoryChain(string fullPath)
+    private static BoundDirectoryChain OpenBoundDirectoryChain(string fullPath, ref int sharingRetries)
     {
         var handles = new List<BoundPathHandle>();
         try
         {
             var volumeRoot = Path.GetPathRoot(fullPath)!;
-            handles.Add(OpenBoundPath(volumeRoot, requireDirectory: true, allowDelete: false));
+            handles.Add(OpenBoundPath(volumeRoot, requireDirectory: true, allowDelete: false, ref sharingRetries));
             var current = volumeRoot;
             var segments = fullPath[volumeRoot.Length..].Split(
                 Path.DirectorySeparatorChar,
@@ -220,7 +221,7 @@ public static class SafePaths
                 handles.Add(OpenBoundPath(
                     current,
                     requireDirectory: true,
-                    allowDelete: index == segments.Length - 1));
+                    allowDelete: index == segments.Length - 1, ref sharingRetries));
             }
 
             return new BoundDirectoryChain(handles);
@@ -239,6 +240,7 @@ public static class SafePaths
     private static void DeleteBoundDirectory(
         BoundPathHandle directory,
         ref int discovered,
+        ref int sharingRetries,
         Action<SafeDeleteCheckpoint, string>? checkpoint)
     {
         if (++discovered > 100_000)
@@ -247,6 +249,7 @@ public static class SafePaths
         }
 
         checkpoint?.Invoke(SafeDeleteCheckpoint.BeforeDirectoryEnumeration, directory.Path);
+        var children = new List<string>();
         foreach (var child in Directory.EnumerateFileSystemEntries(directory.Path))
         {
             if (++discovered > 100_000)
@@ -254,38 +257,48 @@ public static class SafePaths
                 throw new UpdateContractException("TreeTooLarge");
             }
 
+            children.Add(child);
+        }
+
+        // Close the directory enumeration handle before deleting any child.
+        // The parent remains bound. Every name is reopened without following links.
+        foreach (var child in children)
+        {
             checkpoint?.Invoke(SafeDeleteCheckpoint.BeforeChildOpen, child);
-            using var boundChild = OpenBoundPath(child, requireDirectory: false, allowDelete: true);
+            using var boundChild = OpenBoundPath(child, requireDirectory: false, allowDelete: true, ref sharingRetries, checkpoint);
             checkpoint?.Invoke(SafeDeleteCheckpoint.ChildOpened, child);
 
             if (boundChild.IsDirectory)
             {
-                DeleteBoundDirectory(boundChild, ref discovered, checkpoint);
+                DeleteBoundDirectory(boundChild, ref discovered, ref sharingRetries, checkpoint);
                 continue;
             }
 
             checkpoint?.Invoke(SafeDeleteCheckpoint.BeforeEntryDelete, child);
-            DeleteOpenedHandle(boundChild.Handle);
+            DeleteOpenedHandle(boundChild.Handle, ref sharingRetries);
         }
 
         checkpoint?.Invoke(SafeDeleteCheckpoint.BeforeEntryDelete, directory.Path);
-        DeleteOpenedHandle(directory.Handle);
+        DeleteOpenedHandle(directory.Handle, ref sharingRetries);
     }
 
-    private static BoundPathHandle OpenBoundPath(string path, bool requireDirectory, bool allowDelete)
+    private static BoundPathHandle OpenBoundPath(string path, bool requireDirectory, bool allowDelete, ref int sharingRetries,
+        Action<SafeDeleteCheckpoint, string>? checkpoint = null)
     {
-        var handle = CreateFileW(
-            path,
-            FileReadAttributes | (allowDelete ? DeleteAccess : 0),
-            FileShare.Read | FileShare.Write,
-            0,
-            FileMode.Open,
-            FileFlagBackupSemantics | FileFlagOpenReparsePoint,
-            0);
-        if (handle.IsInvalid)
+        SafeFileHandle handle;
+        while (true)
         {
+            handle = CreateFileW(path, FileReadAttributes | (allowDelete ? DeleteAccess : 0),
+                FileShare.Read | FileShare.Write, 0, FileMode.Open, FileFlagBackupSemantics | FileFlagOpenReparsePoint, 0);
+            if (!handle.IsInvalid)
+            {
+                break;
+            }
+
+            var error = Marshal.GetLastPInvokeError();
             handle.Dispose();
-            throw new UpdateContractException("UnsafePath");
+            if (error is 32 or 33 && sharingRetries > 0) checkpoint?.Invoke(SafeDeleteCheckpoint.SharingRetry, path);
+            WaitForSharingRetry(error, ref sharingRetries);
         }
 
         if (!GetFileInformationByHandle(handle, out var information))
@@ -305,7 +318,21 @@ public static class SafePaths
         return new BoundPathHandle(path, handle, isDirectory);
     }
 
-    private static void DeleteOpenedHandle(SafeFileHandle handle)
+    private static void WaitForSharingRetry(int error, ref int remaining)
+    {
+        if (error is 32 or 33 && remaining > 0)
+        {
+            remaining--;
+            Thread.Sleep(50);
+            return;
+        }
+
+        var exception = new UpdateContractException(error is 32 or 33 ? "FileInUse" : "UnsafePath");
+        exception.Data["NativeErrorCode"] = error;
+        throw exception;
+    }
+
+    private static void DeleteOpenedHandle(SafeFileHandle handle, ref int sharingRetries)
     {
         var disposition = new FileDispositionInformationEx
         {
@@ -313,16 +340,13 @@ public static class SafePaths
                 | FileDispositionPosixSemantics
                 | FileDispositionIgnoreReadonlyAttribute,
         };
-        if (!SetFileInformationByHandle(
+        while (!SetFileInformationByHandle(
             handle,
             FileDispositionInfoEx,
             ref disposition,
             (uint)Marshal.SizeOf<FileDispositionInformationEx>()))
         {
-            var nativeError = Marshal.GetLastPInvokeError();
-            var exception = new UpdateContractException("UnsafePath");
-            exception.Data["NativeErrorCode"] = nativeError;
-            throw exception;
+            WaitForSharingRetry(Marshal.GetLastPInvokeError(), ref sharingRetries);
         }
     }
 
@@ -409,6 +433,7 @@ internal enum SafeDeleteCheckpoint
     RootOpened,
     BeforeDirectoryEnumeration,
     BeforeChildOpen,
+    SharingRetry,
     ChildOpened,
     BeforeEntryDelete,
 }

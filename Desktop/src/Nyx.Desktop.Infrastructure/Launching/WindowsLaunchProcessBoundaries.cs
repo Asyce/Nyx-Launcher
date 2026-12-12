@@ -698,6 +698,7 @@ public sealed class DotNetLaunchProcessStarter
         {
             "hsr" => "StarRail.exe",
             "zzz" => "ZenlessZoneZero.exe",
+            "pp" => "PetitPlanet.exe",
             _ => null,
         };
         if (expectedExecutableName is null
@@ -770,7 +771,7 @@ public sealed class DotNetLaunchProcessStarter
         IReadOnlyList<string> arguments) =>
         gameId switch
         {
-            "hsr" => HasAllowedArguments(arguments, fixedArgument: null),
+            "hsr" or "pp" => HasAllowedArguments(arguments, fixedArgument: null),
             "zzz" => HasAllowedArguments(arguments, "-force-d3d12"),
             _ => false,
         };

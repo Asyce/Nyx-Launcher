@@ -16,6 +16,7 @@ public sealed class LauncherBannersTransport : ILauncherBannersTransport, IDispo
     public const string ProductionV2Endpoint = "https://pengo.gg/dist/launcher-banners-v2.json";
     public const string ProductionCodesEndpoint = "https://pengo.gg/dist/launcher-codes-v1.json";
     public const string ProductionToolsEndpoint = "https://pengo.gg/dist/launcher-tools-v1.json";
+    public const string ProductionContentEndpoint = "https://pengo.gg/dist/launcher-content-v2.json";
     public const int MaximumManifestBytes = 2 * 1024 * 1024;
     public const int MaximumAssetBytes = 8 * 1024 * 1024;
     private readonly HttpClient client;
@@ -78,6 +79,7 @@ public sealed class LauncherBannersTransport : ILauncherBannersTransport, IDispo
                     || string.Equals(endpoint.AbsoluteUri, ProductionV2Endpoint, StringComparison.Ordinal)
                     || string.Equals(endpoint.AbsoluteUri, ProductionCodesEndpoint, StringComparison.Ordinal)
                     || string.Equals(endpoint.AbsoluteUri, ProductionToolsEndpoint, StringComparison.Ordinal)
+                    || string.Equals(endpoint.AbsoluteUri, ProductionContentEndpoint, StringComparison.Ordinal)
                 : IsApprovedManifestAssetEndpoint(endpoint);
             if (!approved) throw new InvalidOperationException(requireJson ? "Launcher manifest endpoint is not approved." : "Launcher asset endpoint is not approved.");
         }

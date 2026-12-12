@@ -21,6 +21,7 @@ public sealed class GameScreenshotFolderResolver
             ["gi"] = "ScreenShot",
             ["hsr"] = @"StarRail_Data\ScreenShots",
             ["zzz"] = "ScreenShot",
+            ["pp"] = "PhotoAlbum",
             ["wuwa"] = @"Wuthering Waves Game\Client\Saved\ScreenShot",
             ["ae"] = "Endfield",
         };

@@ -31,6 +31,7 @@ public sealed class LauncherBannersCache
     public string LastKnownGoodV2ManifestPath => Path.Combine(LastKnownGoodDirectory, "launcher-banners-v2.json");
     public string LastKnownGoodCodesPath => Path.Combine(LastKnownGoodDirectory, "launcher-codes-v1.json");
     public string LastKnownGoodToolsPath => Path.Combine(LastKnownGoodDirectory, "launcher-tools-v1.json");
+    public string LastKnownGoodContentPath => Path.Combine(LastKnownGoodDirectory, "launcher-content-v2.json");
 
     public string? TryResolveManagedAsset(LauncherBannersAsset asset)
     {
@@ -101,14 +102,16 @@ public sealed class LauncherBannersCache
         }
     }
 
-    public LauncherToolsManifest? TryLoadLastKnownGoodTools(DateTimeOffset observedAt)
+    public LauncherToolsManifest? TryLoadLastKnownGoodTools(DateTimeOffset observedAt, bool contentCatalog = false)
     {
         try
         {
-            if (!IsSafeOwnedCachePath(LastKnownGoodToolsPath, mustExist: true)) return null;
-            var payload = File.ReadAllBytes(LastKnownGoodToolsPath);
-            if (!IsSafeOwnedCachePath(LastKnownGoodToolsPath, mustExist: true)) return null;
-            return LauncherBannersManifestParser.ParseTools(payload, fallback: true, observedAt);
+            var path = contentCatalog ? LastKnownGoodContentPath : LastKnownGoodToolsPath;
+            if (!IsSafeOwnedCachePath(path, mustExist: true)) return null;
+            var payload = File.ReadAllBytes(path);
+            if (!IsSafeOwnedCachePath(path, mustExist: true)) return null;
+            var parsed = LauncherBannersManifestParser.ParseTools(payload, fallback: true, observedAt);
+            return parsed.SchemaVersion == (contentCatalog ? 2 : 1) ? parsed : null;
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or InvalidDataException or JsonException or ArgumentException)
         {
@@ -142,7 +145,7 @@ public sealed class LauncherBannersCache
         if (!ToolsMatch(parsed, manifest))
             throw new InvalidDataException("Launcher tools do not match their parsed content.");
         var existing = TryLoadLastKnownGoodTools(
-            DateTimeOffset.MaxValue - LauncherBannersManifestParser.MaximumFutureSkew);
+            DateTimeOffset.MaxValue - LauncherBannersManifestParser.MaximumFutureSkew, contentCatalog: manifest.SchemaVersion == 2);
         if (existing is not null)
         {
             if (manifest.GeneratedAt < existing.GeneratedAt)
@@ -154,7 +157,7 @@ public sealed class LauncherBannersCache
                 throw new InvalidDataException("Launcher tools generation did not advance.");
             }
         }
-        await AtomicWriteOwnedAsync(LastKnownGoodToolsPath, payload, cancellationToken).ConfigureAwait(false);
+        await AtomicWriteOwnedAsync(manifest.SchemaVersion == 2 ? LastKnownGoodContentPath : LastKnownGoodToolsPath, payload, cancellationToken).ConfigureAwait(false);
     }
 
     public async Task PromoteAsync(

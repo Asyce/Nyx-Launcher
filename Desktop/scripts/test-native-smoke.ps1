@@ -72,6 +72,7 @@ $gameNames = @(
     'Genshin Impact',
     'Honkai: Star Rail',
     'Zenless Zone Zero',
+    'Petit Planet',
     'Wuthering Waves',
     'Arknights: Endfield'
 )
@@ -186,10 +187,8 @@ function Stop-SmokeProcesses {
         }
         catch { }
     }
-    foreach ($process in @(Get-Process -Name $processNames -ErrorAction SilentlyContinue)) {
-        try { Stop-Process -Id $process.Id -Force -ErrorAction Stop }
-        catch { }
-    }
+    # Only the processes started by this run belong to the smoke test.
+    # An unrelated Nyx instance blocks restoration and must be left alone.
     $deadline = [DateTime]::UtcNow.AddSeconds(10)
     while (@(Get-Process -Name $processNames -ErrorAction SilentlyContinue).Count -ne 0 -and
         [DateTime]::UtcNow -lt $deadline) {
@@ -560,7 +559,8 @@ function Wait-Window {
         Assert-UiDeadline
         $window = [System.Windows.Automation.AutomationElement]::RootElement.FindFirst(
             [System.Windows.Automation.TreeScope]::Children, $condition)
-        if ($null -ne $window) { return $window }
+        if ($null -ne $window -and $window.Current.ProcessId -eq $script:appProcess.Id) { return $window }
+        if ($script:appProcess.HasExited) { Throw-SmokeFailure 'PRIMARY_INSTANCE_EXITED' }
         Start-Sleep -Milliseconds 200
     } while ([DateTime]::UtcNow -lt $deadline)
     Throw-SmokeFailure 'WINDOW_NOT_FOUND'
@@ -666,6 +666,12 @@ function Get-ModalContainer {
 function Send-SafeKey {
     param([Parameter(Mandatory)] [ValidateSet('Tab', 'ShiftTab', 'Enter', 'Escape')] [string] $Key)
     Assert-UiDeadline
+    $focused = [System.Windows.Automation.AutomationElement]::FocusedElement
+    if ($script:appProcess.HasExited -or $null -eq $focused -or
+        $focused.Current.ProcessId -ne $script:appProcess.Id -or
+        [NyxNativeSmokeCapture]::GetForegroundWindow() -ne $script:appProcess.MainWindowHandle) {
+        Throw-SmokeFailure 'FOREGROUND_WINDOW_CHANGED'
+    }
     $keys = @{ Tab = '{TAB}'; ShiftTab = '+{TAB}'; Enter = '{ENTER}'; Escape = '{ESC}' }
     [Windows.Forms.SendKeys]::SendWait($keys[$Key])
     Start-Sleep -Milliseconds 200
@@ -778,6 +784,9 @@ public static class NyxNativeSmokeCapture
     [DllImport("user32.dll")]
     [return: MarshalAs(UnmanagedType.Bool)]
     public static extern bool SetForegroundWindow(IntPtr window);
+
+    [DllImport("user32.dll")]
+    public static extern IntPtr GetForegroundWindow();
 }
 '@
 

@@ -5,14 +5,8 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     Title="Nyx - Pengo">
     <Grid Background="#05030B">
-        <Viewbox
-            HorizontalAlignment="Stretch"
-            VerticalAlignment="Stretch"
-            Stretch="Uniform">
-            <Grid
-                x:Name="FixedDesignSurface"
-                Width="1280"
-                Height="720"
+<Grid
+                x:Name="ResponsiveSurface"
                 Background="#05030B">
             <Frame x:Name="RootFrame" />
 
@@ -118,6 +112,5 @@
                 </StackPanel>
             </Grid>
             </Grid>
-        </Viewbox>
     </Grid>
 </Window>

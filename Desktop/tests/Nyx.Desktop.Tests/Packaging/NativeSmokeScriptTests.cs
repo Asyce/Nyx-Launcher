@@ -11,6 +11,19 @@ public sealed class NativeSmokeScriptTests
         FindDesktopRoot(), "tests", "Nyx.Desktop.StateWorker", "Program.cs");
 
     [Fact]
+    public void Native_smoke_covers_the_current_catalog_and_only_controls_its_own_process()
+    {
+        var source = File.ReadAllText(Script);
+        var list = Regex.Match(source, @"\$gameNames\s*=\s*@\(([^)]*)\)").Groups[1].Value;
+        var names = Regex.Matches(list, "'([^']+)'").Select(match => match.Groups[1].Value);
+        Assert.Equal(Nyx.Desktop.Core.Games.GameCatalog.All.Select(game => game.DisplayName), names);
+        Assert.DoesNotContain("Stop-Process", source, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("$window.Current.ProcessId -eq $script:appProcess.Id", source, StringComparison.Ordinal);
+        Assert.Contains("$focused.Current.ProcessId -ne $script:appProcess.Id", source, StringComparison.Ordinal);
+        Assert.Contains("FOREGROUND_WINDOW_CHANGED", source, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void Native_smoke_script_keeps_data_and_side_effect_boundaries_closed()
     {
         var source = File.ReadAllText(Script);

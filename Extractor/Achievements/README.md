@@ -179,12 +179,19 @@ python tools/verify_release.py target/release/pengo-achievements-launcher.exe
 ```
 
 The audit is pinned to cargo-audit 0.22.1 because the repository's Rust 1.86
-cannot install 0.22.2. The sole ignore is RUSTSEC-2023-0071: its vulnerable
-RSA operation is local packet decryption on the user's own computer, with no
-attacker-observable timing oracle here, and the advisory has no patched
-version. cargo-audit 0.22.1 already fails on vulnerabilities; `--deny warnings`
+cannot install 0.22.2. The sole exception is
+[RUSTSEC-2023-0071](https://rustsec.org/advisories/RUSTSEC-2023-0071.html).
+The local helper still uses RSA 0.9.10. The assessment assumes local
+decryption without a remotely observable timing interface. RSA 0.10.0
+contains a fix and requires Rust 1.87 or later. Revisit the toolchain
+and the parser together before retiring this exception. Keep recording
+the unfiltered result until then. cargo-audit 0.22.1 fails on vulnerabilities.
+The `--deny warnings` flag
 also fails unmaintained, unsound, or yanked findings, so it is not
-part of this narrower gate.
+part of this narrower gate. On dependency changes run `cargo audit --file Cargo.lock`
+as well. Record all outstanding advisories and yanked versions in the release
+review and reassess the RSA exception whenever its callers or execution
+environment change. The locked `pin-project-lite` is 0.2.19.
 
 The package build remaps source paths, verifies this exact release image, and
 records its SHA-256 in the generated package identity instead of relying on a

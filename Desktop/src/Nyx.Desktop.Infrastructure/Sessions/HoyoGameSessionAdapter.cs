@@ -47,9 +47,13 @@ public sealed class HoyoGameSessionAdapter : IGameSessionAdapter
         if (locateManualRoot is not null) ArgumentNullException.ThrowIfNull(identityAdapter);
 
         GameId = RequireSupportedGame(gameId);
-        var record = GameId == "hsr"
-            ? HoyoCurrentGameRecord.HsrGlobal
-            : HoyoCurrentGameRecord.ZzzGlobal;
+        var record = GameId switch
+        {
+            "hsr" => HoyoCurrentGameRecord.HsrGlobal,
+            "zzz" => HoyoCurrentGameRecord.ZzzGlobal,
+            "pp" => HoyoCurrentGameRecord.PetitPlanetGlobal,
+            _ => throw new ArgumentOutOfRangeException(nameof(gameId)),
+        };
         discover = () =>
         {
             var manual = locateManualRoot?.Invoke();
@@ -321,6 +325,7 @@ public sealed class HoyoGameSessionAdapter : IGameSessionAdapter
     {
         "hsr" => gameId,
         "zzz" => gameId,
+        "pp" => gameId,
         _ => throw new ArgumentOutOfRangeException(nameof(gameId), "Only HSR and ZZZ sessions are supported."),
     };
 

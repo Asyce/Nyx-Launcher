@@ -9,6 +9,7 @@ public sealed class HoyoGameIdentityAdapterTests
     [Theory]
     [InlineData("hsr", "Star Rail", "7.0.0")]
     [InlineData("zzz", null, "3.0.0")]
+    [InlineData("pp", null, "1.0.0")]
     [InlineData("zzz", "Zenless Zone Zero", "3.0.0")]
     public void Complete_fake_game_is_ready(string gameId, string? productName, string expectedVersion)
     {
@@ -292,6 +293,19 @@ public sealed class HoyoGameIdentityAdapterTests
         Assert.Equal(HoyoInspectionReason.ReparsePointFound, result.Reason);
     }
 
+    [Theory]
+    [InlineData("miHoYo\nOtherGame", "1.0.0", true, "COGNOSPHERE PTE. LTD.")]
+    [InlineData("miHoYo\nPetitPlanet", "0.95.2", true, "COGNOSPHERE PTE. LTD.")]
+    [InlineData("miHoYo\nPetitPlanet", "1.0.0", false, "COGNOSPHERE PTE. LTD.")]
+    [InlineData("miHoYo\nPetitPlanet", "1.0.0", true, "Other publisher")]
+    public void Petit_planet_rejects_other_games_beta_unsigned_and_wrong_publisher(
+        string identity, string version, bool signed, string publisher)
+    {
+        using var fixture = FakeHoyoGame.Create("pp", $"channel=1\nsub_channel=0\ncps=mihoyo\ngame_version={version}");
+        File.WriteAllText(Path.Combine(fixture.Root, "PetitPlanet_Data", "app.info"), identity);
+        Assert.NotEqual(HoyoInspectionStatus.Ready, fixture.CreateAdapter(signed, publisher).Inspect("pp", fixture.Root).Status);
+    }
+
     private static ExecutableMetadata DefaultMetadata(string? productName) =>
         new(true, "COGNOSPHERE PTE. LTD.", productName, null, "1.0.0.0");
 
@@ -312,6 +326,14 @@ public sealed class HoyoGameIdentityAdapterTests
             var root = Directory.CreateDirectory(Path.Combine(Path.GetTempPath(), $"nyx-hoyo-{Guid.NewGuid():N}"))
                 .FullName;
             var fixture = new FakeHoyoGame(root, gameId);
+            if (gameId == "pp")
+            {
+                File.WriteAllBytes(Path.Combine(root, "PetitPlanet.exe"), [1, 2, 3]);
+                Directory.CreateDirectory(Path.Combine(root, "PetitPlanet_Data"));
+                File.WriteAllText(Path.Combine(root, "PetitPlanet_Data", "app.info"), "miHoYo\nPetitPlanet");
+                File.WriteAllText(Path.Combine(root, "config.ini"), config ?? "channel=1\nsub_channel=0\ncps=mihoyo\ngame_version=1.0.0");
+                return fixture;
+            }
             var isHsr = gameId == "hsr";
             File.WriteAllBytes(Path.Combine(root, isHsr ? "StarRail.exe" : "ZenlessZoneZero.exe"), [1, 2, 3]);
             Directory.CreateDirectory(Path.Combine(root, isHsr ? "StarRail_Data" : "ZenlessZoneZero_Data"));

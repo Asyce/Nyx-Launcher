@@ -4,8 +4,8 @@ namespace Nyx_Desktop_App;
 
 public sealed partial class PublisherAccountService
 {
-    // Receiver support is deployed; saved per-account Remember choices still apply.
-    public static bool GenshinExplorationAvailable => true;
+    // Retired from the product; preserve saved snapshots and the legacy decoder for recovery.
+    public static bool GenshinExplorationAvailable => false;
 
     public async Task<HoyoLabGenshinExplorationReadResult> RefreshGenshinExplorationAsync(
         string expectedSlotId,

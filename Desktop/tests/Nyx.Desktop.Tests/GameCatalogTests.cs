@@ -5,9 +5,9 @@ namespace Nyx.Desktop.Tests;
 public sealed class GameCatalogTests
 {
     [Fact]
-    public void Catalog_contains_only_the_five_canonical_ids()
+    public void Catalog_contains_the_supported_launcher_games()
     {
-        Assert.Equal(["gi", "hsr", "zzz", "wuwa", "ae"], GameCatalog.All.Select(game => game.Id));
+        Assert.Equal(["gi", "hsr", "zzz", "pp", "wuwa", "ae"], GameCatalog.All.Select(game => game.Id));
     }
 
     [Theory]
@@ -16,6 +16,7 @@ public sealed class GameCatalogTests
     [InlineData("zzz", "HoYoPlay", "HoYoLAB", true, true, false, true, false, true, true)]
     [InlineData("wuwa", "KURO GAMES", "KURO GAMES", false, true, false, true, false, true, true)]
     [InlineData("ae", "GRYPHLINK", "SKPORT", true, false, false, true, false, true, true)]
+    [InlineData("pp", "HoYoPlay", null, false, false, false, false, false, true, true)]
     public void Catalog_contains_the_approved_capability_matrix(
         string gameId,
         string railProvider,

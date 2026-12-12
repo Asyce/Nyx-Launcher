@@ -4,8 +4,9 @@ namespace Nyx_Desktop_App;
 
 public sealed partial class PublisherAccountService
 {
-    // Independent opt-in capture; migrations never enable its consent.
-    public static bool HsrDivergentUniverseAvailable => true;
+    // Retired product feature. Keep the legacy snapshot/consent codecs so older
+    // backups remain recoverable, but expose no control or new capture path.
+    public static bool HsrDivergentUniverseAvailable => false;
 
     public async Task<HoyoLabHsrDivergentUniverseReadResult> RefreshHsrDivergentUniverseAsync(
         string expectedSlotId,

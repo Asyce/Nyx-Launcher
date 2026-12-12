@@ -193,7 +193,7 @@ internal sealed class UigfPullExportWriter(
         }
     }
 
-    private static void EnsureNoReparse(string path, bool requireDirectory)
+    internal static void EnsureNoReparse(string path, bool requireDirectory)
     {
         var current = Path.GetFullPath(path);
         var ancestors = new Stack<string>();

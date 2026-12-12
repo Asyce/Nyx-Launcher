@@ -85,7 +85,8 @@ public sealed class PengoWebToolsUiTests
         Assert.DoesNotContain("ContentDialog", handler, StringComparison.Ordinal);
         Assert.DoesNotContain("LaunchUriAsync", handler, StringComparison.Ordinal);
         Assert.Contains("public static bool IsApprovedOfficialTool", parser, StringComparison.Ordinal);
-        Assert.Contains("toolsEndpoint: new Uri(LauncherBannersTransport.ProductionToolsEndpoint)", app, StringComparison.Ordinal);
+        Assert.Contains("toolsEndpoint: new Uri(LauncherBannersTransport.ProductionContentEndpoint)", app, StringComparison.Ordinal);
+        Assert.Contains("bundledContentPayload: ReadBundledContent(bannerContentDirectory)", app, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -306,7 +307,9 @@ public sealed class PengoWebToolsUiTests
         Assert.DoesNotContain("ConfirmWorldButton", xaml + code, StringComparison.Ordinal);
         Assert.DoesNotContain("ConfirmHistoryButton", xaml + code, StringComparison.Ordinal);
         Assert.DoesNotContain("exportSignals", code, StringComparison.Ordinal);
-        Assert.Contains("Nyx continues automatically", code, StringComparison.Ordinal);
+        Assert.Contains("Open pull history in the game.", code, StringComparison.Ordinal);
+        Assert.Contains("Open Pull History in Endfield once.", code, StringComparison.Ordinal);
+        Assert.DoesNotContain("Nyx continues automatically", code, StringComparison.Ordinal);
         Assert.Contains("job.Pulls.ErrorCode", code, StringComparison.Ordinal);
         Assert.Contains("job.Achievements.ErrorCode", code, StringComparison.Ordinal);
         Assert.Contains("exports.Cancel(jobId)", code, StringComparison.Ordinal);

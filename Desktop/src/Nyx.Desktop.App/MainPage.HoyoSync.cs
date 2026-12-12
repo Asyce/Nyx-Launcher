@@ -24,7 +24,7 @@ public sealed partial class MainPage
         catch (OperationCanceledException) { }
         catch (Exception)
         {
-            HeroDescription.Text = "Sync controls could not open. No new sync was requested.";
+            HeroDescription.Text = "Couldn’t open sync settings.";
         }
     }
 
@@ -40,25 +40,23 @@ public sealed partial class MainPage
                 ? "Only remembered Resin, characters and equipped builds are shared. Full-bag inventory is not included."
                 : "Only remembered Resin is shared.";
         if (gameId == HoyoLabGameBundleRules.GenshinGameId
-            && (PublisherAccountService.GenshinExplorationAvailable || PublisherAccountService.GenshinEventsAvailable
+            && (PublisherAccountService.GenshinEventsAvailable
                 || PublisherAccountService.GenshinEndgameAvailable))
             sharedData = "Remembered Resin"
                 + (PublisherAccountService.GenshinBuildsAvailable ? ", characters and equipped builds" : string.Empty)
-                + (PublisherAccountService.GenshinExplorationAvailable ? ", exploration" : string.Empty)
                 + (PublisherAccountService.GenshinEventsAvailable ? ", event-calendar summaries" : string.Empty)
                 + (PublisherAccountService.GenshinEndgameAvailable ? ", Spiral Abyss records" : string.Empty)
                 + " are shared. Full-bag inventory and housing are not included.";
         if (gameId == HoyoLabGameBundleRules.GameId
             && (PublisherAccountService.HsrEventsAvailable || PublisherAccountService.HsrEndgameAvailable
-                || PublisherAccountService.HsrArbitrationAvailable || PublisherAccountService.HsrCurrencyWarsAvailable || PublisherAccountService.HsrDivergentUniverseAvailable))
+                || PublisherAccountService.HsrArbitrationAvailable || PublisherAccountService.HsrCurrencyWarsAvailable))
             sharedData = "Remembered resources and achievements"
                 + (PublisherAccountService.HsrBuildsAvailable ? ", characters and equipped builds" : string.Empty)
                 + (PublisherAccountService.HsrEventsAvailable ? ", event-calendar summaries" : string.Empty)
                 + (PublisherAccountService.HsrEndgameAvailable ? ", Forgotten Hall, Pure Fiction and Apocalyptic Shadow records" : string.Empty)
                 + (PublisherAccountService.HsrArbitrationAvailable ? ", Anomaly Arbitration records" : string.Empty)
                 + (PublisherAccountService.HsrCurrencyWarsAvailable ? ", Currency Wars records" : string.Empty)
-                + (PublisherAccountService.HsrDivergentUniverseAvailable ? ", Divergent Universe records" : string.Empty)
-                + (PublisherAccountService.HsrEndgameAvailable || PublisherAccountService.HsrArbitrationAvailable || PublisherAccountService.HsrCurrencyWarsAvailable || PublisherAccountService.HsrDivergentUniverseAvailable
+                + (PublisherAccountService.HsrEndgameAvailable || PublisherAccountService.HsrArbitrationAvailable || PublisherAccountService.HsrCurrencyWarsAvailable
                     ? " are shared. Full-bag inventory and other endgame modes are not included."
                     : " are shared. Full-bag inventory and full endgame battle records are not included.");
         if (gameId == HoyoLabGameBundleRules.ZzzGameId)
@@ -95,7 +93,7 @@ public sealed partial class MainPage
         var recoveryCode = new TextBox
         {
             Header = "Recovery code",
-            PlaceholderText = "Generate a code, or enter your existing NYX-HOYO code",
+            PlaceholderText = "Enter or generate a NYX-HOYO code",
             MaxLength = 128,
             IsSpellCheckEnabled = false,
             IsTextPredictionEnabled = false,
@@ -112,14 +110,14 @@ public sealed partial class MainPage
         };
         var optIn = new CheckBox
         {
-            Content = Note($"I want to save an encrypted {gameName} copy on Pengo. Automatic sync starts off."),
+            Content = Note($"Save an encrypted {gameName} copy on Pengo. Auto-sync starts off."),
         };
         var automatic = new CheckBox
         {
             Content = Note($"Automatically sync {gameName} on this PC"),
         };
         AutomationProperties.SetName(automatic, $"Automatically sync remembered {gameName} data on this PC");
-        var automaticHelp = Note("Sync after successful refreshes while Nyx is open. Resource-only sync is limited to once an hour; full data refreshes and Sync now are immediate. Other devices have their own switch.");
+        var automaticHelp = Note("While Nyx is open, resources sync up to once an hour. Full refreshes and Sync now are immediate. Applies to this PC only.");
         var generate = CreateHoyoLabManagerButton("Generate code", "Generate a private HoYo recovery code");
         var connect = CreateHoyoLabManagerButton("Enable & sync", $"Enable encrypted manual {gameName} sync");
         var syncNow = CreateHoyoLabManagerButton("Sync now", $"Sync {gameName} now");
@@ -156,9 +154,9 @@ public sealed partial class MainPage
 
         var content = new StackPanel { Spacing = 10 };
         content.Children.Add(status);
-        content.Children.Add(Note($"{sharedData} {otherGameName} and pull history are unchanged. Genshin achievement exports are separate and unchanged."));
+        content.Children.Add(Note($"{sharedData} Excludes {otherGameName}, pull history and Genshin achievement exports."));
         content.Children.Add(recoveryCode);
-        content.Children.Add(Note("Keep the code somewhere safe. Losing it and every remembered device makes the cloud copy unrecoverable. Nyx cannot show the code again after this window closes."));
+        content.Children.Add(Note("Save this code before closing. Nyx won’t show it again. Without the code or a linked device, you can’t recover the cloud copy."));
         content.Children.Add(optIn);
         var setup = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
         setup.Children.Add(generate);
@@ -218,7 +216,7 @@ public sealed partial class MainPage
             bundle = null;
             roles.Items.Clear();
             ClearConfirmation();
-            status.Text = "The account changed. Reopen this window before starting a new account action.";
+            status.Text = "Account changed. Reopen to continue.";
             message.Text = "Existing deletion requests can still be retried here.";
             Render();
         }
@@ -273,7 +271,7 @@ public sealed partial class MainPage
             }
             summary = contextInvalidated ? nextSummary with { Enabled = false, LastSyncedAt = null, AutomaticEnabled = false } : nextSummary;
             bundle = contextInvalidated ? null : nextBundle;
-            status.Text = contextInvalidated ? "The account changed. Reopen this window before a new account action."
+            status.Text = contextInvalidated ? "Account changed. Reopen to continue."
                 : !summary.Available ? "Saved sync status is unavailable. Nothing will be uploaded."
                 : summary.Enabled ? $"{(summary.AutomaticEnabled ? "Automatic sync on" : "Manual sync only")} · Last saved for this account: {summary.LastSyncedAt?.ToLocalTime().ToString("g") ?? "not yet"}"
                 : "Sync is off on this PC.";
@@ -494,23 +492,23 @@ public sealed partial class MainPage
     private static string HoyoSyncResultText(HoyoLabManualSyncStatus status, string gameId) => status switch
     {
         HoyoLabManualSyncStatus.Completed => "Finished. Check the saved status above.",
-        HoyoLabManualSyncStatus.Deferred => "No resource-only sync is due yet. Sync now is always available.",
-        HoyoLabManualSyncStatus.AutomaticSyncPaused => "Paused because this game's cloud copy is missing or contains deletions. Local snapshots are unchanged. Review My HoYo, then choose Sync now to create, merge or restore the copy and turn automatic sync back on if wanted.",
+        HoyoLabManualSyncStatus.Deferred => "Next resource sync isn’t due yet. Use Sync now to start early.",
+        HoyoLabManualSyncStatus.AutomaticSyncPaused => "Cloud data is missing or deleted. Sync paused. Local files are unchanged. Review My HoYo before using Sync now to restore or merge data.",
         HoyoLabManualSyncStatus.NotEnabled => "Choose a connected HoYoLAB account and enable manual sync first.",
         HoyoLabManualSyncStatus.NoLocalData => gameId == HoyoLabGameBundleRules.ZzzGameId
-            ? "No remembered ZZZ data is available. Select a ZZZ role and refresh its remembered data first."
+            ? "Select a ZZZ profile and refresh its data."
             : gameId == HoyoLabGameBundleRules.GenshinGameId
-            ? "No remembered Resin is available. Choose a region and enable the data you want to remember in Accounts."
-            : "No remembered Star Rail resources or completed achievements are available. Choose a region and enable the data you want to remember in Accounts.",
+            ? "No Resin data. Select a region and enable saving in Accounts."
+            : "No saved Star Rail resources or achievements. Choose a region and enable saving in Accounts.",
         HoyoLabManualSyncStatus.InvalidRecoveryCode => "That recovery code is not valid. Check it and try again.",
-        HoyoLabManualSyncStatus.Conflict => "The saved copies disagree, or newer data appeared during deletion. Nothing was forced over it. Review the other device or My HoYo before retrying.",
+        HoyoLabManualSyncStatus.Conflict => "Copies differ or changed during deletion. Check My HoYo or your other device before retrying.",
         HoyoLabManualSyncStatus.DeletionPending => "A deletion is still pending. Use Retry deletion before reconnecting this copy.",
-        HoyoLabManualSyncStatus.LocalStorageUnavailable => "Protected local data could not be read or saved. The action is not confirmed complete.",
-        HoyoLabManualSyncStatus.InvalidCloudData => "The cloud copy could not be safely opened. Check your recovery code; existing data was not replaced.",
+        HoyoLabManualSyncStatus.LocalStorageUnavailable => "Couldn’t access protected local data. Check the saved status.",
+        HoyoLabManualSyncStatus.InvalidCloudData => "Couldn’t open the cloud copy. Check your code. Existing data is unchanged.",
         HoyoLabManualSyncStatus.AuthenticationFailed => "This code no longer has access. Check whether it was changed or deleted on another device.",
-        HoyoLabManualSyncStatus.NetworkUnavailable or HoyoLabManualSyncStatus.TimedOut => "Pengo could not be reached. Any saved deletion request remains pending; retry when online.",
+        HoyoLabManualSyncStatus.NetworkUnavailable or HoyoLabManualSyncStatus.TimedOut => "Pengo unreachable. Pending deletions are saved. Retry when online.",
         HoyoLabManualSyncStatus.RateLimited => "Pengo asked Nyx to wait. Try again later.",
-        HoyoLabManualSyncStatus.TooLarge => "This copy is too large to sync. Nothing was silently cut out.",
+        HoyoLabManualSyncStatus.TooLarge => "Too large to sync. The full copy is intact.",
         _ => "Canceled. Check the saved status before retrying.",
     };
 }

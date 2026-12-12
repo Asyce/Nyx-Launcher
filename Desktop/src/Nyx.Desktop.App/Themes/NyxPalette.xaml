@@ -23,8 +23,8 @@
     <SolidColorBrush x:Key="GlassDeckBrush" Color="#E0161127" />
     <SolidColorBrush x:Key="SettingsSurfaceBrush" Color="#FF141024" />
     <SolidColorBrush x:Key="ReadingSurfaceBrush" Color="#C0100C1C" />
-    <SolidColorBrush x:Key="LauncherUiBackdropBrush" Color="#C8100C1C" />
-    <SolidColorBrush x:Key="LauncherInfoSurfaceBrush" Color="#BC100C1C" />
+    <SolidColorBrush x:Key="LauncherUiBackdropBrush" Color="#E8120D1D" />
+    <SolidColorBrush x:Key="LauncherInfoSurfaceBrush" Color="#E8120D1D" />
     <SolidColorBrush x:Key="DeckBorderBrush" Color="#60B8A6FF" />
     <SolidColorBrush x:Key="SelectionBrush" Color="{StaticResource NyxIrisColor}" />
     <SolidColorBrush x:Key="FocusPrimaryBrush" Color="{StaticResource NyxIrisColor}" />

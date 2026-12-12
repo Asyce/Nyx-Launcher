@@ -210,7 +210,7 @@ public sealed record LauncherToolsManifest
         DateTimeOffset generatedAt,
         IReadOnlyList<LauncherOfficialTool> tools)
     {
-        if (schemaVersion != 1) throw new ArgumentOutOfRangeException(nameof(schemaVersion));
+        if (schemaVersion is not (1 or 2)) throw new ArgumentOutOfRangeException(nameof(schemaVersion));
         var copy = (tools ?? throw new ArgumentNullException(nameof(tools))).ToArray();
         if (copy.Any(static tool => tool is null)) throw new InvalidDataException("Launcher tools cannot contain null entries.");
         SchemaVersion = schemaVersion;
