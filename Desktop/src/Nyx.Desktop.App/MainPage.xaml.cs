@@ -1578,8 +1578,8 @@ public sealed partial class MainPage : Page
             {
                 Header = $"Remember {gameName} {resourceName}",
                 IsEnabled = false,
-                OnContent = "Remember",
-                OffContent = "Do not remember",
+                OnContent = "On",
+                OffContent = "Off",
             };
             AutomationProperties.SetName(
                 rememberResources,
@@ -1593,8 +1593,8 @@ public sealed partial class MainPage : Page
                 {
                     Header = "Remember Star Rail achievements",
                     IsEnabled = false,
-                    OnContent = "Remember",
-                    OffContent = "Do not remember",
+                    OnContent = "On",
+                    OffContent = "Off",
                 };
                 AutomationProperties.SetName(
                     rememberAchievements,
@@ -1623,8 +1623,8 @@ public sealed partial class MainPage : Page
                 {
                     Header = $"Remember {gameName} characters & equipped builds",
                     IsEnabled = false,
-                    OnContent = "Remember",
-                    OffContent = "Do not remember",
+                    OnContent = "On",
+                    OffContent = "Off",
                 };
                 AutomationProperties.SetName(rememberBuilds, $"Remember {gameName} characters and equipped builds for the active HoYoLAB account");
                 AutomationProperties.SetHelpText(rememberBuilds, gameId == "zzz"
@@ -1643,8 +1643,8 @@ public sealed partial class MainPage : Page
                 {
                     Header = $"Remember {gameName} event calendar",
                     IsEnabled = false,
-                    OnContent = "Remember",
-                    OffContent = "Do not remember",
+                    OnContent = "On",
+                    OffContent = "Off",
                 };
                 AutomationProperties.SetName(rememberEvents, $"Remember {gameName} event calendar for the active HoYoLAB account");
                 AutomationProperties.SetHelpText(rememberEvents, "Includes event timing, advertised rewards and progress summaries from HoYoLAB. Full endgame battle records and wish banners are not included.");
@@ -1660,8 +1660,8 @@ public sealed partial class MainPage : Page
                 {
                     Header = gameId switch { "gi" => "Remember Spiral Abyss records", "zzz" => "Remember Shiyu Defense records", _ => "Remember Star Rail challenge records" },
                     IsEnabled = false,
-                    OnContent = "Remember",
-                    OffContent = "Do not remember",
+                    OnContent = "On",
+                    OffContent = "Off",
                 };
                 AutomationProperties.SetName(rememberEndgame, gameId == "zzz"
                     ? "Remember Shiyu Defense records for the active HoYoLAB account"
@@ -1687,8 +1687,8 @@ public sealed partial class MainPage : Page
                 {
                     Header = "Remember Anomaly Arbitration",
                     IsEnabled = false,
-                    OnContent = "Remember",
-                    OffContent = "Do not remember",
+                    OnContent = "On",
+                    OffContent = "Off",
                 };
                 AutomationProperties.SetName(rememberArbitration, "Remember Anomaly Arbitration for the active HoYoLAB account");
                 AutomationProperties.SetHelpText(rememberArbitration,
@@ -1704,8 +1704,8 @@ public sealed partial class MainPage : Page
                 {
                     Header = "Remember Currency Wars",
                     IsEnabled = false,
-                    OnContent = "Remember",
-                    OffContent = "Do not remember",
+                    OnContent = "On",
+                    OffContent = "Off",
                 };
                 AutomationProperties.SetName(rememberCurrencyWars, "Remember Currency Wars for the active HoYoLAB account");
                 AutomationProperties.SetHelpText(rememberCurrencyWars,
@@ -2254,14 +2254,14 @@ public sealed partial class MainPage : Page
                         var zzzResult = await publisherAccounts.RefreshZzzBuildsAsync(activeSlotId, binding, cancellationToken);
                         managerStatus.Text = zzzResult.Status switch
                         {
-                            HoyoLabZzzBuildReadStatus.Completed => $"Remembered {zzzResult.Snapshot!.Data.GetProperty("avatars").GetArrayLength()} Agents and their equipped builds. Use Sync & My HoYo to share the copy.",
-                            HoyoLabZzzBuildReadStatus.LoginRequired => "Sign in to HoYoLAB, then refresh again. The previous copy is unchanged.",
+                            HoyoLabZzzBuildReadStatus.Completed => $"Saved {zzzResult.Snapshot!.Data.GetProperty("avatars").GetArrayLength()} Agents and their equipped gear on this PC.",
+                            HoyoLabZzzBuildReadStatus.LoginRequired => "Sign in to HoYoLAB and retry. Saved data unchanged.",
                             HoyoLabZzzBuildReadStatus.NotEnabled => "Select an active ZZZ region and turn on Remember characters & equipped builds first.",
-                            HoyoLabZzzBuildReadStatus.Canceled => "Refresh canceled. No partial build copy was saved.",
-                            HoyoLabZzzBuildReadStatus.TimedOut => "Refresh timed out. Try again; the previous copy is unchanged.",
-                            HoyoLabZzzBuildReadStatus.TooLarge => "This build copy exceeds Nyx's supported size. The previous copy is unchanged.",
-                            HoyoLabZzzBuildReadStatus.LocalStorageUnavailable => "Nyx could not save the build copy. The previous copy is unchanged.",
-                            _ => "Nyx could not complete this refresh. Check the selected HoYoLAB region and try again; the previous copy is unchanged.",
+                            HoyoLabZzzBuildReadStatus.Canceled => "Refresh canceled. Saved data unchanged.",
+                            HoyoLabZzzBuildReadStatus.TimedOut => "Refresh timed out. Saved data unchanged. Try again.",
+                            HoyoLabZzzBuildReadStatus.TooLarge => "The build file is too large. Saved data unchanged.",
+                            HoyoLabZzzBuildReadStatus.LocalStorageUnavailable => "Couldn’t save the build file. Saved data unchanged.",
+                            _ => "Check your HoYoLAB region and retry. Saved data unchanged.",
                         };
                         return;
                     }
@@ -2270,28 +2270,28 @@ public sealed partial class MainPage : Page
                         var hsrResult = await publisherAccounts.RefreshHsrBuildsAsync(activeSlotId, binding, cancellationToken);
                         managerStatus.Text = hsrResult.Status switch
                         {
-                            HoyoLabHsrBuildReadStatus.Completed => $"Remembered {hsrResult.Snapshot!.Characters.GetArrayLength()} characters and their equipped builds. Use Sync & My HoYo to share the copy.",
-                            HoyoLabHsrBuildReadStatus.LoginRequired => "Sign in to HoYoLAB, then refresh again. The previous copy is unchanged.",
+                            HoyoLabHsrBuildReadStatus.Completed => $"Saved {hsrResult.Snapshot!.Characters.GetArrayLength()} characters and their equipped gear on this PC.",
+                            HoyoLabHsrBuildReadStatus.LoginRequired => "Sign in to HoYoLAB and retry. Saved data unchanged.",
                             HoyoLabHsrBuildReadStatus.NotEnabled => "Select an active Star Rail region and turn on Remember characters & equipped builds first.",
-                            HoyoLabHsrBuildReadStatus.Canceled => "Refresh canceled. No partial build copy was saved.",
-                            HoyoLabHsrBuildReadStatus.TimedOut => "Refresh timed out. Try again; the previous copy is unchanged.",
-                            HoyoLabHsrBuildReadStatus.TooLarge => "This build copy exceeds Nyx's supported size. The previous copy is unchanged.",
-                            HoyoLabHsrBuildReadStatus.LocalStorageUnavailable => "Nyx could not save the build copy. The previous copy is unchanged.",
-                            _ => $"Nyx could not complete this refresh ({hsrResult.Diagnostic ?? "reader-session"}). The previous copy is unchanged.",
+                            HoyoLabHsrBuildReadStatus.Canceled => "Refresh canceled. Saved data unchanged.",
+                            HoyoLabHsrBuildReadStatus.TimedOut => "Refresh timed out. Saved data unchanged. Try again.",
+                            HoyoLabHsrBuildReadStatus.TooLarge => "The build file is too large. Saved data unchanged.",
+                            HoyoLabHsrBuildReadStatus.LocalStorageUnavailable => "Couldn’t save the build file. Saved data unchanged.",
+                            _ => $"Refresh failed ({hsrResult.Diagnostic ?? "reader-session"}). Saved data unchanged.",
                         };
                         return;
                     }
                     var result = await publisherAccounts.RefreshGenshinBuildsAsync(activeSlotId, binding, cancellationToken);
                     managerStatus.Text = result.Status switch
                     {
-                        HoyoLabGenshinBuildReadStatus.Completed => $"Remembered {result.Snapshot!.Characters.GetArrayLength()} characters and their equipped builds. Use Sync & My HoYo to share the copy.",
-                        HoyoLabGenshinBuildReadStatus.LoginRequired => "Sign in to HoYoLAB, then refresh again. The previous copy is unchanged.",
+                        HoyoLabGenshinBuildReadStatus.Completed => $"Saved {result.Snapshot!.Characters.GetArrayLength()} characters and their equipped gear on this PC.",
+                        HoyoLabGenshinBuildReadStatus.LoginRequired => "Sign in to HoYoLAB and retry. Saved data unchanged.",
                         HoyoLabGenshinBuildReadStatus.NotEnabled => "Select an active Genshin region and turn on Remember characters & equipped builds first.",
-                        HoyoLabGenshinBuildReadStatus.Canceled => "Refresh canceled. No partial build copy was saved.",
-                        HoyoLabGenshinBuildReadStatus.TimedOut => "Refresh timed out. Try again; the previous copy is unchanged.",
-                        HoyoLabGenshinBuildReadStatus.TooLarge => "This build copy exceeds Nyx's supported size. The previous copy is unchanged.",
-                        HoyoLabGenshinBuildReadStatus.LocalStorageUnavailable => "Nyx could not save the build copy. The previous copy is unchanged.",
-                        _ => $"Nyx could not complete this refresh ({result.Diagnostic ?? "reader-session"}). The previous copy is unchanged.",
+                        HoyoLabGenshinBuildReadStatus.Canceled => "Refresh canceled. Saved data unchanged.",
+                        HoyoLabGenshinBuildReadStatus.TimedOut => "Refresh timed out. Saved data unchanged. Try again.",
+                        HoyoLabGenshinBuildReadStatus.TooLarge => "The build file is too large. Saved data unchanged.",
+                        HoyoLabGenshinBuildReadStatus.LocalStorageUnavailable => "Couldn’t save the build file. Saved data unchanged.",
+                        _ => $"Refresh failed ({result.Diagnostic ?? "reader-session"}). Saved data unchanged.",
                     };
                 }, selectedSlotId);
             };
@@ -2317,28 +2317,28 @@ public sealed partial class MainPage : Page
                         var hsrResult = await publisherAccounts.RefreshHsrEventsAsync(activeSlotId, binding, cancellationToken);
                         managerStatus.Text = hsrResult.Status switch
                         {
-                            HoyoLabHsrEventsReadStatus.Completed => "Remembered Star Rail events. Use Sync & My HoYo to share the copy.",
-                            HoyoLabHsrEventsReadStatus.LoginRequired => "Sign in to HoYoLAB, then refresh again. The previous copy is unchanged.",
+                            HoyoLabHsrEventsReadStatus.Completed => "Saved Star Rail events on this PC.",
+                            HoyoLabHsrEventsReadStatus.LoginRequired => "Sign in to HoYoLAB and retry. Saved data unchanged.",
                             HoyoLabHsrEventsReadStatus.NotEnabled => "Select an active Star Rail region and turn on Remember event calendar first.",
-                            HoyoLabHsrEventsReadStatus.Canceled => "Refresh canceled. No partial events copy was saved.",
-                            HoyoLabHsrEventsReadStatus.TimedOut => "Refresh timed out. Try again; the previous copy is unchanged.",
-                            HoyoLabHsrEventsReadStatus.TooLarge => "This events copy exceeds Nyx's supported size. The previous copy is unchanged.",
-                            HoyoLabHsrEventsReadStatus.LocalStorageUnavailable => "Nyx could not save the events copy. The previous copy is unchanged.",
-                            _ => $"Nyx could not complete this refresh ({hsrResult.Diagnostic ?? "reader-session"}). The previous copy is unchanged.",
+                            HoyoLabHsrEventsReadStatus.Canceled => "Refresh canceled. Saved data unchanged.",
+                            HoyoLabHsrEventsReadStatus.TimedOut => "Refresh timed out. Saved data unchanged. Try again.",
+                            HoyoLabHsrEventsReadStatus.TooLarge => "The event file is too large. Saved data unchanged.",
+                            HoyoLabHsrEventsReadStatus.LocalStorageUnavailable => "Couldn’t save the event file. Saved data unchanged.",
+                            _ => $"Refresh failed ({hsrResult.Diagnostic ?? "reader-session"}). Saved data unchanged.",
                         };
                         return;
                     }
                     var result = await publisherAccounts.RefreshGenshinEventsAsync(activeSlotId, binding, cancellationToken);
                     managerStatus.Text = result.Status switch
                     {
-                        HoyoLabGenshinEventsReadStatus.Completed => "Remembered Genshin events. Use Sync & My HoYo to share the copy.",
-                        HoyoLabGenshinEventsReadStatus.LoginRequired => "Sign in to HoYoLAB, then refresh again. The previous copy is unchanged.",
+                        HoyoLabGenshinEventsReadStatus.Completed => "Saved Genshin events on this PC.",
+                        HoyoLabGenshinEventsReadStatus.LoginRequired => "Sign in to HoYoLAB and retry. Saved data unchanged.",
                         HoyoLabGenshinEventsReadStatus.NotEnabled => "Select an active Genshin region and turn on Remember Genshin event calendar first.",
-                        HoyoLabGenshinEventsReadStatus.Canceled => "Refresh canceled. No partial events copy was saved.",
-                        HoyoLabGenshinEventsReadStatus.TimedOut => "Refresh timed out. Try again; the previous copy is unchanged.",
-                        HoyoLabGenshinEventsReadStatus.TooLarge => "This events copy exceeds Nyx's supported size. The previous copy is unchanged.",
-                        HoyoLabGenshinEventsReadStatus.LocalStorageUnavailable => "Nyx could not save the events copy. The previous copy is unchanged.",
-                        _ => "Nyx could not complete this refresh. Check the selected HoYoLAB region and try again; the previous copy is unchanged.",
+                        HoyoLabGenshinEventsReadStatus.Canceled => "Refresh canceled. Saved data unchanged.",
+                        HoyoLabGenshinEventsReadStatus.TimedOut => "Refresh timed out. Saved data unchanged. Try again.",
+                        HoyoLabGenshinEventsReadStatus.TooLarge => "The event file is too large. Saved data unchanged.",
+                        HoyoLabGenshinEventsReadStatus.LocalStorageUnavailable => "Couldn’t save the event file. Saved data unchanged.",
+                        _ => "Check your HoYoLAB region and retry. Saved data unchanged.",
                     };
                 }, selectedSlotId);
             };
@@ -2362,14 +2362,14 @@ public sealed partial class MainPage : Page
                         var zzzResult = await publisherAccounts.RefreshZzzEndgameAsync(activeSlotId, binding, cancellationToken);
                         managerStatus.Text = zzzResult.Status switch
                         {
-                            HoyoLabZzzEndgameReadStatus.Completed => "Remembered current and previous Shiyu Defense Fourth/Fifth Frontier records. Use Sync & My HoYo to share the copy.",
-                            HoyoLabZzzEndgameReadStatus.LoginRequired => "Sign in to HoYoLAB, then refresh again. The previous copy is unchanged.",
+                            HoyoLabZzzEndgameReadStatus.Completed => "Saved both periods of Shiyu Defense (Frontiers 4 and 5) on this PC.",
+                            HoyoLabZzzEndgameReadStatus.LoginRequired => "Sign in to HoYoLAB and retry. Saved data unchanged.",
                             HoyoLabZzzEndgameReadStatus.NotEnabled => "Select an active ZZZ region and turn on Remember Shiyu Defense records first.",
-                            HoyoLabZzzEndgameReadStatus.Canceled => "Refresh canceled. No partial Shiyu copy was saved.",
-                            HoyoLabZzzEndgameReadStatus.TimedOut => "Refresh timed out. Try again; the previous copy is unchanged.",
-                            HoyoLabZzzEndgameReadStatus.TooLarge => "This Shiyu copy exceeds Nyx's supported size. The previous copy is unchanged.",
-                            HoyoLabZzzEndgameReadStatus.LocalStorageUnavailable => "Nyx could not save the Shiyu copy. The previous copy is unchanged.",
-                            _ => "Nyx could not complete this refresh. Check the selected HoYoLAB region and try again; the previous copy is unchanged.",
+                            HoyoLabZzzEndgameReadStatus.Canceled => "Refresh canceled. Saved data unchanged.",
+                            HoyoLabZzzEndgameReadStatus.TimedOut => "Refresh timed out. Saved data unchanged. Try again.",
+                            HoyoLabZzzEndgameReadStatus.TooLarge => "The Shiyu Defense file is too large. Saved data unchanged.",
+                            HoyoLabZzzEndgameReadStatus.LocalStorageUnavailable => "Couldn’t save the Shiyu Defense file. Saved data unchanged.",
+                            _ => "Check your HoYoLAB region and retry. Saved data unchanged.",
                         };
                         return;
                     }
@@ -2378,28 +2378,28 @@ public sealed partial class MainPage : Page
                         var hsrResult = await publisherAccounts.RefreshHsrEndgameAsync(activeSlotId, binding, cancellationToken);
                         managerStatus.Text = hsrResult.Status switch
                         {
-                            HoyoLabHsrEndgameReadStatus.Completed => "Remembered current and previous Forgotten Hall, Pure Fiction and Apocalyptic Shadow periods. Use Sync & My HoYo to share the copy.",
-                            HoyoLabHsrEndgameReadStatus.LoginRequired => "Sign in to HoYoLAB, then refresh again. The previous copy is unchanged.",
+                            HoyoLabHsrEndgameReadStatus.Completed => "Saved current and previous Star Rail challenges on this PC.",
+                            HoyoLabHsrEndgameReadStatus.LoginRequired => "Sign in to HoYoLAB and retry. Saved data unchanged.",
                             HoyoLabHsrEndgameReadStatus.NotEnabled => "Select an active Star Rail region and turn on Remember Star Rail challenge records first.",
-                            HoyoLabHsrEndgameReadStatus.Canceled => "Refresh canceled. No partial challenge copy was saved.",
-                            HoyoLabHsrEndgameReadStatus.TimedOut => "Refresh timed out. Try again; the previous copy is unchanged.",
-                            HoyoLabHsrEndgameReadStatus.TooLarge => "This challenge copy exceeds Nyx's supported size. The previous copy is unchanged.",
-                            HoyoLabHsrEndgameReadStatus.LocalStorageUnavailable => "Nyx could not save the challenge copy. The previous copy is unchanged.",
-                            _ => $"Nyx could not complete this refresh ({hsrResult.Diagnostic ?? "reader-session"}). The previous copy is unchanged.",
+                            HoyoLabHsrEndgameReadStatus.Canceled => "Refresh canceled. Saved data unchanged.",
+                            HoyoLabHsrEndgameReadStatus.TimedOut => "Refresh timed out. Saved data unchanged. Try again.",
+                            HoyoLabHsrEndgameReadStatus.TooLarge => "The challenge file is too large. Saved data unchanged.",
+                            HoyoLabHsrEndgameReadStatus.LocalStorageUnavailable => "Couldn’t save the challenge file. Saved data unchanged.",
+                            _ => $"Refresh failed ({hsrResult.Diagnostic ?? "reader-session"}). Saved data unchanged.",
                         };
                         return;
                     }
                     var result = await publisherAccounts.RefreshGenshinEndgameAsync(activeSlotId, binding, cancellationToken);
                     managerStatus.Text = result.Status switch
                     {
-                        HoyoLabGenshinEndgameReadStatus.Completed => "Remembered both available Spiral Abyss periods. Use Sync & My HoYo to share the copy.",
-                        HoyoLabGenshinEndgameReadStatus.LoginRequired => "Sign in to HoYoLAB, then refresh again. The previous copy is unchanged.",
+                        HoyoLabGenshinEndgameReadStatus.Completed => "Saved both Spiral Abyss periods on this PC.",
+                        HoyoLabGenshinEndgameReadStatus.LoginRequired => "Sign in to HoYoLAB and retry. Saved data unchanged.",
                         HoyoLabGenshinEndgameReadStatus.NotEnabled => "Select an active Genshin region and turn on Remember Spiral Abyss records first.",
-                        HoyoLabGenshinEndgameReadStatus.Canceled => "Refresh canceled. No partial Abyss copy was saved.",
-                        HoyoLabGenshinEndgameReadStatus.TimedOut => "Refresh timed out. Try again; the previous copy is unchanged.",
-                        HoyoLabGenshinEndgameReadStatus.TooLarge => "This Abyss copy exceeds Nyx's supported size. The previous copy is unchanged.",
-                        HoyoLabGenshinEndgameReadStatus.LocalStorageUnavailable => "Nyx could not save the Abyss copy. The previous copy is unchanged.",
-                        _ => "Nyx could not complete this refresh. Check the selected HoYoLAB region and try again; the previous copy is unchanged.",
+                        HoyoLabGenshinEndgameReadStatus.Canceled => "Refresh canceled. Saved data unchanged.",
+                        HoyoLabGenshinEndgameReadStatus.TimedOut => "Refresh timed out. Saved data unchanged. Try again.",
+                        HoyoLabGenshinEndgameReadStatus.TooLarge => "The Abyss file is too large. Saved data unchanged.",
+                        HoyoLabGenshinEndgameReadStatus.LocalStorageUnavailable => "Couldn’t save the Abyss file. Saved data unchanged.",
+                        _ => "Check your HoYoLAB region and retry. Saved data unchanged.",
                     };
                 }, selectedSlotId);
             };
@@ -2421,14 +2421,14 @@ public sealed partial class MainPage : Page
                     var result = await publisherAccounts.RefreshHsrArbitrationAsync(activeSlotId, binding, cancellationToken);
                     managerStatus.Text = result.Status switch
                     {
-                        HoyoLabHsrArbitrationReadStatus.Completed => "Remembered the Arbitration overview, latest boss clearances and recent periods. Use Sync & My HoYo to share the copy.",
-                        HoyoLabHsrArbitrationReadStatus.LoginRequired => "Sign in to HoYoLAB, then refresh again. Your previous copy is kept.",
+                        HoyoLabHsrArbitrationReadStatus.Completed => "Saved the Arbitration summary and recent results on this PC.",
+                        HoyoLabHsrArbitrationReadStatus.LoginRequired => "Sign in to HoYoLAB and retry. Saved data unchanged.",
                         HoyoLabHsrArbitrationReadStatus.NotEnabled => "Select an active Star Rail region and turn on Remember Anomaly Arbitration first.",
-                        HoyoLabHsrArbitrationReadStatus.Canceled => "Refresh canceled. Your previous Arbitration copy is kept.",
-                        HoyoLabHsrArbitrationReadStatus.TimedOut => "Refresh timed out. Try again; your previous copy is kept.",
-                        HoyoLabHsrArbitrationReadStatus.TooLarge => "This Arbitration copy exceeds Nyx's supported size. Your previous copy is kept.",
-                        HoyoLabHsrArbitrationReadStatus.LocalStorageUnavailable => "Nyx could not save the Arbitration copy. Your previous copy is kept.",
-                        _ => "Nyx cannot read these Arbitration records yet. Your previous copy is kept.",
+                        HoyoLabHsrArbitrationReadStatus.Canceled => "Refresh canceled. Saved data unchanged.",
+                        HoyoLabHsrArbitrationReadStatus.TimedOut => "Refresh timed out. Saved data unchanged. Try again.",
+                        HoyoLabHsrArbitrationReadStatus.TooLarge => "The Arbitration file is too large. Saved data unchanged.",
+                        HoyoLabHsrArbitrationReadStatus.LocalStorageUnavailable => "Couldn’t save the Arbitration file. Saved data unchanged.",
+                        _ => "Couldn’t read Arbitration records. Saved data unchanged.",
                     };
                 }, selectedSlotId);
             };
@@ -2450,14 +2450,14 @@ public sealed partial class MainPage : Page
                     var result = await publisherAccounts.RefreshHsrCurrencyWarsAsync(activeSlotId, binding, cancellationToken);
                     managerStatus.Text = result.Status switch
                     {
-                        HoyoLabHsrCurrencyWarsReadStatus.Completed => "Remembered the Currency Wars summary and complete recent stage-clear window. Use Sync & My HoYo to share the copy.",
-                        HoyoLabHsrCurrencyWarsReadStatus.LoginRequired => "Sign in to HoYoLAB, then refresh again. Your previous copy is kept.",
+                        HoyoLabHsrCurrencyWarsReadStatus.Completed => "Saved the Currency Wars summary and recent clears on this PC.",
+                        HoyoLabHsrCurrencyWarsReadStatus.LoginRequired => "Sign in to HoYoLAB and retry. Saved data unchanged.",
                         HoyoLabHsrCurrencyWarsReadStatus.NotEnabled => "Select an active Star Rail region and turn on Remember Currency Wars first.",
-                        HoyoLabHsrCurrencyWarsReadStatus.Canceled => "Refresh canceled. Your previous Currency Wars copy is kept.",
-                        HoyoLabHsrCurrencyWarsReadStatus.TimedOut => "Refresh timed out. Try again; your previous copy is kept.",
-                        HoyoLabHsrCurrencyWarsReadStatus.TooLarge => "This Currency Wars copy exceeds Nyx's supported size. Your previous copy is kept.",
-                        HoyoLabHsrCurrencyWarsReadStatus.LocalStorageUnavailable => "Nyx could not save the Currency Wars copy. Your previous copy is kept.",
-                        _ => "Nyx cannot read these Currency Wars records yet. Your previous copy is kept.",
+                        HoyoLabHsrCurrencyWarsReadStatus.Canceled => "Refresh canceled. Saved data unchanged.",
+                        HoyoLabHsrCurrencyWarsReadStatus.TimedOut => "Refresh timed out. Saved data unchanged. Try again.",
+                        HoyoLabHsrCurrencyWarsReadStatus.TooLarge => "The Currency Wars file is too large. Saved data unchanged.",
+                        HoyoLabHsrCurrencyWarsReadStatus.LocalStorageUnavailable => "Couldn’t save the Currency Wars file. Saved data unchanged.",
+                        _ => "Couldn’t read Currency Wars records. Saved data unchanged.",
                     };
                 }, selectedSlotId);
             };

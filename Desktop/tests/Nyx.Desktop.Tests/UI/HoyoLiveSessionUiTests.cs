@@ -9,6 +9,22 @@ public sealed class HoyoLiveSessionUiTests
     private static readonly string WorkspaceRoot = FindWorkspaceRoot();
 
     [Fact]
+    public void Hoyo_refresh_reports_local_results_without_repeating_the_sync_prompt()
+    {
+        var manager = Slice(ReadAppFile("MainPage.xaml.cs"),
+            "private async Task ShowHoyoLabAccountManagerAsync",
+            "private void AutomaticDailyCheckInToggle_Click");
+        var refresh = Slice(manager, "refreshBuilds.Click +=", "RenderManagerSlots(preserveSelection: null)");
+        Assert.DoesNotContain("Use Sync & My HoYo to share the copy", refresh, StringComparison.Ordinal);
+        Assert.DoesNotContain("Do not remember", manager, StringComparison.Ordinal);
+        var confirmations = Regex.Matches(refresh, @"ReadStatus\.Completed => [^\r\n]+");
+        Assert.NotEmpty(confirmations);
+        Assert.All(confirmations,
+            match => Assert.Contains("on this PC", match.Value, StringComparison.Ordinal));
+        Assert.Contains("saved copy", manager, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void App_registers_production_adapters_for_all_five_rows()
     {
         var app = ReadAppFile("App.xaml.cs");
