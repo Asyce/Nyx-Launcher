@@ -58,7 +58,9 @@ internal sealed class LauncherAccountOutbox(string dataDirectory, string ownerId
     public (int Waiting, int Review) Counts()
     {
         var data = Read();
-        return (data.Pending.Count(p => !p.NeedsReview), data.Pending.Count(p => p.NeedsReview));
+        var blocked = BlockedProfiles(data);
+        var review = data.Pending.Count(p => blocked.Contains(p.Profile));
+        return (data.Pending.Count - review, review);
     }
 
     public bool Enqueue(string name, JsonElement snapshot)
@@ -86,9 +88,12 @@ internal sealed class LauncherAccountOutbox(string dataDirectory, string ownerId
         });
     }
 
+    private static HashSet<string> BlockedProfiles(Journal data) =>
+        data.Pending.Where(p => p.NeedsReview).Select(p => p.Profile).ToHashSet();
+
     public PendingAccountUpload? Prepare() => Edit<PendingAccountUpload?>(data =>
     {
-        var blocked = data.Pending.Where(p => p.NeedsReview).Select(p => p.Profile).ToHashSet();
+        var blocked = BlockedProfiles(data);
         var index = data.Pending.FindIndex(p => !blocked.Contains(p.Profile));
         if (index < 0) return (null, false);
         var item = data.Pending[index];

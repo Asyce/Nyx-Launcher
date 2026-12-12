@@ -115,13 +115,9 @@ public sealed partial class LauncherAccountClient : IDisposable
     {
         var account = vault.Read();
         if (account?.Device != expected) throw new InvalidOperationException("The selected account changed.");
-        try
-        {
-            var result = await RequestAsync(HttpMethod.Delete, "launcher/devices", new { deviceId = expected.DeviceId },
-                account.Token, cancellationToken, expected.OwnerId).ConfigureAwait(false);
-            if (!result.GetProperty("revoked").GetBoolean()) throw new InvalidDataException("Revocation unconfirmed.");
-        }
-        catch (AccountResponseException e) when (e.StatusCode == HttpStatusCode.Unauthorized) { }
+        var result = await RequestAsync(HttpMethod.Delete, "launcher/devices", new { deviceId = expected.DeviceId },
+            account.Token, cancellationToken, expected.OwnerId).ConfigureAwait(false);
+        if (!result.GetProperty("revoked").GetBoolean()) throw new InvalidDataException("Revocation unconfirmed.");
         vault.Replace(expected, null);
     }
 

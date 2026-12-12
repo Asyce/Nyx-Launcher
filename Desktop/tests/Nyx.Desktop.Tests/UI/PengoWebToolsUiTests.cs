@@ -307,7 +307,9 @@ public sealed class PengoWebToolsUiTests
         Assert.DoesNotContain("ConfirmWorldButton", xaml + code, StringComparison.Ordinal);
         Assert.DoesNotContain("ConfirmHistoryButton", xaml + code, StringComparison.Ordinal);
         Assert.DoesNotContain("exportSignals", code, StringComparison.Ordinal);
-        Assert.Contains("Nyx continues automatically", code, StringComparison.Ordinal);
+        Assert.Contains("Open pull history in the game.", code, StringComparison.Ordinal);
+        Assert.Contains("Open Pull History in Endfield once.", code, StringComparison.Ordinal);
+        Assert.DoesNotContain("Nyx continues automatically", code, StringComparison.Ordinal);
         Assert.Contains("job.Pulls.ErrorCode", code, StringComparison.Ordinal);
         Assert.Contains("job.Achievements.ErrorCode", code, StringComparison.Ordinal);
         Assert.Contains("exports.Cancel(jobId)", code, StringComparison.Ordinal);

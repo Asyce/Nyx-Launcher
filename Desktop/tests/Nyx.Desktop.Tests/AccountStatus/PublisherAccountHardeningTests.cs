@@ -4162,7 +4162,7 @@ public sealed class PublisherAccountHardeningTests
             browserMarkup,
             StringComparison.Ordinal);
         Assert.Contains(
-            "Keeps your Endfield login saved on this PC. Turning it off removes saved Endfield passwords.",
+            "Turning this off deletes saved Endfield passwords from this PC.",
             settings,
             StringComparison.Ordinal);
         Assert.DoesNotContain(

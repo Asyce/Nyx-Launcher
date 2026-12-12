@@ -232,14 +232,16 @@ public sealed class BannerCycleUiTests
             "private async void PullExportHelpButton_Click");
 
         Assert.Contains("\"gi\" => \"1. Turn on Achievements.", help, StringComparison.Ordinal);
+        Assert.DoesNotContain("ID-total reconciliation", help, StringComparison.Ordinal);
+        Assert.DoesNotContain("release boundary", help, StringComparison.Ordinal);
         Assert.DoesNotContain("\"gi\" => \"1. Choose Game", help, StringComparison.Ordinal);
         Assert.Contains(
             "1. Connect HoYoLAB above.\\n2. Turn on Achievements.\\n3. Choose HoYoLAB as the source.",
             help,
             StringComparison.Ordinal);
-        Assert.Contains("\"zzz\" => \"Achievement export is disabled.", help, StringComparison.Ordinal);
-        Assert.Contains("\"wuwa\" => \"Achievement export is not ready.", help, StringComparison.Ordinal);
-        Assert.Contains("\"ae\" => \"Achievement export is deliberately not being added", help, StringComparison.Ordinal);
+        Assert.Contains("\"zzz\" => \"Nyx can’t export a complete ZZZ achievement list.", help, StringComparison.Ordinal);
+        Assert.Contains("\"wuwa\" => \"Achievement export is unavailable for Wuthering Waves.", help, StringComparison.Ordinal);
+        Assert.Contains("\"ae\" => \"Achievement export is unavailable for Endfield.", help, StringComparison.Ordinal);
     }
 
     [Fact]

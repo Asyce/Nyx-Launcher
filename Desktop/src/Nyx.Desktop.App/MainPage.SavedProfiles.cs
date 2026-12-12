@@ -23,12 +23,12 @@ public sealed partial class MainPage
             var root = launcherState.DataDirectory;
             var panel = new StackPanel { Spacing = 12 };
             var profiles = new ComboBox { Header = "Game profile", HorizontalAlignment = HorizontalAlignment.Stretch };
-            var copies = new ComboBox { Header = "Saved observation", HorizontalAlignment = HorizontalAlignment.Stretch };
+            var copies = new ComboBox { Header = "Saved export", HorizontalAlignment = HorizontalAlignment.Stretch };
             var status = new TextBlock { TextWrapping = TextWrapping.Wrap, Text = "Checking saved copies…" };
             AutomationProperties.SetLiveSetting(status, Microsoft.UI.Xaml.Automation.Peers.AutomationLiveSetting.Polite);
             var outcome = new TextBlock { TextWrapping = TextWrapping.Wrap };
             var refresh = new Button { Content = "Refresh", IsEnabled = false };
-            var locate = new Button { Content = "Show selected file in folder", IsEnabled = false };
+            var locate = new Button { Content = "Show in folder", IsEnabled = false };
             foreach (var element in new FrameworkElement[] { profiles, copies, status, outcome, locate, refresh })
                 panel.Children.Add(element);
             var available = Array.Empty<LocalProfileCopy>();
@@ -48,22 +48,22 @@ public sealed partial class MainPage
                     ? AchievementExportSources.Game : configured?.AchievementSource;
                 var enabled = ExportProviderCatalog.GetEnabled(item.Profile.Game, launcherState.Snapshot.Preferences.FeatureFlags, achievementSource);
                 var access = enabled.Supports(kind)
-                    ? "The launcher can save completed exports when this lane is enabled for a Nyx launch."
-                    : "Automatic export is unavailable with the current settings.";
-                outcome.Text = access + " Manual file import is available in Pengo Accounts.";
+                    ? "Enable this export and launch the game from Nyx to save a copy."
+                    : "Automatic export unavailable.";
+                outcome.Text = access + " Import files manually in Pengo Accounts.";
                 if (!latestExportJobs.TryGetValue(item.Profile.Game, out var jobId)) return;
                 var job = exports.GetSnapshot(jobId);
                 var task = kind == ExportKind.Pulls ? job.Pulls : job.Achievements;
                 var activity = task.State switch
                 {
                     ExportTaskState.Preparing or ExportTaskState.Running => "Checking.",
-                    ExportTaskState.Failed => "Failed. The previous observation is still saved.",
+                    ExportTaskState.Failed => "Failed. Previous export kept.",
                     ExportTaskState.Canceled => "Canceled.",
                     ExportTaskState.Unsupported => "Unavailable.",
                     ExportTaskState.Succeeded => "Completed.",
                     _ => null
                 };
-                if (activity is not null) outcome.Text += "\nLatest export for the game: " + activity;
+                if (activity is not null) outcome.Text += "\nLatest game export · " + activity;
             }
             void ShowProfile()
             {
@@ -95,10 +95,10 @@ public sealed partial class MainPage
                     ShowProfile();
                     var previous = Array.FindIndex(observations, v => v.Name == chosen?.Name);
                     if (previous >= 0) copies.SelectedIndex = previous;
-                    status.Text = available.Length == 0 ? "No verified exports saved on this device." :
-                        $"{available.Length} verified saved {(available.Length == 1 ? "observation" : "observations")}.";
-                    if (scanned.Unreadable > 0) status.Text += $" Could not verify {scanned.Unreadable} file(s).";
-                    if (scanned.Limited) status.Text += " The local storage limit was reached during review.";
+                    status.Text = available.Length == 0 ? "No verified exports on this PC." :
+                        $"{available.Length} verified {(available.Length == 1 ? "export" : "exports")}.";
+                    if (scanned.Unreadable > 0) status.Text += $" Unverified files · {scanned.Unreadable}.";
+                    if (scanned.Limited) status.Text += " Scan limit reached.";
                 }
                 catch (OperationCanceledException) when (lifetime.IsCancellationRequested) { }
                 catch (Exception) { if (!lifetime.IsCancellationRequested) status.Text = "The saved profiles could not be refreshed."; }

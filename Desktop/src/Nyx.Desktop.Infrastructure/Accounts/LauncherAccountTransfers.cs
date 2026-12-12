@@ -35,15 +35,19 @@ public sealed partial class LauncherAccountClient
         return new LauncherAccountOutbox(AccountDataRoot, device.OwnerId).Counts();
     }
 
-    public async Task<int> SendPendingAsync(CancellationToken cancellationToken)
+    public Task<int> SendPendingAsync(CancellationToken cancellationToken) =>
+        SendPendingAsync(CaptureDevice(), cancellationToken);
+
+    public async Task<int> SendPendingAsync(LauncherAccountDevice? expected, CancellationToken cancellationToken)
     {
+        // A retry belongs to the device that requested it, even while another upload is finishing.
+        if (expected is not { AutomaticBackup: true }) return 0;
         using var linked = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, stopping.Token);
         var token = linked.Token;
         await sending.WaitAsync(token).ConfigureAwait(false);
         try
         {
-            var expected = CaptureDevice();
-            if (expected is null) return 0;
+            if (CaptureDevice() != expected) return 0;
             var outbox = new LauncherAccountOutbox(AccountDataRoot, expected.OwnerId);
             if (outbox.Counts().Waiting == 0) return 0;
             var sent = 0;
@@ -54,10 +58,18 @@ public sealed partial class LauncherAccountClient
                 if (account?.Device != expected || expected.ExpiresAt <= clock.GetUtcNow()) break;
                 var item = outbox.Prepare();
                 if (item is null) break;
+                JsonElement snapshot;
+                try { snapshot = await outbox.ReadSnapshotAsync(item, token).ConfigureAwait(false); }
+                catch (Exception e) when (e is FileNotFoundException or InvalidDataException or JsonException)
+                {
+                    outbox.Finish(item, null);
+                    continue;
+                }
+
+                // An unreadable response is an unconfirmed delivery. Keep its exact operation for retry.
+                if (CaptureDevice() != expected) break;
                 try
                 {
-                    var snapshot = await outbox.ReadSnapshotAsync(item, token).ConfigureAwait(false);
-                    if (CaptureDevice() != expected) break;
                     var reply = await RequestAsync(HttpMethod.Post, "launcher/backups", new
                     {
                         expectedRevision = item.ExpectedRevision,
@@ -72,16 +84,15 @@ public sealed partial class LauncherAccountClient
                         reply.GetProperty("operationId").GetString() != item.OperationId ||
                         reply.GetProperty("kind").GetString() != snapshot.GetProperty("kind").GetString() ||
                         reply.GetProperty("revision").GetInt32() != item.ExpectedRevision + 1)
-                        throw new InvalidDataException("Backup receipt did not match.");
+                    {
+                        outbox.Finish(item, null);
+                        continue;
+                    }
                     outbox.Finish(item, reply.GetProperty("revision").GetInt32());
                     sent++;
                 }
-                catch (Exception e) when (e is FileNotFoundException or InvalidDataException or JsonException ||
-                    e is AccountResponseException
-                    {
-                        StatusCode: HttpStatusCode.Conflict or HttpStatusCode.BadRequest
-                        or HttpStatusCode.RequestEntityTooLarge
-                    })
+                catch (AccountResponseException e) when (e.StatusCode is HttpStatusCode.Conflict
+                    or HttpStatusCode.BadRequest or HttpStatusCode.RequestEntityTooLarge)
                 {
                     // Keep the original and the pending operation. An unrelated
                     // identified profile may still be sent by this account.
@@ -93,9 +104,11 @@ public sealed partial class LauncherAccountClient
         finally { sending.Release(); }
     }
 
-    public async Task RetryWhenAvailableAsync()
+    public Task RetryWhenAvailableAsync() => RetryWhenAvailableAsync(null);
+
+    public async Task RetryWhenAvailableAsync(LauncherAccountDevice? expected)
     {
-        try { await SendPendingAsync(stopping.Token).ConfigureAwait(false); }
+        try { await SendPendingAsync(expected ?? CaptureDevice(), stopping.Token).ConfigureAwait(false); }
         catch (Exception) { /* Network, quota and local failures leave durable work for a later explicit retry or launch. */ }
     }
 }

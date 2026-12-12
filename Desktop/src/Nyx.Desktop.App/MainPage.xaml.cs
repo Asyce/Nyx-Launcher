@@ -1561,18 +1561,14 @@ public sealed partial class MainPage : Page
         ToggleSwitch? rememberAchievements = null;
         ToggleSwitch? rememberBuilds = null;
         Button? refreshBuilds = null;
-        ToggleSwitch? rememberExploration = null;
-        Button? refreshExploration = null;
         ToggleSwitch? rememberEvents = null;
         Button? refreshEvents = null;
         ToggleSwitch? rememberEndgame = null;
         Button? refreshEndgame = null;
         ToggleSwitch? rememberArbitration = null;
         ToggleSwitch? rememberCurrencyWars = null;
-        ToggleSwitch? rememberDivergentUniverse = null;
         Button? refreshArbitration = null;
         Button? refreshCurrencyWars = null;
-        Button? refreshDivergentUniverse = null;
         StackPanel? capabilityPanel = null;
         if (PublisherAccountService.IsHoyoLabManualSyncAvailable(gameId))
         {
@@ -1590,7 +1586,7 @@ public sealed partial class MainPage : Page
                 $"Remember {gameName} {resourceName} for the active HoYoLAB account");
             AutomationProperties.SetHelpText(
                 rememberResources,
-                "These switches apply to the active HoYoLAB account, not the highlighted account. Turning one off removes only Nyx's extra remembered copy; the existing energy display and earlier achievement exports stay unchanged.");
+                "Only the active HoYoLAB account changes. Turning a switch off removes its saved copy. Energy and past exports stay.");
             if (gameId == "hsr")
             {
                 rememberAchievements = new ToggleSwitch
@@ -1605,11 +1601,11 @@ public sealed partial class MainPage : Page
                     "Remember Star Rail achievements for the active HoYoLAB account");
                 AutomationProperties.SetHelpText(
                     rememberAchievements,
-                    "These switches apply to the active HoYoLAB account, not the highlighted account. Turning one off removes only Nyx's extra remembered copy; the existing energy display and earlier achievement exports stay unchanged.");
+                    "Only the active HoYoLAB account changes. Turning a switch off removes its saved copy. Energy and past exports stay.");
             }
             var capabilityHelp = new TextBlock
             {
-                Text = "These switches apply to the active HoYoLAB account, not the highlighted account. Turning one off removes only Nyx's extra remembered copy; the existing energy display and earlier achievement exports stay unchanged.",
+                Text = "Only the active HoYoLAB account changes. Turning a switch off removes its saved copy. Energy and past exports stay.",
                 Foreground = (Brush)Application.Current.Resources["MistBrush"],
                 FontSize = 11,
                 TextWrapping = TextWrapping.Wrap,
@@ -1639,21 +1635,6 @@ public sealed partial class MainPage : Page
                 refreshBuilds = CreateHoyoLabManagerButton("Refresh characters & builds", $"Refresh {gameName} characters and equipped builds for the active HoYoLAB account");
                 capabilityPanel.Children.Add(rememberBuilds);
                 capabilityPanel.Children.Add(refreshBuilds);
-            }
-            if (gameId == "gi" && PublisherAccountService.GenshinExplorationAvailable)
-            {
-                rememberExploration = new ToggleSwitch
-                {
-                    Header = "Remember Genshin exploration",
-                    IsEnabled = false,
-                    OnContent = "Remember",
-                    OffContent = "Do not remember",
-                };
-                AutomationProperties.SetName(rememberExploration, "Remember Genshin exploration for the active HoYoLAB account");
-                AutomationProperties.SetHelpText(rememberExploration, "Includes region progress, offerings, oculi, chests, waypoints and domains from HoYoLAB. Housing and endgame records are not included.");
-                refreshExploration = CreateHoyoLabManagerButton("Refresh exploration", "Refresh Genshin exploration for the active HoYoLAB account");
-                capabilityPanel.Children.Add(rememberExploration);
-                capabilityPanel.Children.Add(refreshExploration);
             }
             if ((gameId == "gi" && PublisherAccountService.GenshinEventsAvailable)
                 || (gameId == "hsr" && PublisherAccountService.HsrEventsAvailable))
@@ -1735,23 +1716,6 @@ public sealed partial class MainPage : Page
                 capabilityPanel.Children.Add(refreshCurrencyWars);
             }
 
-            if (gameId == "hsr" && PublisherAccountService.HsrDivergentUniverseAvailable)
-            {
-                rememberDivergentUniverse = new ToggleSwitch
-                {
-                    Header = "Remember Divergent Universe",
-                    IsEnabled = false,
-                    OnContent = "Remember",
-                    OffContent = "Do not remember",
-                };
-                AutomationProperties.SetName(rememberDivergentUniverse, "Remember Divergent Universe for the active HoYoLAB account");
-                AutomationProperties.SetHelpText(rememberDivergentUniverse,
-                    "Copies the HoYoLAB Divergent Universe summary and up to three recent clears in each ordinary, current-week and previous-week window, including teams, blessings, curios, equations, masks and routes.");
-                refreshDivergentUniverse = CreateHoyoLabManagerButton("Refresh Divergent Universe",
-                    "Refresh Divergent Universe records for the active HoYoLAB account");
-                capabilityPanel.Children.Add(rememberDivergentUniverse);
-                capabilityPanel.Children.Add(refreshDivergentUniverse);
-            }
             capabilityPanel.Children.Add(capabilityHelp);
         }
         var actionButtons = new Grid
@@ -1886,10 +1850,6 @@ public sealed partial class MainPage : Page
                 rememberBuilds.IsEnabled = enabled && hasActiveRole;
             if (refreshBuilds is not null)
                 refreshBuilds.IsEnabled = enabled && hasActiveRole && gameBundle?.Consents.Builds == true;
-            if (rememberExploration is not null)
-                rememberExploration.IsEnabled = enabled && hasActiveRole;
-            if (refreshExploration is not null)
-                refreshExploration.IsEnabled = enabled && hasActiveRole && gameBundle?.Consents.Exploration == true;
             if (rememberEvents is not null)
                 rememberEvents.IsEnabled = enabled && hasActiveRole;
             if (refreshEvents is not null)
@@ -1907,10 +1867,6 @@ public sealed partial class MainPage : Page
             if (refreshCurrencyWars is not null)
                 refreshCurrencyWars.IsEnabled = enabled && hasActiveRole && gameBundle?.Consents.CurrencyWars == true;
 
-            if (rememberDivergentUniverse is not null)
-                rememberDivergentUniverse.IsEnabled = enabled && hasActiveRole;
-            if (refreshDivergentUniverse is not null)
-                refreshDivergentUniverse.IsEnabled = enabled && hasActiveRole && gameBundle?.Consents.DivergentUniverse == true;
         }
 
         void ApplyCapabilityConsent(HoyoLabGameBundle? snapshot)
@@ -1931,8 +1887,6 @@ public sealed partial class MainPage : Page
                         && snapshot?.Consents.Achievements == true;
                 if (rememberBuilds is not null)
                     rememberBuilds.IsOn = hasActiveRole && snapshot?.Consents.Builds == true;
-                if (rememberExploration is not null)
-                    rememberExploration.IsOn = hasActiveRole && snapshot?.Consents.Exploration == true;
                 if (rememberEvents is not null)
                     rememberEvents.IsOn = hasActiveRole && snapshot?.Consents.Events == true;
                 if (rememberEndgame is not null)
@@ -1942,8 +1896,6 @@ public sealed partial class MainPage : Page
                 if (rememberCurrencyWars is not null)
                     rememberCurrencyWars.IsOn = hasActiveRole && snapshot?.Consents.CurrencyWars == true;
 
-                if (rememberDivergentUniverse is not null)
-                    rememberDivergentUniverse.IsOn = hasActiveRole && snapshot?.Consents.DivergentUniverse == true;
             }
             finally
             {
@@ -2345,36 +2297,6 @@ public sealed partial class MainPage : Page
             };
         }
 
-        if (rememberExploration is not null)
-        {
-            rememberExploration.Toggled += (_, _) =>
-                _ = SetCapabilityConsentAsync(rememberExploration, HoyoLabGameBundleRules.Exploration);
-        }
-        if (refreshExploration is not null)
-        {
-            refreshExploration.Click += async (_, _) =>
-            {
-                var activeSlotId = publisherAccounts.HoyoLabAccounts.ActiveSlotId;
-                var binding = gameBundle?.SelectedRole;
-                if (activeSlotId is null || binding is null) return;
-                await RunManagerActionAsync(async cancellationToken =>
-                {
-                    managerStatus.Text = "Refreshing exploration from HoYoLAB…";
-                    var result = await publisherAccounts.RefreshGenshinExplorationAsync(activeSlotId, binding, cancellationToken);
-                    managerStatus.Text = result.Status switch
-                    {
-                        HoyoLabGenshinExplorationReadStatus.Completed => "Remembered Genshin exploration. Use Sync & My HoYo to share the copy.",
-                        HoyoLabGenshinExplorationReadStatus.LoginRequired => "Sign in to HoYoLAB, then refresh again. The previous copy is unchanged.",
-                        HoyoLabGenshinExplorationReadStatus.NotEnabled => "Select an active Genshin region and turn on Remember exploration first.",
-                        HoyoLabGenshinExplorationReadStatus.Canceled => "Refresh canceled. No partial exploration copy was saved.",
-                        HoyoLabGenshinExplorationReadStatus.TimedOut => "Refresh timed out. Try again; the previous copy is unchanged.",
-                        HoyoLabGenshinExplorationReadStatus.TooLarge => "This exploration copy exceeds Nyx's supported size. The previous copy is unchanged.",
-                        HoyoLabGenshinExplorationReadStatus.LocalStorageUnavailable => "Nyx could not save the exploration copy. The previous copy is unchanged.",
-                        _ => "Nyx could not complete this refresh. Check the selected HoYoLAB region and try again; the previous copy is unchanged.",
-                    };
-                }, selectedSlotId);
-            };
-        }
         if (rememberEvents is not null)
         {
             rememberEvents.Toggled += (_, _) =>
@@ -2541,34 +2463,6 @@ public sealed partial class MainPage : Page
             };
         }
 
-        if (rememberDivergentUniverse is not null)
-            rememberDivergentUniverse.Toggled += (_, _) =>
-                _ = SetCapabilityConsentAsync(rememberDivergentUniverse, HoyoLabGameBundleRules.DivergentUniverse);
-        if (refreshDivergentUniverse is not null)
-        {
-            refreshDivergentUniverse.Click += async (_, _) =>
-            {
-                var activeSlotId = publisherAccounts.HoyoLabAccounts.ActiveSlotId;
-                var binding = gameBundle?.SelectedRole;
-                if (activeSlotId is null || binding is null) return;
-                await RunManagerActionAsync(async cancellationToken =>
-                {
-                    managerStatus.Text = "Refreshing Divergent Universe from HoYoLAB…";
-                    var result = await publisherAccounts.RefreshHsrDivergentUniverseAsync(activeSlotId, binding, cancellationToken);
-                    managerStatus.Text = result.Status switch
-                    {
-                        HoyoLabHsrDivergentUniverseReadStatus.Completed => "Remembered the Divergent Universe summary and complete available recent-record windows. Use Sync & My HoYo to share the copy.",
-                        HoyoLabHsrDivergentUniverseReadStatus.LoginRequired => "Sign in to HoYoLAB, then refresh again. Your previous copy is kept.",
-                        HoyoLabHsrDivergentUniverseReadStatus.NotEnabled => "Select an active Star Rail region and turn on Remember Divergent Universe first.",
-                        HoyoLabHsrDivergentUniverseReadStatus.Canceled => "Refresh canceled. Your previous Divergent Universe copy is kept.",
-                        HoyoLabHsrDivergentUniverseReadStatus.TimedOut => "Refresh timed out. Try again; your previous copy is kept.",
-                        HoyoLabHsrDivergentUniverseReadStatus.TooLarge => "This Divergent Universe copy exceeds Nyx's supported size. Your previous copy is kept.",
-                        HoyoLabHsrDivergentUniverseReadStatus.LocalStorageUnavailable => "Nyx could not save the Divergent Universe copy. Your previous copy is kept.",
-                        _ => "Nyx cannot read these Divergent Universe records yet. Your previous copy is kept.",
-                    };
-                }, selectedSlotId);
-            };
-        }
 
         RenderManagerSlots(preserveSelection: null);
         await ReloadCapabilityConsentAsync(
@@ -4113,7 +4007,7 @@ public sealed partial class MainPage : Page
                 var folder = await picker.PickSingleFolderAsync();
                 if (folder is null)
                 {
-                    gameFolderStatus.Text = "Folder selection canceled. Nothing was saved.";
+                    gameFolderStatus.Text = "Folder selection canceled.";
                     return;
                 }
 
@@ -4122,20 +4016,20 @@ public sealed partial class MainPage : Page
                     lease.CancellationToken);
                 if (!accepted)
                 {
-                    gameFolderStatus.Text = "That is not a valid official game folder. Nothing was saved.";
+                    gameFolderStatus.Text = "Choose the folder containing the official game files.";
                     return;
                 }
 
                 editedManualInstallRoot = Path.TrimEndingDirectorySeparator(Path.GetFullPath(folder.Path));
                 gameFolder.Text = editedManualInstallRoot;
-                gameFolderStatus.Text = "Folder checked. Press Save to keep this override.";
+                gameFolderStatus.Text = "Folder verified. Save to use it.";
             }
             catch (OperationCanceledException) when (lease.CancellationToken.IsCancellationRequested)
             {
             }
             catch (Exception)
             {
-                gameFolderStatus.Text = "Nyx could not check that folder. Nothing was saved.";
+                gameFolderStatus.Text = "Couldn’t verify this folder. No changes saved.";
             }
             finally
             {
@@ -4278,7 +4172,7 @@ public sealed partial class MainPage : Page
             {
                 new TextBlock
                 {
-                    Text = "Choose the icon and background used by this custom game.",
+                    Text = "Custom icon and background",
                     Foreground = (Brush)Application.Current.Resources["MistBrush"],
                     FontSize = 11,
                     TextWrapping = TextWrapping.Wrap,
@@ -4323,7 +4217,7 @@ public sealed partial class MainPage : Page
         appearancePanel.Children.Add(iconPreview);
         appearancePanel.Children.Add(new TextBlock
         {
-            Text = "PNG, JPEG, WebP or ICO. Nyx keeps its own copy and fits the whole image inside the game rail.",
+            Text = "PNG, JPEG, WebP or ICO. Nyx saves a copy and fits the full image.",
             TextWrapping = TextWrapping.Wrap,
             FontSize = 12,
             Foreground = (Brush)Application.Current.Resources["MistBrush"],
@@ -4349,7 +4243,7 @@ public sealed partial class MainPage : Page
         launcherPanel.Children.Add(publisherPasswordSaving);
         launcherPanel.Children.Add(new TextBlock
         {
-            Text = "Keeps your Endfield login saved on this PC. Turning it off removes saved Endfield passwords.",
+            Text = "Turning this off deletes saved Endfield passwords from this PC.",
             Foreground = (Brush)Application.Current.Resources["MistBrush"],
             FontSize = 11,
             TextWrapping = TextWrapping.Wrap,
@@ -4362,13 +4256,13 @@ public sealed partial class MainPage : Page
         });
         launcherPanel.Children.Add(new TextBlock
         {
-            Text = "To reorder games, close Settings and drag their icons directly on the launcher rail.",
+            Text = "Close Settings, then drag game icons to reorder them.",
             Foreground = (Brush)Application.Current.Resources["MistBrush"],
             TextWrapping = TextWrapping.Wrap,
         });
         launcherPanel.Children.Add(new TextBlock
         {
-            Text = "Reset launcher state resets the selected game, order, custom games, saved appearance, export switches, manual folder overrides, launch options, rendering, and preferences. Protected publisher accounts, generated cache, downloads/exports, and game files stay untouched. Restore Last-Known-Good can undo it until a later successful settings save replaces that backup.",
+            Text = "Reset removes custom shortcuts and restores game selection, order, appearance, export settings, folder paths, launch options, rendering and preferences. Accounts, cache, downloads, exports and game files stay. Use Restore Last-Known-Good before saving settings again to undo.",
             Foreground = (Brush)Application.Current.Resources["MistBrush"],
             FontSize = 11,
             TextWrapping = TextWrapping.Wrap,
@@ -4806,7 +4700,7 @@ public sealed partial class MainPage : Page
             {
                 resetOrderConfirmationArmed = true;
                 resetOrder.Content = "CONFIRM RESET ORDER";
-                message.Text = "Press Confirm reset order to restore GI, HSR, ZZZ, WuWa, Endfield, then custom games. No game is deleted.";
+                message.Text = "Restore the default order with custom games last? All games stay.";
                 return;
             }
 
@@ -4828,7 +4722,7 @@ public sealed partial class MainPage : Page
             {
                 resetLauncherConfirmationArmed = true;
                 resetLauncherState.Content = "CONFIRM RESET STATE";
-                message.Text = "Press Confirm reset state to restore launcher settings only. Accounts, cache, downloads, exports, and files stay untouched.";
+                message.Text = "Reset launcher settings and remove custom shortcuts? Accounts, cache, downloads, exports and files stay.";
                 return;
             }
 
@@ -4853,8 +4747,8 @@ public sealed partial class MainPage : Page
             else
             {
                 message.Text = result is LauncherStateUpdateFailure.SessionBusy
-                    ? "Nyx is still checking or starting a custom game. Try Reset again in a moment; your previous settings are still safe."
-                    : "Nyx could not reset launcher settings. Your previous settings are still safe.";
+                    ? "Wait for the game check or launch to finish, then reset."
+                    : "Reset failed. Settings unchanged.";
             }
         };
         var manualInstallRootChanged = false;
@@ -4953,7 +4847,7 @@ public sealed partial class MainPage : Page
                 }
                 catch (CustomGameExecutableConflictException)
                 {
-                    message.Text = "That executable is already in your game rail. Your previous settings are still safe.";
+                    message.Text = "That game is already in the list. Settings unchanged.";
                     return false;
                 }
 
@@ -4972,9 +4866,9 @@ public sealed partial class MainPage : Page
                     message.Text = settingsFailure switch
                     {
                         LauncherStateUpdateFailure.CustomGameExecutableConflict =>
-                            "That executable is already in your game rail. Your previous settings are still safe.",
+                            "That game is already in the list. Settings unchanged.",
                         LauncherStateUpdateFailure.SessionBusy =>
-                            "Nyx is still checking or starting this custom game. Try Save again in a moment; your previous settings are still safe.",
+                            "Wait for the game check or launch to finish, then save.",
                         _ => "Nyx could not save Settings. Your previous settings are still safe.",
                     };
                     return false;
@@ -5139,7 +5033,7 @@ public sealed partial class MainPage : Page
         };
         var message = new TextBlock
         {
-            Text = "Nyx starts this exact file directly. You can add a separate runtime file and administrator approval in Settings after saving.",
+            Text = "Nyx runs this file directly. Set a separate runtime or request admin approval in Settings.",
             TextWrapping = TextWrapping.Wrap,
             Foreground = (Brush)Application.Current.Resources["MistBrush"],
         };
@@ -5225,7 +5119,7 @@ public sealed partial class MainPage : Page
                     catch (CustomGameExecutableConflictException)
                     {
                         args.Cancel = true;
-                        message.Text = "That executable is already in your game rail. Nothing was launched.";
+                        message.Text = "That game is already in the list. Nothing launched.";
                         message.Foreground = (Brush)Application.Current.Resources["LavenderBrush"];
                         return;
                     }
@@ -5245,9 +5139,9 @@ public sealed partial class MainPage : Page
                         message.Text = addFailure switch
                         {
                             LauncherStateUpdateFailure.CustomGameExecutableConflict =>
-                                "That executable is already in your game rail. Nothing was launched.",
+                                "That game is already in the list. Nothing launched.",
                             LauncherStateUpdateFailure.SessionBusy =>
-                                "Nyx is still updating custom games. Try Add Game again in a moment; nothing was launched.",
+                                "Game list updating. Try again shortly.",
                             _ => "Nyx could not save this game. Nothing was launched.",
                         };
                         message.Foreground = (Brush)Application.Current.Resources["LavenderBrush"];
@@ -5344,12 +5238,12 @@ public sealed partial class MainPage : Page
             : GetAchievementSource(selected.Id);
         var instructions = selected?.Id switch
         {
-            "gi" => "1. Turn on Achievements.\n2. Launch Genshin Impact through Nyx.\n3. Enter the game normally and follow the small capture window.",
-            "zzz" => "Achievement export is disabled. Nyx does not yet have a complete exact-role individual state, and the catalog still needs icon and ID-total reconciliation. Counts and showcases are not enough to build a safe export.",
-            "wuwa" => "Achievement export is not ready. The candidate list, release boundary, and two required IDs remain unresolved, and Nyx has no complete account-state source.",
-            "ae" => "Achievement export is deliberately not being added for Arknights: Endfield right now.",
-            _ when source == AchievementExportSources.HoyoLab => "1. Connect HoYoLAB above.\n2. Turn on Achievements.\n3. Choose HoYoLAB as the source.\n4. Nyx exports immediately; the game can stay closed.",
-            _ => "1. Choose Game as the source.\n2. Turn on Achievements.\n3. Launch the game through Nyx.\n4. Enter the game normally and follow the small capture window.",
+            "gi" => "1. Turn on Achievements.\n2. Launch Genshin Impact through Nyx.\n3. Enter the game and follow the capture prompts.",
+            "zzz" => "Nyx can’t export a complete ZZZ achievement list.",
+            "wuwa" => "Achievement export is unavailable for Wuthering Waves.",
+            "ae" => "Achievement export is unavailable for Endfield.",
+            _ when source == AchievementExportSources.HoyoLab => "1. Connect HoYoLAB above.\n2. Turn on Achievements.\n3. Choose HoYoLAB as the source.\n4. Export starts immediately. The game can stay closed.",
+            _ => "1. Choose Game as the source.\n2. Turn on Achievements.\n3. Launch the game through Nyx.\n4. Enter the game and follow the capture prompts.",
         };
         await ShowExportHelpAsync("Achievement export", instructions);
     }
@@ -5357,8 +5251,8 @@ public sealed partial class MainPage : Page
     private async void PullExportHelpButton_Click(object sender, RoutedEventArgs e)
     {
         var instructions = GameSelector?.SelectedItem is GameLauncherItem { Id: "ae" }
-            ? "1. Turn on Pull History.\n2. Launch Endfield through Nyx.\n3. Open the official Pull History screen once.\n4. Nyx saves the complete retained history in Pengo Exports and opens a one-time Pengo preview."
-            : "1. Turn on Pull History.\n2. Launch the game through Nyx.\n3. Nyx reads the game-owned pull-history cache.\n4. The result is saved in Pengo Exports. HoYoLAB cannot provide this export.";
+            ? "1. Turn on Pull History.\n2. Launch Endfield through Nyx.\n3. Open the official Pull History screen once.\n4. Find your available history in Pengo Exports. A one-time preview opens."
+            : "1. Turn on Pull History.\n2. Launch the game through Nyx.\n3. Open pull history in the game. Nyx saves it in Pengo Exports. HoYoLAB can’t export it.";
         await ShowExportHelpAsync("Pull history export", instructions);
     }
 
@@ -6939,7 +6833,7 @@ public sealed partial class MainPage : Page
                 SetLaunchControls(true, "LAUNCH", string.Empty, $"Launch {selected.DisplayName}");
                 break;
             case LocalGameStatus.Starting:
-                HeroDescription.Text = "Waiting for the exact game process.";
+                HeroDescription.Text = "Waiting for the game to start…";
                 SetLaunchControls(false, "STARTING", "Waiting for the game", $"Starting {selected.DisplayName}");
                 break;
             case LocalGameStatus.Running:
@@ -6955,7 +6849,7 @@ public sealed partial class MainPage : Page
                 SetLaunchControls(false, "NOT FOUND", "Repair the saved path", $"{selected.DisplayName} was not found");
                 break;
             default:
-                HeroDescription.Text = "Nyx could not prove the exact custom process.";
+                HeroDescription.Text = "Couldn’t verify the running game. Check its path in Settings.";
                 SetLaunchControls(false, "LOCKED", "Review the saved path", $"{selected.DisplayName} needs review");
                 break;
         }
@@ -7181,21 +7075,21 @@ public sealed partial class MainPage : Page
         {
             if (job.Achievements.State is ExportTaskState.Preparing)
                 return hoyoLabImmediate
-                    ? "HoYoLAB is preparing the achievement export. Star Rail can stay closed."
-                    : "Achievements: preparing capture before launch...";
+                    ? "Preparing achievements from HoYoLAB. Star Rail can stay closed."
+                    : "Preparing achievement export…";
             if (job.Pulls.State is ExportTaskState.Preparing)
-                return "Pulls: safely checking the pre-launch history source...";
+                return "Checking pull history…";
             if (job.Pulls.State is ExportTaskState.Running
                 && job.Achievements.State is ExportTaskState.Running)
-                return "Enter the world and open Wish or Warp History. Nyx continues automatically.";
+                return "Enter the game and open pull history.";
             if (job.Pulls.State is ExportTaskState.Running)
                 return job.GameId == "ae"
-                    ? "Open the official Pull History screen once. Nyx continues automatically."
-                    : "Open Wish or Warp History. Nyx continues automatically.";
+                    ? "Open Pull History in Endfield once."
+                    : "Open pull history in the game.";
             if (job.Achievements.State is ExportTaskState.Running)
                 return hoyoLabImmediate
                     ? "HoYoLAB is exporting achievements. Star Rail can stay closed."
-                    : "Return to the title, then enter the world. Nyx continues automatically.";
+                    : "Return to the title screen, then enter the game.";
             return "Export is running. Keep the game open.";
         }
         if (job.State == ExportJobState.Completed)
@@ -7710,7 +7604,7 @@ public sealed partial class MainPage : Page
                 SetLaunchControls(true, "LAUNCH", VerifiedFilesDetail(gameVersion), "Launch Genshin Impact");
                 break;
             case LocalGameStatus.Starting:
-                HeroDescription.Text = "Nyx is waiting for the exact Genshin Impact process.";
+                HeroDescription.Text = "Waiting for Genshin Impact to start…";
                 SetLaunchControls(false, "STARTING", "Waiting for the game", "Starting Genshin Impact");
                 break;
             case LocalGameStatus.Running:
@@ -7721,7 +7615,7 @@ public sealed partial class MainPage : Page
                 RenderLaunchFailure(gameVersion);
                 break;
             case LocalGameStatus.NeedsReview:
-                HeroDescription.Text = "Nyx found something unexpected. Launching stays locked.";
+                HeroDescription.Text = "Launch blocked. Verify the game files in HoYoPlay.";
                 SetLaunchControls(false, "LOCKED", "Check with HoYoPlay", "Genshin Impact needs review");
                 break;
             default:
@@ -7754,7 +7648,7 @@ public sealed partial class MainPage : Page
                 SetLaunchControls(true, "LAUNCH", VerifiedFilesDetail(version), $"Launch {selected.DisplayName}");
                 break;
             case LocalGameStatus.Starting:
-                HeroDescription.Text = $"Nyx is waiting for the exact {selected.DisplayName} process.";
+                HeroDescription.Text = $"Waiting for {selected.DisplayName} to start…";
                 SetLaunchControls(false, "STARTING", "Waiting for the game", $"Starting {selected.DisplayName}");
                 break;
             case LocalGameStatus.Running:
@@ -7766,7 +7660,7 @@ public sealed partial class MainPage : Page
                 SetLaunchControls(true, "TRY AGAIN", VersionOnly(version), $"Try launching {selected.DisplayName} again");
                 break;
             case LocalGameStatus.NeedsReview:
-                HeroDescription.Text = "Nyx found something unexpected. Launching stays locked.";
+                HeroDescription.Text = "Launch blocked. Verify the game files in HoYoPlay.";
                 SetLaunchControls(false, "LOCKED", "Check with HoYoPlay", $"{selected.DisplayName} needs review");
                 break;
             default:
@@ -7808,7 +7702,7 @@ public sealed partial class MainPage : Page
                 SetLaunchControls(true, "LAUNCH", "Official files verified.", $"Launch {selected.DisplayName}");
                 break;
             case LocalGameStatus.Starting:
-                HeroDescription.Text = $"Nyx is waiting for the exact {selected.DisplayName} process.";
+                HeroDescription.Text = $"Waiting for {selected.DisplayName} to start…";
                 SetLaunchControls(false, "STARTING", "Waiting for the game", $"Starting {selected.DisplayName}");
                 break;
             case LocalGameStatus.Running:
@@ -7823,7 +7717,7 @@ public sealed partial class MainPage : Page
                 SetLaunchControls(true, "TRY AGAIN", string.Empty, $"Try launching {selected.DisplayName} again");
                 break;
             default:
-                HeroDescription.Text = "Nyx found unexpected local files or could not prove the exact game process. Launching stays locked.";
+                HeroDescription.Text = "Launch blocked. Check the game folder and running game.";
                 SetLaunchControls(false, "LOCKED", "Official files need review", $"{selected.DisplayName} needs review");
                 break;
         }
@@ -8290,15 +8184,15 @@ public sealed partial class MainPage : Page
         switch (gameFailureReason)
         {
             case GenshinLaunchFailureReason.ElevationRequired:
-                HeroDescription.Text = "Windows requires administrator approval. HoYoPlay is the safe available action.";
+                HeroDescription.Text = "Windows needs admin approval. Open HoYoPlay to continue.";
                 SetLaunchControls(false, "ADMIN REQUIRED", "Open HoYoPlay", "Administrator approval is required; open HoYoPlay");
                 break;
             case GenshinLaunchFailureReason.ElevationCancelled:
-                HeroDescription.Text = "Nothing started. Choose Try again when you are ready to approve Windows.";
+                HeroDescription.Text = "Launch canceled. Choose Try again to approve the Windows prompt.";
                 SetLaunchControls(true, "TRY AGAIN", "Approval cancelled", "Try launching Genshin Impact again");
                 break;
             case GenshinLaunchFailureReason.ElevatedStartFailed:
-                HeroDescription.Text = "Windows approved the request, but Genshin Impact did not start. Nothing else was opened.";
+                HeroDescription.Text = "Genshin Impact didn’t start after approval.";
                 SetLaunchControls(true, "TRY AGAIN", "Admin start failed", "Try the administrator start again");
                 break;
             case GenshinLaunchFailureReason.FpsHelperUnavailable:
@@ -8306,7 +8200,7 @@ public sealed partial class MainPage : Page
                 SetLaunchControls(true, "TRY AGAIN", "120 FPS helper unavailable", "Try launching Genshin Impact again");
                 break;
             case GenshinLaunchFailureReason.FpsHelperTimedOut:
-                HeroDescription.Text = "The 120 FPS helper did not answer in time. Genshin Impact was not confirmed as started.";
+                HeroDescription.Text = "120 FPS helper timed out. Check whether Genshin Impact started.";
                 SetLaunchControls(true, "TRY AGAIN", "120 FPS helper timed out", "Try launching Genshin Impact again");
                 break;
             case GenshinLaunchFailureReason.FpsHelperFailed:

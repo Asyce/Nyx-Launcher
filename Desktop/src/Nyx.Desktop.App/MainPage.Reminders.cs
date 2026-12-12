@@ -141,8 +141,8 @@ public sealed partial class MainPage
             {
                 if (!LinkedContext() || syncBusy) return;
                 syncBusy = true; Render();
-                try { await action(); if (LinkedContext()) status.Text = "Review the reminder state and any pending changes above."; }
-                catch (Exception) { if (CurrentContext()) status.Text = "Reminder sync was not confirmed. Saved local data and pending operations are preserved."; }
+                try { await action(); if (LinkedContext()) status.Text = string.Empty; }
+                catch (Exception) { if (CurrentContext()) status.Text = "Sync unconfirmed. Local changes are saved."; }
                 finally { syncBusy = false; if (!reminderLifetime.IsCancellationRequested) Render(); }
             }
             if (LinkedContext())
@@ -152,18 +152,18 @@ public sealed partial class MainPage
                     var saved = app.PengoAccounts.GetReminders(linked!, profile!);
                     if (saved.Enabled) app.PengoAccounts.RefreshReminderSchedule(linked!, LocalSnapshot(), saved.LocalRevision);
                 }
-                catch (Exception) { status.Text = "Saved reminder sync needs review. Local marks are still available."; }
+                catch (Exception) { status.Text = "Check sync. Local marks are available."; }
             }
             void Render()
             {
                 panel.Children.Clear();
                 if (!CurrentContext())
                 {
-                    panel.Children.Add(Note("Choose a game account and enable its calendar in Accounts, then reopen Events & resets."));
+                    panel.Children.Add(Note("Select a profile and enable its calendar in Accounts."));
                     return;
                 }
                 panel.Children.Add(Note($"{role!.Role.Nickname ?? "Selected account"} · {role.Role.ReadableRegion} · UID {role.Role.Binding.RoleId}"));
-                panel.Children.Add(Note("Done applies to this exact account and period. It does not confirm full rewards."));
+                panel.Children.Add(Note("Done resets each period for this account. It doesn’t verify rewards."));
                 var now = AccountDisplayClock();
                 var rows = AccountReminderProjection.Project(game!, role, now);
                 var store = new AccountReminderStore(launcherState.DataDirectory);
@@ -171,13 +171,13 @@ public sealed partial class MainPage
                 if (LinkedContext())
                 {
                     try { synced = app.PengoAccounts.GetReminders(linked!, profile!); }
-                    catch (Exception) { status.Text = "Saved reminder sync could not be read. Local marks are shown."; }
+                    catch (Exception) { status.Text = "Sync unavailable. Showing local marks."; }
                 }
                 if (synced is { Enabled: true, Snapshot: not null }) rows = AccountReminderSyncRules.Project(synced.Snapshot, now);
-                if (rows.Count == 0) panel.Children.Add(Note("No current period is available in this saved snapshot. Refresh its calendar in Accounts."));
+                if (rows.Count == 0) panel.Children.Add(Note("No current calendar data. Refresh the calendar in Accounts."));
                 panel.Children.Add(Note(synced?.Enabled == true
-                    ? $"Using reminders for Pengo account …{linked!.OwnerId[^Math.Min(6, linked.OwnerId.Length)..]}. {(synced.NeedsReview ? "Cloud changes need a choice." : synced.Waiting ? "Changes are saved here and waiting for confirmation." : "Last saved cloud revision confirmed.")}"
-                    : "Local marks remain on this device until you explicitly choose to sync them."));
+                    ? $"Pengo …{linked!.OwnerId[^Math.Min(6, linked.OwnerId.Length)..]} · {(synced.NeedsReview ? "Review changes" : synced.Waiting ? "Saved here · Sync pending" : "Last sync confirmed")}"
+                    : "Saved on this PC only."));
                 foreach (var row in rows)
                 {
                     var key = AccountReminderProjection.MarkerKey(slot!, game!, role.Role.Binding, row);
@@ -201,9 +201,9 @@ public sealed partial class MainPage
                         });
                     }
                     panel.Children.Add(Note($"Ends in {deadline} · {row.End.ToLocalTime():g}"));
-                    panel.Children.Add(Note(done ? "Marked done for this period" : row.Incomplete ? "Incomplete in the latest snapshot"
-                        : row.ReportedClear ? "A clear is recorded · full rewards not verified" : "Full rewards not verified"));
-                    var button = new Button { Content = done ? "Undo done" : "Done for this period", MinHeight = 40, IsEnabled = !syncBusy };
+                    panel.Children.Add(Note(done ? "Marked done" : row.Incomplete ? "Incomplete at last check"
+                        : row.ReportedClear ? "Cleared · Full rewards unverified" : "Full rewards unverified"));
+                    var button = new Button { Content = done ? "Undo" : "Done", MinHeight = 40, IsEnabled = !syncBusy };
                     AutomationProperties.SetName(button, $"{button.Content}: {row.Name}");
                     button.Click += async (_, _) =>
                     {
@@ -222,7 +222,7 @@ public sealed partial class MainPage
                             updated = true;
                             status.Text = string.Empty;
                         }
-                        catch (Exception) { status.Text = "The reminder could not be saved. Check that the period is still active and try again."; }
+                        catch (Exception) { status.Text = "Couldn’t save. Check the end time and try again."; }
                         Render();
                         RenderAccountReminderPreview();
                         if (updated && synced?.Enabled == true) await SyncAction(() => app.PengoAccounts.SendRemindersAsync(linked!, profile!, reminderLifetime.Token));
@@ -246,17 +246,17 @@ public sealed partial class MainPage
                     }
                     if (reviewed is { } remote)
                     {
-                        panel.Children.Add(Note(remote.Deleted ? "The cloud reminder dataset was deleted. Choose explicitly whether to keep that deletion or restore your local state."
-                            : remote.Snapshot is null ? "No cloud reminder dataset exists. Choosing local copies these marks to the linked Pengo account."
-                            : "Cloud Done state is available for this exact server and UID. Choose which copy to use; both are retained for recovery."));
+                        panel.Children.Add(Note(remote.Deleted ? "Cloud reminders were deleted. Keep them deleted or restore your local copy?"
+                            : remote.Snapshot is null ? "No cloud copy yet. Back up these marks to your linked account?"
+                            : "Choose the marks for this server and UID. Both copies are kept for recovery."));
                         foreach (var useLocal in new[] { false, true })
                         {
                             var choice = new Button
                             {
                                 IsEnabled = !syncBusy,
                                 Content = useLocal
-                                ? remote.Deleted ? "Restore local Done state" : "Back up local Done state"
-                                : remote.Snapshot is not null ? "Use cloud Done state" : "Keep local only"
+                                ? remote.Deleted ? "Restore from this PC" : "Back up local marks"
+                                : remote.Snapshot is not null ? "Use cloud marks" : "Keep local only"
                             };
                             choice.Click += async (_, _) => await SyncAction(async () =>
                             {

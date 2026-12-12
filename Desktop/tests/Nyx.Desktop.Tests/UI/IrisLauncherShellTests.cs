@@ -603,7 +603,7 @@ public sealed class IrisLauncherShellTests
 
         Assert.Contains("IsValidManualInstallRoot(selected.Id, folder.Path)", settings, StringComparison.Ordinal);
         Assert.Contains("CustomArgumentParser.TryParse(officialLaunchArguments.Text", settings, StringComparison.Ordinal);
-        Assert.Contains("Keeps your Endfield login saved on this PC. Turning it off removes saved Endfield passwords.", settings, StringComparison.Ordinal);
+        Assert.Contains("Turning this off deletes saved Endfield passwords from this PC.", settings, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -769,9 +769,8 @@ public sealed class IrisLauncherShellTests
 
         Assert.Contains("var settingsFailure = await CommitCustomSessionMutationAsync", page, StringComparison.Ordinal);
         Assert.Contains("var addFailure = await CommitCustomSessionMutationAsync", page, StringComparison.Ordinal);
-        Assert.True(
-            page.Split("That executable is already in your game rail.", StringSplitOptions.None).Length - 1 >= 2,
-            "Both locked Settings and Add Game conflicts must show the duplicate message.");
+        Assert.Equal(2, page.Split("That game is already in the list. Settings unchanged.", StringSplitOptions.None).Length - 1);
+        Assert.Equal(2, page.Split("That game is already in the list. Nothing launched.", StringSplitOptions.None).Length - 1);
         Assert.Contains("TryReserveCustomAdapterMutations", page, StringComparison.Ordinal);
         Assert.Contains("reservation.Commit();", page, StringComparison.Ordinal);
         Assert.Contains("catch (CustomGameExecutableConflictException)", controller, StringComparison.Ordinal);

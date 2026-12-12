@@ -118,7 +118,7 @@ public sealed class LocalAccountExportStore(Func<string> exportsDirectory, strin
             {
                 if (!artifact.IsHandoffCurrent || !accounts.Queue(this.target, Path.GetFileName(target), normalized))
                     return LocalAccountSave.SavedNeedsReview;
-                _ = Task.Run(accounts.RetryWhenAvailableAsync);
+                _ = Task.Run(() => accounts.RetryWhenAvailableAsync(this.target));
                 return LocalAccountSave.SavedForBackup;
             }
             catch (Exception) { return LocalAccountSave.SavedNeedsReview; }

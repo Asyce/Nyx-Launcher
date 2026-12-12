@@ -1001,7 +1001,7 @@
                                     FontSize="12"
                                     Foreground="{ThemeResource MoonBrush}"
                                     VerticalContentAlignment="Center"
-                                    ToolTipService.ToolTip="Set the selected game to 120 FPS before launch. Genshin Impact and Star Rail use separate saved settings."
+                                    ToolTipService.ToolTip="Apply 120 FPS on launch. Each game has its own setting."
                                     Visibility="Collapsed" />
                             </StackPanel>
                         </StackPanel>

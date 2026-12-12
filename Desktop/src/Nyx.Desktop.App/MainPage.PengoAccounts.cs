@@ -28,7 +28,7 @@ public sealed partial class MainPage
             {
                 XamlRoot = XamlRoot,
                 Title = "Pengo account",
-                Content = "Connect this launcher by approving a code on Pengo Accounts. You can keep using local exports without signing in.",
+                Content = "Approve a code in Pengo Accounts to connect. Local exports work without signing in.",
                 PrimaryButtonText = "Get pairing code",
                 CloseButtonText = "Close",
             };
@@ -37,8 +37,8 @@ public sealed partial class MainPage
             await ShowPengoPairingAsync(client, pending, lifetime);
         }
         catch (OperationCanceledException) { }
-        catch (TimeoutException) { NyxToolsStatusText.Text = "The pairing code expired. Open Pengo account to get a new code."; }
-        catch (Exception) { NyxToolsStatusText.Text = "Pengo Accounts could not confirm the connection. Check your connection or review connected launchers on the website."; }
+        catch (TimeoutException) { NyxToolsStatusText.Text = "Code expired. Request a new code in Pengo account."; }
+        catch (Exception) { NyxToolsStatusText.Text = "Couldn’t connect. Check your network and try again."; }
         finally { Unloaded -= LeavePage; pengoAccountDialogOpen = false; }
     }
 
@@ -47,34 +47,39 @@ public sealed partial class MainPage
         var counts = client.UploadCounts(device);
         var suffix = device.OwnerId[^Math.Min(6, device.OwnerId.Length)..];
         var panel = new StackPanel { Spacing = 12 };
-        panel.Children.Add(new TextBlock { Text = $"Connected to Pengo account …{suffix}.", TextWrapping = TextWrapping.Wrap });
-        var backup = new CheckBox { Content = "Back up identified exports from games started by Nyx", IsChecked = device.AutomaticBackup };
+        panel.Children.Add(new TextBlock { Text = $"Account …{suffix}", TextWrapping = TextWrapping.Wrap });
+        var backup = new CheckBox { Content = "Back up exports from games launched by Nyx", IsChecked = device.AutomaticBackup };
         panel.Children.Add(backup);
-        panel.Children.Add(new TextBlock { Text = "Exports with an unknown UID or server stay on this device. Review conflicts through Accounts using the original file.", TextWrapping = TextWrapping.Wrap });
+        panel.Children.Add(new TextBlock { Text = "Exports without a UID or server stay on this PC. Use the original file to review conflicts in Accounts.", TextWrapping = TextWrapping.Wrap });
         var status = new TextBlock { Text = $"{counts.Waiting} waiting · {counts.Review} need review", TextWrapping = TextWrapping.Wrap };
-        var retry = new Button { Content = "Retry waiting uploads", IsEnabled = device.AutomaticBackup && counts.Waiting > 0 };
+        var retry = new Button { Content = "Retry uploads", IsEnabled = device.AutomaticBackup && counts.Waiting > 0 };
         retry.Click += async (_, _) =>
         {
             retry.IsEnabled = false;
             try
             {
-                var sent = await client.SendPendingAsync(token);
+                var sent = await client.SendPendingAsync(device, token);
                 var remaining = client.UploadCounts(device);
                 status.Text = $"{sent} verified · {remaining.Waiting} waiting · {remaining.Review} need review";
+                retry.IsEnabled = remaining.Waiting > 0;
             }
-            catch (Exception) { status.Text = "Upload could not be confirmed. Your saved files are available on this device."; }
+            catch (Exception)
+            {
+                status.Text = "Upload unconfirmed. Your files are saved on this PC.";
+                retry.IsEnabled = !token.IsCancellationRequested;
+            }
         };
         panel.Children.Add(status);
         panel.Children.Add(retry);
-        var localOnly = new CheckBox { Content = "Disconnect on this device if I save this preference" };
+        var localOnly = new CheckBox { Content = "Disconnect this PC when I save" };
         panel.Children.Add(localOnly);
-        panel.Children.Add(new TextBlock { Text = "Local disconnect forgets the sign-in here. Revoke access to invalidate the remote session.", TextWrapping = TextWrapping.Wrap });
+        panel.Children.Add(new TextBlock { Text = "Disconnect signs you out here. Revoke access also ends the remote session.", TextWrapping = TextWrapping.Wrap });
         var dialog = new ContentDialog
         {
             XamlRoot = XamlRoot,
             Title = "Pengo account",
             Content = panel,
-            PrimaryButtonText = "Save preference",
+            PrimaryButtonText = "Save",
             SecondaryButtonText = "Revoke access",
             CloseButtonText = "Close"
         };
@@ -84,16 +89,23 @@ public sealed partial class MainPage
             if (localOnly.IsChecked == true)
             {
                 client.DisconnectLocally(device);
-                NyxToolsStatusText.Text = "Disconnected on this device. Remote access can be revoked in Pengo Accounts.";
+                NyxToolsStatusText.Text = "Signed out here. Revoke remote access in Pengo Accounts.";
                 return;
             }
             client.SetAutomaticBackup(device, backup.IsChecked == true);
-            if (backup.IsChecked == true) _ = Task.Run(client.RetryWhenAvailableAsync);
+            if (backup.IsChecked == true) _ = Task.Run(() => client.RetryWhenAvailableAsync(device with { AutomaticBackup = true }));
         }
         else if (result == ContentDialogResult.Secondary)
         {
-            await client.RevokeAsync(device, token);
-            NyxToolsStatusText.Text = "Launcher access revoked.";
+            try
+            {
+                await client.RevokeAsync(device, token);
+                NyxToolsStatusText.Text = "Launcher access revoked.";
+            }
+            catch (Exception) when (!token.IsCancellationRequested)
+            {
+                NyxToolsStatusText.Text = "Revocation unconfirmed. Check connected launchers in Pengo Accounts.";
+            }
         }
     }
 
@@ -104,7 +116,7 @@ public sealed partial class MainPage
         {
             XamlRoot = XamlRoot,
             Title = "Connect Nyx Launcher",
-            Content = $"Enter {pending.DisplayCode} in Pengo Accounts and approve this launcher. Code expires at {pending.Deadline.LocalDateTime:t}.",
+            Content = $"Enter {pending.DisplayCode} in Pengo Accounts to approve Nyx. Expires at {pending.Deadline.LocalDateTime:t}.",
             PrimaryButtonText = "Open Pengo Accounts",
             CloseButtonText = "Cancel",
         };
@@ -134,6 +146,6 @@ public sealed partial class MainPage
             if (!completed) lifetime.Cancel();
             if (polling is not null) await polling;
         }
-        if (completed) NyxToolsStatusText.Text = "Launcher connected. Local exports are available on this device.";
+        if (completed) NyxToolsStatusText.Text = "Connected. Backups are off.";
     }
 }

@@ -142,6 +142,105 @@ public sealed class LauncherAccountTests : IDisposable
     }
 
     [Fact]
+    public async Task A_retry_queued_behind_an_upload_cannot_send_for_a_different_owner()
+    {
+        Connect(Alice);
+        var started = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var calls = 0;
+        using var client = Client(async req =>
+        {
+            Interlocked.Increment(ref calls);
+            var body = await req.Content!.ReadFromJsonAsync<JsonElement>();
+            started.TrySetResult();
+            await release.Task.WaitAsync(TimeSpan.FromSeconds(10));
+            return Reply(new { verified = true, operationId = body.GetProperty("operationId").GetString(),
+                kind = "pulls", revision = 1, profileId = ProfileId(Alice.OwnerId) });
+        });
+        var file = Local();
+        Assert.True(client.Queue(Alice, file.Name, file.Bytes));
+        var active = client.SendPendingAsync(default);
+        await started.Task.WaitAsync(TimeSpan.FromSeconds(10));
+        var queued = client.SendPendingAsync(default);
+        var bob = Alice with { OwnerId = "fixtureBob", DeviceId = "otherDevice" };
+        try
+        {
+            Vault.Replace(Alice, new(LauncherAccountVault.Format, bob, Guid.NewGuid().ToString("N")));
+            var next = Local(uid: "700000002");
+            Assert.True(client.Queue(bob, next.Name, next.Bytes));
+        }
+        finally { release.TrySetResult(); }
+        Assert.Equal(1, await active);
+        Assert.Equal(0, await queued);
+        Assert.Equal(1, calls);
+        Assert.Equal((1, 0), client.UploadCounts(bob));
+    }
+
+    [Fact]
+    public async Task Rejected_device_authorization_does_not_confirm_revocation_or_discard_the_pending_session()
+    {
+        Connect(Alice);
+        using var client = Client(_ => Task.FromResult(Reply(new { error = "unauthorized" }, HttpStatusCode.Unauthorized)));
+        await Assert.ThrowsAnyAsync<HttpRequestException>(() => client.RevokeAsync(Alice, default));
+        Assert.Equal(Alice, client.CurrentDevice);
+        client.DisconnectLocally(Alice);
+        Assert.Null(client.CurrentDevice);
+    }
+
+    [Theory]
+    [InlineData(502, "text/html", "<html>gateway unavailable</html>")]
+    [InlineData(503, "application/json", "{")]
+    [InlineData(429, "text/plain", "try again")]
+    [InlineData(200, "application/json", "{")]
+    public async Task Unreadable_service_replies_keep_the_same_pending_operation_for_retry(int status, string type, string body)
+    {
+        Connect(Alice);
+        var file = Local();
+        string? operation = null;
+        using var client = Client(async req =>
+        {
+            var sent = await req.Content!.ReadFromJsonAsync<JsonElement>();
+            if (operation is null)
+            {
+                operation = sent.GetProperty("operationId").GetString();
+                return new HttpResponseMessage((HttpStatusCode)status) { Content = new StringContent(body, Encoding.UTF8, type) };
+            }
+            Assert.Equal(operation, sent.GetProperty("operationId").GetString());
+            Assert.Equal(0, sent.GetProperty("expectedRevision").GetInt32());
+            return Reply(new { verified = true, operationId = operation, kind = "pulls", revision = 1, profileId = ProfileId(Alice.OwnerId) });
+        });
+        Assert.True(client.Queue(Alice, file.Name, file.Bytes));
+        await client.RetryWhenAvailableAsync();
+        Assert.NotNull(operation);
+        Assert.Equal((1, 0), client.UploadCounts(Alice));
+        Assert.Equal(1, await client.SendPendingAsync(default));
+        Assert.Equal((0, 0), client.UploadCounts(Alice));
+    }
+
+    [Fact]
+    public async Task A_confirmed_revision_conflict_blocks_only_its_profile_and_keeps_both_local_files()
+    {
+        Connect(Alice);
+        var first = Local();
+        var later = Local(id: "12");
+        var other = Local(uid: "700000002");
+        var requests = 0;
+        using var client = Client(async req =>
+        {
+            var body = await req.Content!.ReadFromJsonAsync<JsonElement>();
+            if (++requests == 1) return Reply(new { error = "conflict" }, HttpStatusCode.Conflict);
+            return Reply(new { verified = true, operationId = body.GetProperty("operationId").GetString(),
+                kind = "pulls", revision = 1, profileId = ProfileId(Alice.OwnerId, "700000002") });
+        });
+        foreach (var item in new[] { first, later, other }) Assert.True(client.Queue(Alice, item.Name, item.Bytes));
+        Assert.Equal(1, await client.SendPendingAsync(default));
+        Assert.Equal(0, await client.SendPendingAsync(default));
+        Assert.Equal(2, requests);
+        Assert.Equal((0, 2), client.UploadCounts(Alice));
+        foreach (var item in new[] { first, later }) Assert.Equal(item.Bytes, File.ReadAllBytes(Path.Combine(LocalAccountExportStore.GetAccountFolder(root), item.Name)));
+    }
+
+    [Fact]
     public async Task Account_switch_ambiguous_identity_and_modified_local_files_do_not_send()
     {
         Connect(Alice);

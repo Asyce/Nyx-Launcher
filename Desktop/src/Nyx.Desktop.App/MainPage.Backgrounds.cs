@@ -36,10 +36,10 @@ public sealed partial class MainPage
             savedPin = selectedId;
             SelectedId = selectedId;
             this.selectOfficial = selectOfficial;
-            status.Text = selectedId is null ? "Latest official background. Older animations download only when selected."
-                : "A previous animation is pinned. Save to apply changes.";
+            status.Text = selectedId is null ? "Using the latest background. Select an older one to download it."
+                : "Older animation pinned.";
             var latest = new Button { Content = "Use latest official background" };
-            var cleanup = new Button { Content = "Remove unused downloaded animations" };
+            var cleanup = new Button { Content = "Remove unused animations" };
             Panel.Children.Add(new TextBlock { Text = "Animated background", FontSize = 16 });
             Panel.Children.Add(status);
             Panel.Children.Add(browse);
@@ -59,12 +59,12 @@ public sealed partial class MainPage
                     lifetimeToken.ThrowIfCancellationRequested();
                     choices.Items.Clear();
                     foreach (var entry in entries) choices.Items.Add(CreateChoice(entry));
-                    status.Text = entries.Count == 0 ? "No verified archive is available yet. Your current background is unchanged."
-                        : "Choose an animation to download. Date labels do not imply a verified game version.";
+                    status.Text = entries.Count == 0 ? "No verified animations available."
+                        : "Select an animation to download. Dates don’t identify game versions.";
                 }
                 catch (OperationCanceledException) { }
                 catch (Exception exception) when (exception is IOException or HttpRequestException or UnauthorizedAccessException)
-                { status.Text = "The background archive is unavailable. Try again later."; }
+                { status.Text = "Archive unavailable. Try again later."; }
                 finally { browse.IsEnabled = true; }
             };
             choices.SelectionChanged += (_, _) => use.IsEnabled = download is null && choices.SelectedItem is ComboBoxItem;
@@ -86,11 +86,11 @@ public sealed partial class MainPage
                     pending.Token.ThrowIfCancellationRequested();
                     SelectedId = choice.Id;
                     selectOfficial();
-                    status.Text = $"Selected {choice.Label}. Save to use this animation; it will stay pinned.";
+                    status.Text = $"Save to pin {choice.Label}.";
                 }
-                catch (OperationCanceledException) { status.Text = "Download cancelled. Your saved background is unchanged."; }
+                catch (OperationCanceledException) { status.Text = "Download canceled. Background unchanged."; }
                 catch (Exception exception) when (exception is IOException or HttpRequestException or UnauthorizedAccessException)
-                { status.Text = "The download could not be verified. Your saved background is unchanged."; }
+                { status.Text = "Download unverified. Background unchanged."; }
                 finally
                 {
                     download = null;
@@ -144,7 +144,7 @@ public sealed partial class MainPage
             return choice;
         }
 
-        public void ClearSelection() { SelectedId = null; status.Text = "Latest official background, unless you choose a custom image. Save to apply."; }
+        public void ClearSelection() { SelectedId = null; status.Text = "Save to use the latest background or your custom image."; }
         public void Dispose() { lifetime.Cancel(); lifetime.Dispose(); }
     }
 }
