@@ -33,7 +33,7 @@ was copied or embedded.
 ## Locked Rust dependency inventory
 
 This table covers every non-root package entry in LF-normalized `Cargo.lock`
-SHA-256 `512b7a97112b84560cc323a6076be4e2089ebcccd0249f75490d45bf0a7253f2`.
+SHA-256 `0e38bda02117a9f9bd193fcc320081f9f730550c78a6ecc66db0e96a409c0199`.
 For multi-license packages, Nyx selects the
 listed permissive option. The source column names the exact license file or
 pinned upstream source whose complete text appears below.
@@ -112,7 +112,7 @@ pinned upstream source whose complete text appears below.
 | `serde` | `1.0.228` | MIT | LICENSE-MIT | `23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3` |
 | `serde_core` | `1.0.228` | MIT | LICENSE-MIT | `23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3` |
 | `serde_derive` | `1.0.228` | MIT | LICENSE-MIT | `23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3` |
-| `serde_json` | `1.0.149` | MIT | LICENSE-MIT | `23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3` |
+| `serde_json` | `1.0.157` | MIT | LICENSE-MIT | `23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3` |
 | `sha2` | `0.10.9` | MIT | LICENSE-MIT | `b4eb00df6e2a4d22518fcaa6a2b4646f249b3a3c9814509b22bd2091f1392ff1` |
 | `signature` | `2.2.0` | MIT | LICENSE-MIT | `b3470648aff02beb36d7a53240fc9260ed80ed93bd43bace6b67d7ef7336ee33` |
 | `smallvec` | `1.15.2` | MIT | LICENSE-MIT | `0b28172679e0009b655da42797c03fd163a3379d5cfa67ba1f1655e974a2a1a9` |
@@ -449,7 +449,7 @@ DEALINGS IN THE SOFTWARE.
 
 ### `23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3`
 
-Applies to: `anyhow 1.0.103`, `ctrlc 3.4.7`, `fastrand 2.4.1`, `home 0.5.11`, `itoa 1.0.18`, `linux-raw-sys 0.12.1`, `linux-raw-sys 0.4.15`, `once_cell 1.21.4`, `pin-project-lite 0.2.19`, `proc-macro2 1.0.106`, `quote 1.0.46`, `rsa 0.9.10`, `rustix 0.38.44`, `rustix 1.1.6`, `serde 1.0.228`, `serde_core 1.0.228`, `serde_derive 1.0.228`, `serde_json 1.0.149`, `syn 2.0.118`, `thiserror 1.0.69`, `thiserror-impl 1.0.69`, `unicode-ident 1.0.24 (LICENSE-MIT)`, `wasi 0.11.1+wasi-snapshot-preview1`, `wasip2 1.0.1+wasi-0.2.4`, `wit-bindgen 0.46.0`, `zmij 1.0.23`
+Applies to: `anyhow 1.0.103`, `ctrlc 3.4.7`, `fastrand 2.4.1`, `home 0.5.11`, `itoa 1.0.18`, `linux-raw-sys 0.12.1`, `linux-raw-sys 0.4.15`, `once_cell 1.21.4`, `pin-project-lite 0.2.19`, `proc-macro2 1.0.106`, `quote 1.0.46`, `rsa 0.9.10`, `rustix 0.38.44`, `rustix 1.1.6`, `serde 1.0.228`, `serde_core 1.0.228`, `serde_derive 1.0.228`, `serde_json 1.0.157`, `syn 2.0.118`, `thiserror 1.0.69`, `thiserror-impl 1.0.69`, `unicode-ident 1.0.24 (LICENSE-MIT)`, `wasi 0.11.1+wasi-snapshot-preview1`, `wasip2 1.0.1+wasi-0.2.4`, `wit-bindgen 0.46.0`, `zmij 1.0.23`
 
 ```text
 Permission is hereby granted, free of charge, to any

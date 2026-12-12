@@ -441,6 +441,20 @@ runtime helper. Full locked tests, Clippy, dependency audit and exact-source
 package verification therefore apply to this dependency change. This does
 not qualify a new live full-inventory transport or enable its feature flags.
 
+## December 12, 2026 JSON dependency refresh
+
+Both the runtime and build script pin `serde_json` 1.0.157. This is the first
+version covering all three RustSec notices that blocked the Windows check
+on 1.0.149. See [RUSTSEC-2026-0649](https://rustsec.org/advisories/RUSTSEC-2026-0649.html),
+[RUSTSEC-2026-0650](https://rustsec.org/advisories/RUSTSEC-2026-0650.html)
+and [RUSTSEC-2026-0659](https://rustsec.org/advisories/RUSTSEC-2026-0659.html).
+
+Only this crate changed in the lockfile. Its crates.io SHA-256 is
+`debc07d7854b58dfc9e9b75c1ed833dbc8fa7e5a1458fc0c7e33d217567eb9cc`.
+The MIT license file still matches the digest in THIRD_PARTY_NOTICES.md.
+The existing RSA advisory exception remains the only CI exclusion for
+dependency advisories. The unfiltered audit still reports it.
+
 ## Released achievement catalog refresh — December 2, 2026
 
 The two checked-in contract snapshots are copied exactly (LF-normalized) from

@@ -154,8 +154,14 @@ public sealed class LauncherAccountTests : IDisposable
             var body = await req.Content!.ReadFromJsonAsync<JsonElement>();
             started.TrySetResult();
             await release.Task.WaitAsync(TimeSpan.FromSeconds(10));
-            return Reply(new { verified = true, operationId = body.GetProperty("operationId").GetString(),
-                kind = "pulls", revision = 1, profileId = ProfileId(Alice.OwnerId) });
+            return Reply(new
+            {
+                verified = true,
+                operationId = body.GetProperty("operationId").GetString(),
+                kind = "pulls",
+                revision = 1,
+                profileId = ProfileId(Alice.OwnerId)
+            });
         });
         var file = Local();
         Assert.True(client.Queue(Alice, file.Name, file.Bytes));
@@ -229,8 +235,14 @@ public sealed class LauncherAccountTests : IDisposable
         {
             var body = await req.Content!.ReadFromJsonAsync<JsonElement>();
             if (++requests == 1) return Reply(new { error = "conflict" }, HttpStatusCode.Conflict);
-            return Reply(new { verified = true, operationId = body.GetProperty("operationId").GetString(),
-                kind = "pulls", revision = 1, profileId = ProfileId(Alice.OwnerId, "700000002") });
+            return Reply(new
+            {
+                verified = true,
+                operationId = body.GetProperty("operationId").GetString(),
+                kind = "pulls",
+                revision = 1,
+                profileId = ProfileId(Alice.OwnerId, "700000002")
+            });
         });
         foreach (var item in new[] { first, later, other }) Assert.True(client.Queue(Alice, item.Name, item.Bytes));
         Assert.Equal(1, await client.SendPendingAsync(default));

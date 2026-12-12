@@ -4262,7 +4262,7 @@ public sealed partial class MainPage : Page
         });
         launcherPanel.Children.Add(new TextBlock
         {
-            Text = "Reset removes custom shortcuts and restores game selection, order, appearance, export settings, folder paths, launch options, rendering and preferences. Accounts, cache, downloads, exports and game files stay. Use Restore Last-Known-Good before saving settings again to undo.",
+            Text = "Reset removes custom shortcuts and restores default settings. To undo, use Recovery before saving again.",
             Foreground = (Brush)Application.Current.Resources["MistBrush"],
             FontSize = 11,
             TextWrapping = TextWrapping.Wrap,
@@ -4722,7 +4722,7 @@ public sealed partial class MainPage : Page
             {
                 resetLauncherConfirmationArmed = true;
                 resetLauncherState.Content = "CONFIRM RESET STATE";
-                message.Text = "Reset launcher settings and remove custom shortcuts? Accounts, cache, downloads, exports and files stay.";
+                message.Text = "Reset game selection, order, appearance, export switches, paths, launch options and preferences? Custom shortcuts are removed. Accounts, cache, exports and game files stay.";
                 return;
             }
 

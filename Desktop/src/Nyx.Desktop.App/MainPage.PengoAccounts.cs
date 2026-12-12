@@ -37,9 +37,27 @@ public sealed partial class MainPage
             await ShowPengoPairingAsync(client, pending, lifetime);
         }
         catch (OperationCanceledException) { }
-        catch (TimeoutException) { NyxToolsStatusText.Text = "Code expired. Request a new code in Pengo account."; }
-        catch (Exception) { NyxToolsStatusText.Text = "Couldn’t connect. Check your network and try again."; }
+        catch (TimeoutException) { await ShowPengoProblemAsync("Code expired. Request a new pairing code."); }
+        catch (Exception) { await ShowPengoProblemAsync("Accounts unavailable. Check your connection or try again later."); }
         finally { Unloaded -= LeavePage; pengoAccountDialogOpen = false; }
+    }
+
+    private async Task ShowPengoProblemAsync(string message)
+    {
+        // The dashboard redraws export status on each session tick. Keep an
+        // unconfirmed account change visible until the user can read it.
+        if (!IsLoaded || XamlRoot is null) return;
+        try
+        {
+            await new ContentDialog
+            {
+                XamlRoot = XamlRoot,
+                Title = "Pengo account",
+                Content = message,
+                CloseButtonText = "Close"
+            }.ShowAsync();
+        }
+        catch (Exception) { if (IsLoaded) SetStableExportStatus(message); }
     }
 
     private async Task ManagePengoDeviceAsync(LauncherAccountClient client, LauncherAccountDevice device, CancellationToken token)
@@ -89,7 +107,7 @@ public sealed partial class MainPage
             if (localOnly.IsChecked == true)
             {
                 client.DisconnectLocally(device);
-                NyxToolsStatusText.Text = "Signed out here. Revoke remote access in Pengo Accounts.";
+                SetStableExportStatus("Signed out here. Revoke remote access in Pengo Accounts.");
                 return;
             }
             client.SetAutomaticBackup(device, backup.IsChecked == true);
@@ -100,11 +118,11 @@ public sealed partial class MainPage
             try
             {
                 await client.RevokeAsync(device, token);
-                NyxToolsStatusText.Text = "Launcher access revoked.";
+                SetStableExportStatus("Launcher access revoked.");
             }
             catch (Exception) when (!token.IsCancellationRequested)
             {
-                NyxToolsStatusText.Text = "Revocation unconfirmed. Check connected launchers in Pengo Accounts.";
+                await ShowPengoProblemAsync("Revocation unconfirmed. Check connected launchers in Pengo Accounts.");
             }
         }
     }
@@ -146,6 +164,6 @@ public sealed partial class MainPage
             if (!completed) lifetime.Cancel();
             if (polling is not null) await polling;
         }
-        if (completed) NyxToolsStatusText.Text = "Connected. Backups are off.";
+        if (completed) SetStableExportStatus("Connected. Backups are off.");
     }
 }

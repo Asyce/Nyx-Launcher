@@ -65,20 +65,23 @@ public sealed partial class MainPage
             }
             catch (Exception) { syncRefreshFailed = true; }
             RenderAccountReminderPreview();
-            if (syncRefreshFailed) AccountRemindersButtonText.Text += " · sync needs review";
+            if (syncRefreshFailed) SetReminderPreview(AccountRemindersButtonText.Text + " · check sync");
         }
         catch (OperationCanceledException) { }
         catch (Exception)
         {
-            if (generation == reminderGeneration) AccountRemindersButtonText.Text = "Events & resets · unavailable";
+            if (generation == reminderGeneration) SetReminderPreview("Events & resets · unavailable");
         }
     }
 
     private void RenderAccountReminderPreview()
     {
         if (AccountRemindersButton is null) return;
-        AccountRemindersButtonText.Text = "Events & resets";
-        if (reminderRole is null || reminderGame is null || reminderSlot is null) return;
+        if (reminderRole is null || reminderGame is null || reminderSlot is null)
+        {
+            SetReminderPreview("Events & resets");
+            return;
+        }
         var now = AccountDisplayClock();
         var rows = AccountReminderProjection.Project(reminderGame, reminderRole, now);
         var store = new AccountReminderStore(launcherState.DataDirectory);
@@ -94,9 +97,14 @@ public sealed partial class MainPage
         var pending = rows.Count(row => synced is { Enabled: true, Snapshot: not null }
             ? !synced.Snapshot.Payload.Rows.Any(saved => saved.Id == AccountReminderSyncRules.PeriodId(row) && AccountReminderSyncRules.IsDone(saved, now))
             : !store.IsDone(AccountReminderProjection.MarkerKey(reminderSlot, reminderGame, reminderRole.Role.Binding, row), row, now));
-        AccountRemindersButtonText.Text = pending > 0 ? $"Events & resets · {pending} to check"
-            : rows.Count > 0 ? "Events & resets · marked done" : "Events & resets · refresh calendar";
-        AutomationProperties.SetName(AccountRemindersButton, AccountRemindersButtonText.Text);
+        SetReminderPreview(pending > 0 ? $"Events & resets · {pending} to check"
+            : rows.Count > 0 ? "Events & resets · marked done" : "Events & resets · refresh calendar");
+    }
+
+    private void SetReminderPreview(string text)
+    {
+        AccountRemindersButtonText.Text = text;
+        AutomationProperties.SetName(AccountRemindersButton, text);
     }
 
     private async void AccountRemindersButton_Click(object sender, RoutedEventArgs e)
@@ -163,7 +171,6 @@ public sealed partial class MainPage
                     return;
                 }
                 panel.Children.Add(Note($"{role!.Role.Nickname ?? "Selected account"} · {role.Role.ReadableRegion} · UID {role.Role.Binding.RoleId}"));
-                panel.Children.Add(Note("Done resets each period for this account. It doesn’t verify rewards."));
                 var now = AccountDisplayClock();
                 var rows = AccountReminderProjection.Project(game!, role, now);
                 var store = new AccountReminderStore(launcherState.DataDirectory);
@@ -174,10 +181,13 @@ public sealed partial class MainPage
                     catch (Exception) { status.Text = "Sync unavailable. Showing local marks."; }
                 }
                 if (synced is { Enabled: true, Snapshot: not null }) rows = AccountReminderSyncRules.Project(synced.Snapshot, now);
-                if (rows.Count == 0) panel.Children.Add(Note("No current calendar data. Refresh the calendar in Accounts."));
-                panel.Children.Add(Note(synced?.Enabled == true
-                    ? $"Pengo …{linked!.OwnerId[^Math.Min(6, linked.OwnerId.Length)..]} · {(synced.NeedsReview ? "Review changes" : synced.Waiting ? "Saved here · Sync pending" : "Last sync confirmed")}"
-                    : "Saved on this PC only."));
+                panel.Children.Add(Note(rows.Count == 0
+                    ? "Refresh the calendar in Accounts to see events."
+                    : "Done resets each period for this account. It doesn’t verify rewards."));
+                if (synced?.Enabled == true)
+                    panel.Children.Add(Note($"Pengo …{linked!.OwnerId[^Math.Min(6, linked.OwnerId.Length)..]} · {(synced.NeedsReview ? "Review changes" : synced.Waiting ? "Saved here · Sync pending" : "Last sync confirmed")}"));
+                else if (rows.Count > 0)
+                    panel.Children.Add(Note("Saved on this PC only."));
                 foreach (var row in rows)
                 {
                     var key = AccountReminderProjection.MarkerKey(slot!, game!, role.Role.Binding, row);

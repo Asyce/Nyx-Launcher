@@ -55,6 +55,26 @@ public sealed class IrisLauncherShellTests
     }
 
     [Fact]
+    public void Profiles_are_visible_beside_direct_folder_access_and_account_failures_survive_redraw()
+    {
+        var xaml = ReadAppFile("MainPage.xaml");
+        var profiles = SliceElement(xaml, "x:Name=\"ExportProfilesButton\"");
+        Assert.Contains("Flyout=\"{StaticResource ExportFolderMenu}\"", profiles, StringComparison.Ordinal);
+        Assert.Contains("Saved profiles and Pengo account", profiles, StringComparison.Ordinal);
+        var folder = SliceElement(xaml, "x:Name=\"PermanentOpenExportsButton\"");
+        Assert.Contains("Click=\"OpenExportsButton_Click\"", folder, StringComparison.Ordinal);
+        Assert.Contains("ContextFlyout=\"{StaticResource ExportFolderMenu}\"", folder, StringComparison.Ordinal);
+        Assert.Contains("Click=\"SavedGameProfiles_Click\"", xaml, StringComparison.Ordinal);
+        Assert.Contains("Click=\"PengoAccount_Click\"", xaml, StringComparison.Ordinal);
+        var pairing = ReadAppFile("MainPage.PengoAccounts.cs");
+        Assert.Contains("await ShowPengoProblemAsync(\"Revocation unconfirmed.", pairing, StringComparison.Ordinal);
+        Assert.DoesNotContain("NyxToolsStatusText.Text =", pairing, StringComparison.Ordinal);
+        var reminders = ReadAppFile("MainPage.Reminders.cs");
+        Assert.Contains("AutomationProperties.SetName(AccountRemindersButton, text)", reminders, StringComparison.Ordinal);
+        Assert.Contains("else if (rows.Count > 0)", reminders, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void Ready_launch_detail_names_verified_files_before_optional_version()
     {
         var code = ReadAppFile("MainPage.xaml.cs");
